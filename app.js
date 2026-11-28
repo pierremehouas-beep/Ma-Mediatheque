@@ -55,7 +55,7 @@ function refresh(id,open){const f=D.find(x=>x.id===id),c=card(id);if(f&&c)c.oute
 function draw(){
   {const qv=$("q").value,hasF=document.activeElement===$("q");if(qv&&$("q").hidden)qOpen(true);else if(!qv&&!$("q").hidden&&!hasF)qOpen(false)}
  const q=sk($("q").value.trim()),g=$("g").value,s=$("s").value,f=cmp[s],du=[...dus].join("|"),dc=$("dc").value,nm=$("nm").value,fr=key($("fr").value.trim()),fa=key($("fa").value.trim()),fp=key($("fpr").value.trim()),st=$("st").value,W=view==="w";
- let r=D.filter(x=>isT(x)&&W===!!x.wl&&(!q||sk(x.t+" "+x.r+" "+x.a+" "+x.p).includes(q))&&(!g||x.g.split(" / ").includes(g))&&(!sup.size||sup.has(x.s))&&(!nn||x.n===undefined)&&(!dus.size||dus.has(tr(x.d)))&&(!dc||String(dec(x.y))===dc)&&(!nm||x.n>=+nm)&&(!fr||key(x.r).includes(fr))&&(!fa||key(x.a).includes(fa))&&(!fp||key(x.p).includes(fp))&&(!st||(st==="vu"?seen(x):st==="nv"?!seen(x):st==="en"?prog(x):x.l)));
+ let r=D.filter(x=>isT(x)&&W===!!x.wl&&(!q||qHay(x).includes(q))&&(!g||x.g.split(" / ").includes(g))&&(!sup.size||sup.has(x.s))&&(!nn||x.n===undefined)&&(!dus.size||dus.has(tr(x.d)))&&(!dc||String(dec(x.y))===dc)&&(!nm||x.n>=+nm)&&(!fr||key(x.r).includes(fr))&&(!fa||key(x.a).includes(fa))&&(!fp||key(x.p).includes(fp))&&(!st||(st==="vu"?seen(x):st==="nv"?!seen(x):st==="en"?prog(x):x.l)));
  r.sort((a,b)=>{let p=f(a),c=f(b);if(p===""&&c!=="")return 1;if(c===""&&p!=="")return -1;const z=typeof p==="number"?p-c:String(p).localeCompare(String(c),"fr");return (asc?z:-z)||key(a.t).localeCompare(key(b.t),"fr")});
  const na=[g,du,dc,nm,fr,fa,fp,st,$("su").value].filter(Boolean).length+(nn?1:0);$("fb").textContent=na?"Filtres ("+na+")":"Filtres";
  const T=D.filter(isT),N=T.filter(x=>!x.wl).length,tot=W?T.length-N:N,wd=typ==="s"?" série":typ==="m"?" album":typ==="b"?" livre":" film";
@@ -177,7 +177,7 @@ function resetSoir(){["sdu","sgn","sdir","sact"].forEach(i=>{const e=$(i);if(e)e
 function setView(v){if(view==="s"&&v!=="s")resetSoir();view=v;document.body.dataset.view=v;applyGrid();document.querySelectorAll("#tb button[data-t]").forEach(b=>b.classList.toggle("on",b.dataset.t===v));
  $("l").hidden=!(v==="c"||v==="w");$("sv").hidden=v!=="s";$("tv").hidden=v!=="t";
  if(v==="t")stats();draw();window.scrollTo(0,0)}
-function setType(t){typ=t;dus.clear();document.body.dataset.t=t;["du","dc","nm","fr","fa","fpr","q","g","su","st","sdu","sgn"].forEach(i=>{const e=$(i);if(e)e.value=""});$("sst").selectedIndex=0;$("s").value="t";asc=true;$("o").textContent=lab();$("pn").hidden=true;$("fb").setAttribute("aria-expanded","false");qOpen(false);window.scrollTo(0,0);sup.clear();nn=false;dus.clear();dubRefresh();document.querySelectorAll(".chip[data-k]").forEach(b=>b.setAttribute("aria-pressed","false"));$("v").setAttribute("aria-pressed","false");const S=t==="s";document.querySelectorAll("#ty button[data-y]").forEach(b=>b.classList.toggle("on",b.dataset.y===t));
+function setType(t){typ=t;dus.clear();document.body.dataset.t=t;["du","dc","nm","fr","fa","fpr","q","g","su","st","sdu","sgn"].forEach(i=>{const e=$(i);if(e)e.value=""});$("sst").selectedIndex=0;$("s").value="t";asc=true;$("o").textContent=lab();$("pn").hidden=true;$("fb").setAttribute("aria-expanded","false");qOpen(false);qMode="*";window.scrollTo(0,0);sup.clear();nn=false;dus.clear();dubRefresh();document.querySelectorAll(".chip[data-k]").forEach(b=>b.setAttribute("aria-pressed","false"));$("v").setAttribute("aria-pressed","false");const S=t==="s";document.querySelectorAll("#ty button[data-y]").forEach(b=>b.classList.toggle("on",b.dataset.y===t));
  $("du").value="";$("sdu").value="";$("sdir").value="";$("sact").value="";$("q").value="";$("dice").textContent=S?"🎲 Tire-moi une série":"🎲 Tire-moi un film";
  $("sst").options[0].textContent=S?"Pas terminées":"Pas encore vus";$("sst").options[1].textContent="Vus ou non";$("st").innerHTML=S?'<option value="">Vues ou non</option><option value="vu">Terminées</option><option value="en">En cours</option><option value="nv">Pas terminées</option><option value="pr">Prêtées</option>':'<option value="">Vus ou non</option><option value="vu">Vus</option><option value="nv">Pas encore vus</option><option value="pr">Prêtés</option>';
  $("pick").innerHTML='<div class="e">Règle tes envies, puis tire au sort.<br>Les titres prêtés sont exclus.</div>';lp=null;musicUI(t==="m");bookUI(t==="b");lists();dubRefresh();draw();if(view==="t")stats()}
@@ -195,7 +195,7 @@ $("dice").onclick=pick;
 $("pick").onclick=e=>{const f=D.find(x=>x.id===lp);if(!f)return;
  if(e.target.closest("#px"))pick();
  else if(e.target.closest("#pw")){if(f.k==="s"){$("pick").innerHTML='<div class="e">Bonne séance ! 🍿<br>Pense à mettre à jour les saisons vues dans la fiche.</div>';return}f.vu=today();put(f);$("pick").innerHTML='<div class="e">'+(f.k==="m"?"Bonne écoute ! 🎧":f.k==="b"?"Bonne lecture ! 📖":"Bonne séance ! 🍿")+'<br>« '+esc(f.t)+' » est marqué comme '+(f.k==="m"?"écouté":f.k==="b"?"lu":"vu")+'.</div>'}
- else if(e.target.closest("#po")){setView("c");$("q").value=f.t;draw();const c=card(f.id);if(c){c.classList.add("open");c.scrollIntoView()}}};
+ else if(e.target.closest("#po")){setView("c");qMode="*";renderQm();$("q").value=f.t;draw();const c=card(f.id);if(c){c.classList.add("open");c.scrollIntoView()}}};
 function stats(){const C=D.filter(x=>isT(x)&&!x.wl),n=C.length,S=typ==="s";if(!n){$("tv").innerHTML='<div class="e">Ajoute '+(typ==="m"?"des albums":typ==="b"?"des livres":S?"des séries":"des films")+' pour voir tes stats.</div>';return}
  const cnt=fn=>{const m={};C.forEach(x=>fn(x).forEach(k=>m[k]=(m[k]||0)+1));return Object.entries(m).sort((a,b)=>b[1]-a[1])};
  const bars=(t,a)=>a.length?"<h3>"+t+"</h3>"+a.map(([k,v])=>`<div class="br2"><span>${esc(k)}</span><i style="--w:${v/Math.max(...a.map(z=>z[1]))*100}%"></i><b>${v}</b></div>`).join(""):"";
@@ -248,7 +248,7 @@ async function runEnrich(kinds){
  S.textContent=(enStop?"Arrêté. ":"Terminé. ")+jobs.map(j=>EN[j.k].n+" : "+j.ok+" complétée"+(j.ok>1?"s":"")+" sur "+j.done+(j.miss?", "+j.miss+" introuvable"+(j.miss>1?"s":""):"")+(j.err?", "+j.err+" erreur"+(j.err>1?"s":"")+(j.why?" ("+j.why+")":""):"")+(j.stop?" — abandonné pour ne pas insister":"")).concat(notes).join(" · ")}
 $("enb").onclick=()=>runEnrich(["v","b","m"]);$("enF").onclick=()=>runEnrich(["v"]);$("enB").onclick=()=>runEnrich(["b"]);$("enM").onclick=()=>runEnrich(["m"]);$("enX").onclick=()=>{enStop=true;$("enS").textContent="Arrêt en cours…"};
 /* ---------- loupe : ouvre / ferme la barre de recherche ---------- */
-function qOpen(o,focus){$("q").hidden=!o;$("sb2").setAttribute("aria-pressed",o);if(o&&focus)$("q").focus()}
+function qOpen(o,focus){$("q").hidden=!o;if($("qm")){$("qm").hidden=!o;if(o)renderQm()}$("sb2").setAttribute("aria-pressed",o);if(o&&focus)$("q").focus()}
 $("sb2").onclick=()=>{if($("q").hidden)qOpen(true,true);else{$("q").value="";qOpen(false);draw()}};
 $("q").onkeydown=e=>{if(e.key==="Escape")$("sb2").click()};
 /* ---------- thème PopCruz sombre / clair ---------- */
@@ -292,11 +292,11 @@ const seasonChecked=(f,z,seasons)=>{if(Array.isArray(f.seasonsOwned))return f.se
  return true};
 function seasonEditor0(f){const seasons=f.seasonEpisodes||cur.seasonEpisodes||[];if(!seasons.length){$("seasonPick").innerHTML="";return}
  $("seasonPick").innerHTML='<div class="w2"><b>Saisons possédées</b><div class="hint">Coche uniquement les saisons que tu as.</div></div>'+seasons.map(z=>`<label class="season-choice"><input type="checkbox" value="${esc(z.season)}" ${seasonChecked(f,z,seasons)?"checked":""}> Saison ${esc(z.season)} · ${esc(z.episodes)} épisode${z.episodes>1?"s":""}</label>`).join("")}
-function show(a,src){a=dedupC(a||[]);$("sc").innerHTML="";if(!a.length){msg("Rien trouvé : ouvre « Saisie et retouches manuelles » pour créer la fiche, ou relance une recherche par titre.");$("manual").hidden=false;$("manual").open=true;return}
+function show(a,src,hdr){a=dedupC(a||[]);$("sc").innerHTML="";if(!a.length){msg("Rien trouvé : ouvre « Saisie et retouches manuelles » pour créer la fiche, ou relance une recherche par titre."+((typ==="f"||typ==="s")&&sqMode==="t"?" Tu cherchais une personne ? Choisis Réalisateur ou Acteur au-dessus de la barre.":""));$("manual").hidden=false;$("manual").open=true;return}
  const note="Fiche proposée par "+src+" : relis-la avant d'ajouter.";
- if(a.length===1){fill(a[0]);$("manual").hidden=false;$("manual").open=true;msg(note);return}
- msg("Plusieurs possibilités, touche la bonne :");
- a.forEach(c=>{const b=document.createElement("button");b.className="cd";b.textContent=(c.titre||"?")+(c.annee?" ("+c.annee+")":"")+(c.realisateur?" · "+c.realisateur:"")+(c.titreOriginal&&sk(c.titreOriginal)!==sk(c.titre)?" · « "+c.titreOriginal+" »":"");b.onclick=()=>{fill(c);$("manual").hidden=false;$("manual").open=true;$("sc").innerHTML="";msg(note)};$("sc").append(b)})}
+ if(a.length===1){pick(a[0],note);return}
+ msg(hdr||"Plusieurs possibilités, touche la bonne :");
+ a.forEach(c=>{const b=document.createElement("button");b.className="cd";b.textContent=(c.titre||"?")+(c.annee?" ("+c.annee+")":"")+(c.realisateur?" · "+c.realisateur:"")+(c.titreOriginal&&sk(c.titreOriginal)!==sk(c.titre)?" · « "+c.titreOriginal+" »":"")+ownMark(c);b.onclick=()=>pick(c,note);$("sc").append(b)})}
 /* ---------- réseau : délai maximal, une relance, erreurs lisibles ---------- */
 let fseq=0;
 async function fj(u,o,ms,tries){tries=tries===undefined?1:tries;
@@ -394,7 +394,7 @@ const gbkey=()=>{try{return(localStorage.getItem(GBK)||"").trim()}catch(e){retur
 /* Google Livres : avec ta clé si elle existe ; si Google la refuse (400/403), on retente sans clé plutôt que de planter */
 async function gbJ(u,ms){const k=gbkey();if(!k)return fj(u,undefined,ms,1);try{return await fj(u+"&key="+encodeURIComponent(k),undefined,ms,1)}catch(e){if(e&&(e.status===400||e.status===403))return fj(u,undefined,ms,1);throw e}}
 async function gbSearch(q,n){const j=await gbJ("https://www.googleapis.com/books/v1/volumes?printType=books&country=FR&maxResults="+(n||8)+"&q="+encodeURIComponent(q),9000);return(j.items||[]).map(gbMap).filter(x=>x.titre)}
-async function olSearch(p){const j=await fj("https://openlibrary.org/search.json?limit=8&fields=title,author_name,first_publish_year,number_of_pages_median,publisher,cover_i&"+p,undefined,9000,1);
+async function olSearch(p,n){const j=await fj("https://openlibrary.org/search.json?limit="+(n||8)+"&fields=title,author_name,first_publish_year,number_of_pages_median,publisher,cover_i&"+p,undefined,9000,1);
  return(j.docs||[]).map(d=>({titre:d.title||"",realisateur:(d.author_name||[]).slice(0,3).join(", "),annee:d.first_publish_year?String(d.first_publish_year):"",duree:d.number_of_pages_median||"",genre:"",production:(d.publisher||[])[0]||"",synopsis:"",affiche:d.cover_i?"ol:"+d.cover_i:"",support:"",acteurs:""})).filter(x=>x.titre)}
 /* doublons : même titre + même auteur (nom de famille) ; on fusionne les infos des deux sources */
 const dedupBooks=a=>{const m=new Map();a.forEach(x=>{const pa=sk(String(x.realisateur||"").split(",")[0]).split(" ").filter(Boolean),au=(pa.pop()||"")+(pa.length?pa[0][0]:""),k=sk(x.titre)+"|"+au,o=m.get(k);
@@ -555,20 +555,96 @@ async function mbz(q,y,au){const cl=v=>String(v||"").replace(/[+\-&|!(){}\[\]^"~
   if(y&&yr)s+=+yr===+y?20:Math.abs(yr-y)===1?6:0;
   return{s,v:{titre:x.title,realisateur:art,annee:yr,genre:(x.tags||[]).sort((a,b)=>b.count-a.count).slice(0,3).map(t=>t.name).join(" / "),affiche:"mb:"+x.id,production:"",duree:"",acteurs:"",synopsis:""}}}).sort((a,b)=>b.s-a.s);
  return dedupC(rows.map(r=>r.v)).slice(0,6)}
+/* ---------- modes de recherche : titre / réalisateur (auteur, artiste) / acteur ---------- */
+var sqMode="t",qMode="*",pickSeq=0;
+const MODE_R=()=>typ==="m"?"Artiste":typ==="b"?"Auteur":typ==="s"?"Créateur":"Réalisateur";
+/* barre de recherche de l'ajout (et des souhaits) : on choisit sur quoi on cherche */
+function renderSqm(){const w=$("sqm");if(!w)return;
+ const L=[["t","Titre"],["r",MODE_R()]];if(typ==="f"||typ==="s")L.push(["a","Acteur"]);
+ if(!L.some(m=>m[0]===sqMode))sqMode="t";
+ w.innerHTML="";L.forEach(([k,lab])=>{const b=document.createElement("button");b.type="button";b.textContent=lab;b.setAttribute("aria-pressed",String(k===sqMode));b.onclick=()=>{sqMode=k;renderSqm();$("sc").innerHTML="";msg("");$("sq").focus()};w.append(b)});
+ const ph={t:typ==="m"?"Titre de l'album":typ==="b"?"Titre, auteur ou ISBN":"Cherche par titre",
+  r:typ==="m"?"Nom de l'artiste (ex. Daft Punk)":typ==="b"?"Nom de l'auteur (ex. Stephen King)":typ==="s"?"Nom du créateur":"Nom du réalisateur (ex. Steven Spielberg)",
+  a:"Nom de l'acteur (ex. Tom Hanks)"};
+ $("sq").placeholder=ph[sqMode]}
+/* barre de recherche de la collection : portée Tout / Titre / Réalisateur / Acteur / Production */
+function QMODES(){const r=MODE_R(),p=typ==="m"?"Label":typ==="b"?"Éditeur":"Prod.";
+ return[["*","Tout"],["t","Titre"],["r",r==="Réalisateur"?"Réal.":r],...(typ==="f"||typ==="s"?[["a","Acteur"]]:[]),["p",p]]}
+function renderQm(){const w=$("qm");if(!w)return;const L=QMODES();if(!L.some(m=>m[0]===qMode))qMode="*";
+ w.innerHTML="";L.forEach(([k,lab])=>{const b=document.createElement("button");b.type="button";b.textContent=lab;b.setAttribute("aria-pressed",String(k===qMode));b.onclick=()=>{qMode=k;renderQm();draw()};w.append(b)});
+ const cur=L.find(m=>m[0]===qMode);if(qMode!=="*")$("q").placeholder="Rechercher dans « "+cur[1]+" »";
+ else $("q").placeholder=typ==="m"?"Album, artiste ou label":typ==="b"?"Titre, auteur ou éditeur":"Titre, réalisateur, acteur ou production"}
+function qHay(x){const m=qMode||"*";return sk(m==="t"?x.t:m==="r"?x.r:m==="a"?x.a:m==="p"?x.p:x.t+" "+x.r+" "+x.a+" "+x.p)}
+/* « déjà chez toi » dans les listes de résultats (films et séries) */
+function ownMark(c){if(typ!=="f"&&typ!=="s")return"";const t=sk(c.titre),y=+c.annee||0;if(!t)return"";
+ const x=D.find(z=>(z.k||"f")===typ&&sk(z.t)===t&&(!z.y||!y||Math.abs(z.y-y)<=1));return x?(x.wl?"  ★ dans tes souhaits":"  ✓ dans ta collection"):""}
+/* choix d'un résultat : si la liste ne donne que le titre (filmographie), on va chercher la fiche complète */
+async function pick(c,note){const t=++pickSeq;
+ if(c&&c._tmdb){msg("Chargement de la fiche…");c=await hydrate(c);if(t!==pickSeq)return}
+ fill(c);$("manual").hidden=false;$("manual").open=true;$("sc").innerHTML="";msg(note)}
+async function hydrate(c){try{const S=c._kind==="tv",d=await tget((S?"/tv/":"/movie/")+c._tmdb,{language:"fr-FR",append_to_response:"credits"}),cr=d.credits||{};
+ if(!S)return{titre:d.title||c.titre,titreOriginal:d.original_title||"",realisateur:(cr.crew||[]).filter(x=>x.job==="Director").map(x=>x.name).join(", "),duree:d.runtime||"",genre:(d.genres||[]).slice(0,3).map(x=>x.name).join(" / "),annee:(d.release_date||"").slice(0,4)||c.annee,acteurs:(cr.cast||[]).slice(0,5).map(x=>x.name).join(", "),production:(d.production_companies||[]).slice(0,3).map(x=>x.name).join(", ")||"—",affiche:d.poster_path||c.affiche||"",synopsis:d.overview||c.synopsis||""};
+ const pc=d.production_companies&&d.production_companies.length?d.production_companies:(d.networks||[]),reg=(d.seasons||[]).filter(z=>z.season_number>0).sort((a,b)=>a.season_number-b.season_number);
+ const seasonEpisodes=await Promise.all(reg.map(async s=>{try{const sd=await tget("/tv/"+c._tmdb+"/season/"+s.season_number,{language:"fr-FR"});return{season:s.season_number,episodes:(sd.episodes||[]).length}}catch(e){return{season:s.season_number,episodes:s.episode_count||0}}}));
+ return{titre:d.name||c.titre,titreOriginal:d.original_name||"",realisateur:(d.created_by||[]).map(x=>x.name).join(", "),duree:(d.episode_run_time||[])[0]||(d.last_episode_to_air||{}).runtime||"",genre:(d.genres||[]).slice(0,3).map(x=>x.name).join(" / "),annee:(d.first_air_date||"").slice(0,4)||c.annee,acteurs:(cr.cast||[]).slice(0,5).map(x=>x.name).join(", "),production:pc.slice(0,3).map(x=>x.name).join(", ")||"—",affiche:d.poster_path||c.affiche||"",synopsis:d.overview||c.synopsis||"",saisons:d.number_of_seasons||"",episodes:d.number_of_episodes||"",seasonEpisodes}}
+ catch(e){return c}}
+/* crédits TMDB -> liste de films/séries : réalisateur = vrais crédits de réalisation (pas producteur, scénariste…), acteur = rôles (sans « soi-même » ni archives) */
+function filmoFrom(cr,role,S){const dt=v=>(S?v.first_air_date:v.release_date)||"";
+ const src=role==="a"?(cr.cast||[]).filter(v=>!/\b(self|himself|herself|themselves|archive footage)\b/i.test(v.character||"")&&!(v.genre_ids||[]).some(g=>g===10767||g===10763||g===10764)):(cr.crew||[]).filter(v=>S?(v.job==="Director"||v.job==="Creator"):v.job==="Director");
+ const seen=new Set(),out=[];
+ src.forEach(v=>{if(!v||seen.has(v.id)||!dt(v))return;seen.add(v.id);out.push(v)});
+ out.sort((a,b)=>dt(b).localeCompare(dt(a)));
+ return out.slice(0,300).map(v=>({titre:v.title||v.name||"?",titreOriginal:v.original_title||v.original_name||"",annee:dt(v).slice(0,4),realisateur:"",acteurs:"",genre:"",affiche:v.poster_path||"",synopsis:v.overview||"",_tmdb:v.id,_kind:S?"tv":"movie"}))}
+async function findPerson(q,role){const my=++fseq,S=typ==="s",ms2=t=>{if(my===fseq)msg(t)},who=role==="a"?"acteur":S?"créateur":"réalisateur";
+ $("sc").innerHTML="";
+ if(!tkey()){ms2("La recherche par "+who+" utilise TMDB : ajoute ta clé gratuite dans Réglages → Recherche de film.");return}
+ ms2("Recherche de la personne…");
+ let people;try{people=(await tget("/search/person",{query:q,language:"fr-FR",include_adult:"false"})).results||[]}catch(e){ms2("Recherche impossible ("+netMsg(e)+") : réessaie dans un instant.");return}
+ if(my!==fseq)return;
+ const cand=people.map(z=>({z,s:tmScore(q,[z.name])})).filter(o=>o.s>=60).sort((a,b)=>(b.z.popularity||0)-(a.z.popularity||0)).map(o=>o.z);
+ if(!cand.length){ms2("Aucune personne trouvée pour « "+q+" ». Vérifie l'orthographe, ou cherche par titre.");return}
+ const go=async p=>{if(my!==fseq)return;$("sc").innerHTML="";ms2("Filmographie de "+p.name+"…");
+  let cr;try{cr=await tget("/person/"+p.id+(S?"/tv_credits":"/movie_credits"),{language:"fr-FR"})}catch(e){ms2("Recherche impossible ("+netMsg(e)+") : réessaie dans un instant.");return}
+  if(my!==fseq)return;
+  const list=filmoFrom(cr,role,S);
+  if(!list.length){ms2(p.name+" n'a aucun "+(S?"programme":"film")+" comme "+who+" dans TMDB. Essaie "+(role==="a"?MODE_R():"Acteur")+".");return}
+  show(list,"TMDB",p.name+" : "+list.length+(S?" séries":" films")+" ("+(role==="a"?"en tant qu'acteur":S?"en tant que créateur ou réalisateur":"en tant que réalisateur")+"), du plus récent au plus ancien. Touche celui à ajouter :")};
+ const top=cand[0],sec=cand[1];
+ if(!sec||(top.popularity||0)>=2*(sec.popularity||0)){await go(top);return}
+ ms2("Plusieurs personnes correspondent, touche la bonne :");
+ cand.slice(0,6).forEach(p=>{const b=document.createElement("button");b.className="cd";const kf=(p.known_for||[]).map(k=>k.title||k.name).filter(Boolean).slice(0,2).join(", ");
+  b.textContent=p.name+(p.known_for_department?" · "+p.known_for_department:"")+(kf?" · "+kf:"");b.onclick=()=>go(p);$("sc").append(b)})}
+/* musique : discographie complète d'un artiste (albums et EP) */
+async function findArtist(q){const my=++fseq,ms2=t=>{if(my===fseq)msg(t)};$("sc").innerHTML="";ms2("Recherche de l’artiste…");
+ try{const ar=await mbget("https://musicbrainz.org/ws/2/artist/?query="+encodeURIComponent(q)+"&fmt=json&limit=5"),list=ar.artists||[],artist=list.find(z=>sk(z.name)===sk(q))||list[0];
+  if(!artist){ms2("Aucun artiste trouvé pour « "+q+" ».");return}
+  const rg=await mbget("https://musicbrainz.org/ws/2/release-group/?artist="+artist.id+"&type="+encodeURIComponent("album|ep")+"&fmt=json&limit=100");
+  if(my!==fseq)return;
+  const works=(rg["release-groups"]||[]).slice().sort((a,b)=>String(b["first-release-date"]||"").localeCompare(String(a["first-release-date"]||""))).map(v=>({titre:v.title,annee:(v["first-release-date"]||"").slice(0,4),realisateur:artist.name,genre:(v.tags||[]).slice(0,3).map(z=>z.name).join(" / "),affiche:"mb:"+v.id,synopsis:"",support:"CD"}));
+  if(!works.length){ms2("Aucun album trouvé pour "+artist.name+".");return}
+  show(works,"MusicBrainz","Albums et EP de "+artist.name+" ("+works.length+"), du plus récent au plus ancien. Touche celui à ajouter :")}
+ catch(e){ms2("Recherche impossible ("+netMsg(e)+") : réessaie dans un instant.")}}
+/* livres : tous les livres d'un auteur (Google Livres + Open Library) */
+async function findAuthor(q){const my=++fseq,A=q.replace(/"/g," ").replace(/\s+/g," ").trim();$("sc").innerHTML="";msg("Recherche des livres de l’auteur…");
+ const rs=await Promise.allSettled([gbSearch('inauthor:"'+A+'"',40),olSearch("author="+encodeURIComponent(A),60)]);
+ if(my!==fseq)return;
+ if(rs[0].status==="rejected"&&rs[1].status==="rejected"){msg("Recherche impossible ("+netMsg(rs[0].reason)+") : réessaie dans un instant.");return}
+ const ta=sk(A).split(" ").filter(Boolean),ok=x=>{const w=sk(x.realisateur).split(" ");return ta.every(t=>w.includes(t))};
+ const all=dedupBooks([].concat(rs[0].status==="fulfilled"?rs[0].value:[],rs[1].status==="fulfilled"?rs[1].value:[]).filter(ok));
+ all.sort((a,b)=>(+a.annee||9999)-(+b.annee||9999)||sk(a.titre).localeCompare(sk(b.titre)));
+ if(!all.length){msg("Aucun livre trouvé pour « "+A+" ». Vérifie l'orthographe, ou cherche par titre.");return}
+ show(all.slice(0,80),"Google Livres / Open Library","Livres de "+A+" ("+Math.min(all.length,80)+"), du plus ancien au plus récent. Touche celui à ajouter :")}
+/* aiguillage du bouton « Chercher » */
+async function findMode(q){const digits=/^[\d\s-]{8,17}[\dXx]?$/.test(q);
+ if(sqMode==="t"||digits){await find(q);return}
+ if(typ==="m"){await findArtist(q);return}
+ if(typ==="b"){await findAuthor(q);return}
+ await findPerson(q,sqMode)}
 async function find(q,y,au){const my=++fseq,ms2=t=>{if(my===fseq)msg(t)},sh2=(a,s)=>{if(my===fseq)show(a,s)};
  if(typ==="f"||typ==="s"){const r=splitYear(q,y);q=r[0];y=r[1]}
  if(typ==="b"||typ==="m"){au=String(au||"").trim();if(!au){const m=q.split(/\s+[·|—]\s+/);if(m.length===2&&m[0].trim()&&m[1].trim()){q=m[0].trim();au=m[1].trim()}}}
  if(typ==="b"){await findBook(q,au);return}
  if((typ==="f"||typ==="s"||typ==="m")&&/^[\d\s-]{8,16}$/.test(q)&&ean(q.replace(/\D/g,""))){await lookupBC(q);return}
- if(view==="w"&&typ==="m"){ms2("Recherche de l’artiste…");const qa=au||q;
-  try{const ar=await mbget("https://musicbrainz.org/ws/2/artist/?query="+encodeURIComponent(qa)+"&fmt=json&limit=5"),list=ar.artists||[],artist=list.find(z=>sk(z.name)===sk(qa))||list[0];
-   if(artist){const rg=await mbget("https://musicbrainz.org/ws/2/release-group/?artist="+artist.id+"&type="+encodeURIComponent("album|ep")+"&fmt=json&limit=50"),
-    works=(rg["release-groups"]||[]).slice().sort((a,b)=>String(b["first-release-date"]||"").localeCompare(String(a["first-release-date"]||""))).map(v=>({titre:v.title,annee:(v["first-release-date"]||"").slice(0,4),realisateur:artist.name,genre:(v.tags||[]).slice(0,3).map(z=>z.name).join(" / "),affiche:"mb:"+v.id,synopsis:"",support:"CD"}));
-    if(works.length){sh2(works.slice(0,25),"albums de "+artist.name);return}}}catch(e){}}
- if(view==="w"&&(typ==="f"||typ==="s")){ms2("Recherche du titre ou de la personne…");
-  try{const people=(await tget("/search/person",{query:q,language:"fr-FR",include_adult:"false"})).results||[],person=people.find(z=>tmScore(q,[z.name])>=80);
-   if(person){const credits=await tget("/person/"+person.id+"/combined_credits",{language:"fr-FR"}),all=[...(credits.cast||[]),...(credits.crew||[])].filter((v,i,a)=>a.findIndex(z=>z.id===v.id)===i).sort((a,b)=>(b.release_date||b.first_air_date||"").localeCompare(a.release_date||a.first_air_date||"")).slice(0,20).map(v=>({titre:v.title||v.name,annee:(v.release_date||v.first_air_date||"").slice(0,4),realisateur:person.name,genre:"",affiche:v.poster_path||"",synopsis:v.overview||"",saisons:"",episodes:""}));
-    if(all.length){sh2(all,"Œuvres de "+person.name);return}}}catch(e){}}
  if(typ==="m"&&/^[\d\s-]{8,16}$/.test(q)&&ean(q.replace(/\D/g,""))){lookupBC(q);return}
  ms2("Recherche en cours…");$("sc").innerHTML="";
  if(typ==="m"){let a;try{a=await mbz(q,y,au)}catch(e){ms2("Recherche impossible ("+netMsg(e)+") : remplis la fiche à la main.");return}sh2(a,"MusicBrainz");return}
@@ -631,7 +707,8 @@ $("ph").onchange=async()=>{const f=$("ph").files[0];$("ph").value="";if(!f)retur
  try{$("sc").innerHTML="";$("ocrl").innerHTML="";msg("Recherche d'un code-barres sur la photo…");const code=await readBarcodeImg(f);
   if(code){msg("Code-barres lu : "+code+" — recherche de l'édition exacte…");if(await lookupBC(code))return}
   const b=await shrink(f);await scan(b)}catch(e){msg("Photo illisible : réessaie ou cherche par titre.")}};
-$("sb").onclick=()=>{const q=$("sq").value.trim();if(q)find(q)};
+{const _add=$("add").onclick;$("add").onclick=function(){const r=_add.apply(this,arguments);sqMode="t";renderSqm();return r}}
+$("sb").onclick=()=>{const q=$("sq").value.trim();if(q)findMode(q)};
 $("sq").onkeydown=e=>{if(e.key==="Enter")$("sb").click()};
 document.querySelectorAll(".clear-wrap input").forEach(i=>{const sync=()=>i.parentElement.classList.toggle("has-value",!!i.value);i.addEventListener("input",sync);sync()});
 document.querySelectorAll("[data-clear]").forEach(b=>b.onclick=()=>{const i=$(b.dataset.clear);i.value="";i.dispatchEvent(new Event("input",{bubbles:true}));i.focus()});
@@ -646,7 +723,7 @@ $("fok").onclick=async()=>{if(view==="w"&&!$("manual").open){$("manual").open=tr
  const old=editingId?D.find(x=>x.id===editingId):null;
  const f={...(old||{}),id,t,r:$("fR").value.trim(),y,d:n($("fD").value),g:$("fG").value.trim(),a:$("fA").value.trim(),s:$("fS").value,p:$("fP").value.trim(),v:old?undefined:1};if(!old)f.da=Date.now();if(typ==="s"){f.k="s";const a=n($("fNs").value),b=n($("fNe").value);if(a)f.ns=a;if(b)f.ne=b;if(cur.seasonEpisodes){f.seasonEpisodes=cur.seasonEpisodes;f.episodesTotal=cur.seasonEpisodes.reduce((sum,z)=>sum+z.episodes,0);const selected=[...$("seasonPick").querySelectorAll('input[type="checkbox"]:checked')].map(z=>+z.value);f.seasonsOwned=selected;f.ns=cur.seasonEpisodes.length;f.ne=cur.seasonEpisodes.reduce((sum,z)=>sum+(selected.includes(z.season)?z.episodes:0),0);f.ownedSeasons=selected.length;f.ownedEpisodes=f.ne;}else{const n2=f.ns||0;if(ownN!==null)f.ownedSeasons=n2?Math.min(ownN,n2):ownN;else if(f.ownedSeasons!==undefined&&n2)f.ownedSeasons=Math.min(f.ownedSeasons,n2)}}if(typ==="m")f.k="m";if(typ==="b")f.k="b";if(view==="w")f.wl=1;if(cur.pi)f.pi=cur.pi;else delete f.pi;if(cur.isbn)f.isbn=cur.isbn;{const o=$("fO").value.trim();if(o)f.ov=o;else delete f.ov}
  if(!(await put(f))){msg("Enregistrement impossible (erreur de stockage) : rien n'a été modifié. Ta saisie est toujours là.");return}
- {const o2=D.find(x=>x.id===f.id);if(o2){for(const q of Object.keys(o2))if(!(q in f))delete o2[q];Object.assign(o2,f)}else D.push(f)}editingId=null;lists();$("ad").hidden=true;$("manual").open=false;$("fok").textContent="Ajouter à ma collection";$("ad").querySelector("h2").textContent="Ajouter un film";$("q").value=t;draw();const c=card(id);if(c)c.classList.add("open")};
+ {const o2=D.find(x=>x.id===f.id);if(o2){for(const q of Object.keys(o2))if(!(q in f))delete o2[q];Object.assign(o2,f)}else D.push(f)}editingId=null;lists();$("ad").hidden=true;$("manual").open=false;$("fok").textContent="Ajouter à ma collection";$("ad").querySelector("h2").textContent="Ajouter un film";qMode="*";renderQm();$("q").value=t;draw();const c=card(id);if(c)c.classList.add("open")};
 /* ---------- réglages, export / import CSV ---------- */
 function openSettings(m){$("sg").hidden=false;snapUI();$("kk").value=localStorage.getItem(KEY)||"";$("km").value=localStorage.getItem(MOD)||"";$("km").placeholder="Modèle (défaut : "+DEF_MOD+")";$("sgs").textContent=m||"";$("km2").textContent=localStorage.getItem(KEY)?"Clé enregistrée sur cet appareil.":"";$("tk").value=localStorage.getItem(TK)||"";$("tk2").textContent=localStorage.getItem(TK)?"Clé TMDB enregistrée sur cet appareil.":"Pas de clé TMDB : la recherche passe par Wikidata.";$("gbk").value=localStorage.getItem(GBK)||"";$("gbk2").textContent=localStorage.getItem(GBK)?"Clé Google Livres enregistrée sur cet appareil.":"Pas de clé : l'appli utilise le quota partagé de Google (parfois saturé).";if(m){$("acG").open=true;$("kk").focus()}}
 function applyGrid(){if(gridOn())document.body.dataset.g="1";else delete document.body.dataset.g;document.body.dataset.gc=String(gcols);document.documentElement.style.setProperty("--gc",gcols);const b=$("gv");if(b)b.setAttribute("aria-pressed",grid?"true":"false")}

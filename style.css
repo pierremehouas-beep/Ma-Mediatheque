@@ -213,3 +213,9 @@ body[data-g="1"][data-gc="4"] #l,body[data-g="1"][data-gc="5"] #l{gap:5px}
 .covx{position:absolute;top:4px;right:4px;width:26px;height:26px;margin:0;padding:0;border:0;border-radius:50%;background:rgba(0,0,0,.7);color:#fff;font-size:18px;line-height:26px;text-align:center;cursor:pointer}
 .covt{display:flex;flex-direction:column;gap:8px;align-items:flex-start;min-width:0}
 .covt .hint{margin:0}
+
+/* modes de recherche (titre / réalisateur / acteur…) */
+.seg{display:flex;gap:6px;margin:6px 0 0}
+.seg[hidden]{display:none}
+.seg button{flex:1 1 0;min-width:0;border-radius:999px;min-height:34px;padding:6px 8px;font-size:13px;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--gfill);color:#0a0a0b;border-color:var(--gfill);font-weight:600}
