@@ -115,7 +115,12 @@ body[data-view=s] header>:not(h1):not(#ty),body[data-view=t] header>:not(h1):not
 #ty button{white-space:nowrap;padding:0 2px;height:38px;line-height:1;display:flex;align-items:center;justify-content:center;font-size:14px;min-width:0;overflow:hidden}
 #bcr[hidden]{display:none}
 #bs{position:fixed;inset:0;z-index:40;background:#000;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}#bs[hidden]{display:none}
-#bv{flex:1;min-height:0;width:100%;object-fit:cover}#bm{padding:12px;color:#fff;text-align:center}#bs button{margin:0 12px calc(12px + env(safe-area-inset-bottom,0px))}
+#bw{position:relative;flex:1;min-height:0;overflow:hidden}#bv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#bz{position:absolute;left:10%;right:10%;top:50%;height:28%;min-height:110px;max-height:200px;transform:translateY(-50%);border:2px solid rgba(255,255,255,.9);border-radius:14px;box-shadow:0 0 0 100vmax rgba(0,0,0,.45);pointer-events:none}
+#bz i{position:absolute;left:6%;right:6%;top:50%;height:2px;background:#ff3b30;box-shadow:0 0 8px #ff3b30;animation:bscan 1.8s ease-in-out infinite alternate}@keyframes bscan{from{top:12%}to{top:88%}}
+#bi{position:absolute;top:10px;left:10px;display:flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:rgba(0,0,0,.6);color:#fff;font-size:13px}#bi[hidden]{display:none}#bi span{width:9px;height:9px;border-radius:50%;background:#ff3b30;animation:bblink 1.2s infinite}@keyframes bblink{50%{opacity:.25}}
+@media(prefers-reduced-motion:reduce){#bz i,#bi span{animation:none}}
+#bm{padding:12px;color:#fff;text-align:center}#brow{display:flex;gap:10px;margin:0 12px calc(12px + env(safe-area-inset-bottom,0px))}#brow button{flex:1;margin:0}#brow button[hidden]{display:none}
 .sort-group{margin:18px 2px 7px;padding:6px 8px;border-bottom:1px solid var(--line);font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
 .clear-wrap{position:relative;display:flex;flex:1;min-width:0}.clear-wrap input{width:100%;padding-right:34px!important}
 .clear-search{position:absolute;right:4px;top:50%;transform:translateY(-50%);display:none;width:27px;height:27px;min-height:27px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--mut);font-size:19px}

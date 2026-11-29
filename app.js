@@ -552,10 +552,15 @@ function bookUI(B){const o=a=>a.map(v=>"<option>"+v+"</option>").join(""),ov=a=>
   $("sdu").innerHTML='<option value="">Longueur : peu importe</option><option value="150">Moins de 150 pages</option><option value="300">Moins de 300 pages</option><option value="500">Moins de 500 pages</option>'}
  else{sel("l").textContent="Durée";sel("s").textContent="Support";sel("p").textContent="Production / label";setOptA(typ!=="m")
   $("su").setAttribute("aria-label","Support");$("du").innerHTML='<option value="">Toutes les durées</option>'+ov([...TR,"Non renseignée"]);$("sdu").innerHTML=SDU0}}
-/* Scanner de code-barres : BarcodeDetector si dispo, sinon ZXing chargé à la demande */
-let bstream=null,bstop=null;
-function bsClose(){if(bstop){try{bstop()}catch(e){}bstop=null}if(bstream){bstream.getTracks().forEach(t=>t.stop());bstream=null}$("bv").srcObject=null;$("bs").hidden=true}
-const loadZX=()=>window.ZXing?Promise.resolve():new Promise((a,b)=>{const e=document.createElement("script");e.src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js";e.onload=a;e.onerror=()=>{e.remove();b(new Error("zxing-load"))};document.head.append(e)});
+/* Scanner de code-barres : BarcodeDetector s'il existe ET lit tous les formats utiles, sinon ZXing (chargé à la demande) ; bascule automatique si un moteur échoue */
+let bstream=null,bstop=null,bsess=0,bopen=false;
+const BCF=["ean_13","ean_8","upc_a","upc_e"];
+const bel=i=>$(i)||{};   /* tolère un index.html plus ancien (sans les nouveaux éléments du scanner) */
+function bsClose(){bsess++;bopen=false;if(bstop){try{bstop()}catch(e){}bstop=null}
+ if(bstream){bstream.getTracks().forEach(t=>{try{t.stop()}catch(e){}});bstream=null}
+ const v=$("bv");try{v.pause()}catch(e){}v.srcObject=null;bel("bi").hidden=true;bel("bt").hidden=true;$("bs").hidden=true}
+let zxp=null;
+const loadZX=()=>window.ZXing?Promise.resolve():zxp||(zxp=new Promise((a,b)=>{const e=document.createElement("script"),t=setTimeout(()=>{e.remove();b(new Error("zxing-timeout"))},15000);e.src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js";e.onload=()=>{clearTimeout(t);a()};e.onerror=()=>{clearTimeout(t);e.remove();b(new Error("zxing-load"))};document.head.append(e)}).catch(e=>{zxp=null;throw e}));
 const chk=c=>{const d=c.split("").map(Number),k=d.pop();let t=0;d.reverse().forEach((v,i)=>t+=v*(i%2?1:3));return(10-t%10)%10===k};
 /* UPC-E (8 chiffres : système 0 ou 1 + 6 chiffres + clé) -> UPC-A (12 chiffres) ; "" si la clé ne correspond pas */
 const upceToA=c=>{if(!/^[01]\d{7}$/.test(c))return"";const n=c[0],d=c.slice(1,7),k=c[7],m=d[5];let b;if(m<="2")b=d.slice(0,2)+m+"0000"+d.slice(2,5);else if(m==="3")b=d.slice(0,3)+"00000"+d.slice(3,5);else if(m==="4")b=d.slice(0,4)+"00000"+d[4];else b=d.slice(0,5)+"0000"+m;const a=n+b+k;return chk(a)?a:""};
@@ -564,24 +569,64 @@ const bcVars=c=>{c=String(c).replace(/\D/g,"");const o=[c];if(c.length===8){cons
 const camErr=e=>{const n=e&&e.name;
  if(e&&e.zx)return"Le lecteur de code-barres n'a pas pu se charger (connexion coupée ou bloqueur de contenu ?). La caméra n'est pas en cause : réessaie, ou tape le code dans la recherche.";
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return"Ce navigateur ne donne pas accès à la caméra ici (il faut une page en https). Tape le code dans la recherche.";
- if(n==="NotAllowedError"||n==="SecurityError")return"Accès à la caméra refusé : autorise-la dans les réglages de l'iPhone (Safari ou l'appli), ou tape le code dans la recherche.";
+ if(n==="NotAllowedError"||n==="SecurityError")return"Accès à la caméra refusé : autorise-la dans les réglages de ton navigateur ou de ton téléphone, ou tape le code dans la recherche.";
  if(n==="NotFoundError"||n==="OverconstrainedError"||n==="DevicesNotFoundError")return"Aucune caméra utilisable sur cet appareil : tape le code dans la recherche.";
  if(n==="NotReadableError"||n==="TrackStartError")return"La caméra est utilisée par une autre appli : ferme-la, puis réessaie.";
  return"Le scanner n'a pas pu démarrer"+(n?" ("+n+")":"")+" : réessaie, ou tape le code dans la recherche."};
-async function scanCode(){let done=false,last="",hits=0;$("bm").textContent="Vise le code-barres, bien à plat et bien éclairé…";$("bs").hidden=false;
- const ok=c=>{if(done||!ean(c))return;if(c===last)hits++;else{last=c;hits=1}if(hits<2)return;done=true;bsClose();lookupBC(c)};
- try{bstream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1920},height:{ideal:1080}},audio:false});
-  const tr=bstream.getVideoTracks()[0];try{const cp=tr.getCapabilities?tr.getCapabilities():{};if(cp.focusMode&&cp.focusMode.includes("continuous"))await tr.applyConstraints({advanced:[{focusMode:"continuous"}]})}catch(e){}
-  const v=$("bv");v.srcObject=bstream;await v.play();let on=true;bstop=()=>{on=false};
-  if("BarcodeDetector"in window){const d=new BarcodeDetector({formats:["ean_13","ean_8","upc_a","upc_e"]});
-   const tick=async()=>{if(!on)return;try{const r=await d.detect(v);if(r.length)ok(r[0].rawValue)}catch(e){}setTimeout(tick,150)};tick()}
-  else{try{await loadZX()}catch(e0){const x=new Error("zx");x.zx=1;throw x}const Z=window.ZXing,h=new Map(),rd=new Z.MultiFormatReader(),cv=document.createElement("canvas"),cx=cv.getContext("2d",{willReadFrequently:true});
-   h.set(Z.DecodeHintType.POSSIBLE_FORMATS,[Z.BarcodeFormat.EAN_13,Z.BarcodeFormat.EAN_8,Z.BarcodeFormat.UPC_A,Z.BarcodeFormat.UPC_E]);h.set(Z.DecodeHintType.TRY_HARDER,true);rd.setHints(h);
-   let n=0;const tick=()=>{if(!on)return;if(v.videoWidth){const W=v.videoWidth,H=v.videoHeight;
-     /* on alterne image entière / bande centrale (plus nette et plus rapide) */
-     const crop=n++%2===0,sw=crop?W*.8:W,sh=crop?H*.4:H,sx=(W-sw)/2,sy=(H-sh)/2,k=Math.min(1,1280/sw);cv.width=Math.round(sw*k);cv.height=Math.round(sh*k);cx.drawImage(v,sx,sy,sw,sh,0,0,cv.width,cv.height);
-     try{ok(rd.decode(new Z.BinaryBitmap(new Z.HybridBinarizer(new Z.HTMLCanvasElementLuminanceSource(cv)))).getText())}catch(e){}}setTimeout(tick,120)};tick()}}
- catch(e){bsClose();msg(camErr(e))}}
+/* moteur natif : on ne l'utilise en premier que s'il lit les 4 formats ; sinon ZXing d'abord (natif partiel en second recours) */
+async function bcNative(){if(!("BarcodeDetector"in window))return null;
+ try{const B=window.BarcodeDetector;let f=BCF;if(B.getSupportedFormats){const s=await B.getSupportedFormats();f=BCF.filter(x=>s.includes(x))}
+  if(!f.length)return null;return{d:new B({formats:f}),full:f.length===BCF.length}}catch(e){return null}}
+async function bcZX(){const bad=()=>{const x=new Error("zx");x.zx=1;return x};
+ try{await loadZX()}catch(e){throw bad()}
+ const Z=window.ZXing;if(!Z||!Z.MultiFormatReader)throw bad();
+ const h=new Map(),rd=new Z.MultiFormatReader();h.set(Z.DecodeHintType.POSSIBLE_FORMATS,[Z.BarcodeFormat.EAN_13,Z.BarcodeFormat.EAN_8,Z.BarcodeFormat.UPC_A,Z.BarcodeFormat.UPC_E]);h.set(Z.DecodeHintType.TRY_HARDER,true);rd.setHints(h);return{Z,rd}}
+/* lampe torche : le bouton n'apparaît que si la caméra annonce vraiment la fonction ; s'il échoue, on le retire */
+function bcTorch(tr,live){const b=bel("bt");let on=false;
+ try{const cp=tr.getCapabilities?tr.getCapabilities():{};if(!cp.torch)return false}catch(e){return false}
+ b.hidden=false;b.textContent="🔦 Lampe";
+ b.onclick=async()=>{try{await tr.applyConstraints({advanced:[{torch:!on}]});on=!on;b.textContent=on?"🔦 Éteindre":"🔦 Lampe"}catch(e){b.hidden=true;if(live())bel("bm").textContent="La lampe n'est pas disponible sur cet appareil."}};return true}
+async function scanCode(){if(bopen)return;bopen=true;
+ const my=++bsess,live=()=>my===bsess,v=$("bv"),bm=$("bm"),seen=new Map();let done=false,bad=0,lastErr=null;
+ bm.textContent="Autorise la caméra si on te le demande, puis place le code-barres dans le cadre.";$("bs").hidden=false;
+ /* tous les codes de l'image sont examinés ; un code n'est accepté que s'il est valide (format + clé) ET lu deux fois à moins de 1,5 s d'écart */
+ const ok=list=>{if(done||!live())return;const t=Date.now(),cs=(list||[]).map(x=>String(x==null?"":x).replace(/\s/g,"")).filter(c=>ean(c));
+  if(!cs.length){if(list&&list.length&&++bad>=4){bad=0;bm.textContent="Lecture incertaine : évite les reflets, tiens le code bien à plat, à 10–20 cm."}return}
+  for(const c of cs){const s=seen.get(c);if(s&&t-s.t<1500){s.n++;s.t=t}else seen.set(c,{n:1,t});
+   if(seen.get(c).n>=2){done=true;bsClose();try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}
+    lookupBC(c).catch(e=>msg("La recherche par code a échoué : "+((e&&e.message)||e)));return}}};
+ const gum=async()=>{const md=navigator.mediaDevices;
+  try{return await md.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1920},height:{ideal:1080}},audio:false})}
+  catch(e){const n=e&&e.name;if(n==="OverconstrainedError"||n==="ConstraintNotSatisfiedError"||n==="NotFoundError")return await md.getUserMedia({video:true,audio:false});throw e}};
+ try{
+  const s=await gum();
+  if(!live()){s.getTracks().forEach(t=>t.stop());return}   /* fermé pendant la demande d'autorisation : on libère la caméra tout de suite */
+  bstream=s;const tr=s.getVideoTracks()[0];
+  if(tr){tr.addEventListener("ended",()=>{if(live()&&!done){bsClose();msg("La caméra s'est interrompue (autre appli, mise en veille…) : relance le scan.")}});
+   try{const cp=tr.getCapabilities?tr.getCapabilities():{};if(cp.focusMode&&cp.focusMode.includes("continuous"))await tr.applyConstraints({advanced:[{focusMode:"continuous"}]})}catch(e){}}
+  v.srcObject=s;await v.play();if(!live())return;
+  bel("bi").hidden=false;const tor=tr?bcTorch(tr,live):false;
+  bm.textContent="Place le code-barres dans le cadre, bien à plat et bien éclairé.";
+  setTimeout(()=>{if(live()&&!done)bm.textContent="Rien de lu ? Recule un peu (10 à 20 cm), évite les reflets"+(tor?", ou allume la lampe":"")+". Sinon ferme et tape le code."},9000);
+  const nat=await bcNative();if(!live())return;
+  const order=nat&&nat.full?["n","z"]:nat?["z","n"]:["z"];
+  const launch=async i=>{if(!live())return;
+   if(i>=order.length){bsClose();msg(lastErr&&lastErr.zx?camErr(lastErr):"Le lecteur de code-barres ne fonctionne pas sur cet appareil : tape le code dans la recherche, ou prends le dos de la boîte en photo.");return}
+   const r={on:true};bstop=()=>{r.on=false};
+   const fail=e=>{if(!r.on||!live())return;r.on=false;lastErr=e;launch(i+1)};
+   try{
+    if(order[i]==="n"){const d=nat.d;let nf=0;
+     const tick=async()=>{if(!r.on)return;try{if(v.readyState>=2){const res=await d.detect(v);nf=0;if(r.on)ok((res||[]).map(z=>z&&z.rawValue))}}catch(e){if(++nf>=3)return fail(e)}if(r.on)setTimeout(tick,150)};tick()}
+    else{const zx=await bcZX();if(!r.on||!live())return;const{Z,rd}=zx,cv=document.createElement("canvas"),cx=cv.getContext("2d",{willReadFrequently:true}),Bn=[Z.HybridBinarizer,Z.GlobalHistogramBinarizer||Z.HybridBinarizer];let n=0,nf=0;
+     /* on alterne : image entière / bande centrale, avec deux binariseurs (aide contre reflets et zones sombres) */
+     const tick=()=>{if(!r.on)return;let t=null;
+      try{if(v.videoWidth){const W=v.videoWidth,H=v.videoHeight,m=n++%4,crop=m%2===0,sw=crop?W*.8:W,sh=crop?H*.4:H,sx=(W-sw)/2,sy=(H-sh)/2,k=Math.min(1,1280/sw);cv.width=Math.round(sw*k);cv.height=Math.round(sh*k);cx.drawImage(v,sx,sy,sw,sh,0,0,cv.width,cv.height);
+        try{t=rd.decode(new Z.BinaryBitmap(new Bn[m>>1](new Z.HTMLCanvasElementLuminanceSource(cv)))).getText()}catch(e){}   /* « rien trouvé » = cas normal */
+        nf=0}}catch(e){if(++nf>=30)return fail(e)}
+      if(t)ok([t]);if(r.on)setTimeout(tick,120)};tick()}
+   }catch(e){fail(e)}};
+  await launch(0);
+ }catch(e){if(!live())return;bsClose();msg(camErr(e))}}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function mbget(u,t=2){return fj(u,undefined,12000,t)}
 /* films / séries : code-barres -> titre du produit (UPCitemdb, gratuit sans compte, quota journalier) -> recherche normale */
@@ -631,6 +676,8 @@ async function lookupBC(c){if(typ==="b")return await lookupISBN(c);if(typ==="f"|
   show(a.slice(0,3),"MusicBrainz (code-barres)");return true}
  catch(e){msg(navigator.onLine?"MusicBrainz ne répond pas : réessaie dans un instant ou cherche par titre.":"Pas de connexion : remplis la fiche à la main.")}}
 $("bc").onclick=scanCode;$("bx").onclick=bsClose;
+/* le scanner se ferme (et libère la caméra) si l'appli passe en arrière-plan ou si on appuie sur Échap */
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&bopen)bsClose()});window.addEventListener("pagehide",()=>{if(bopen)bsClose()});document.addEventListener("keydown",e=>{if(e.key==="Escape"&&bopen)bsClose()});
 /* MusicBrainz (sans clé) + pochettes Cover Art Archive */
 async function mbTracks(rg){const j=await mbget("https://musicbrainz.org/ws/2/release-group/"+rg+"?inc=releases&fmt=json",1);
  const rs=(j.releases||[]).slice().sort((a,b)=>((a.status==="Official"?0:1)-(b.status==="Official"?0:1))||String(a.date||"9").localeCompare(String(b.date||"9")));
