@@ -1,0 +1,21 @@
+// PROPOSITION — NON DÉPLOYÉE. À coller dans Firebase Console > Firestore > Règles, après relecture.
+// Modèle de données utilisé par sync.js : /users/{uid}/items/{id} avec les champs i (id fiche), u (horodatage), d (supprimée ?), j (fiche en JSON).
+// L'appli ne supprime jamais un document (elle écrit une « pierre tombale » d:true) : la suppression physique est donc refusée.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid}/items/{docId} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['i', 'u', 'd', 'j'])
+        && request.resource.data.keys().hasAll(['i', 'u', 'd', 'j'])
+        && request.resource.data.i is string && request.resource.data.i.size() <= 600
+        && request.resource.data.u is int
+        && request.resource.data.d is bool
+        && request.resource.data.j is string && request.resource.data.j.size() <= 1000000;
+      allow delete: if false;
+    }
+    // tout le reste est interdit
+    match /{document=**} { allow read, write: if false; }
+  }
+}
