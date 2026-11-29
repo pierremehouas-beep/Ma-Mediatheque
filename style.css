@@ -219,3 +219,27 @@ body[data-g="1"][data-gc="4"] #l,body[data-g="1"][data-gc="5"] #l{gap:5px}
 .seg[hidden]{display:none}
 .seg button{flex:1 1 0;min-width:0;border-radius:999px;min-height:34px;padding:6px 8px;font-size:13px;white-space:nowrap}
 .seg button[aria-pressed=true]{background:var(--gfill);color:#0a0a0b;border-color:var(--gfill);font-weight:600}
+
+/* Lot 1 : épuration — une ligne d'actions, menu Trier, thème dans Réglages, plus d'air, moins de bordures */
+header{padding:12px 14px 10px}
+header .row.bar{position:relative;gap:8px;margin-top:8px;flex-wrap:nowrap}
+.trw{display:contents}
+.bar .chip,.bar .ico{background:var(--fld);border-color:transparent;border-radius:999px;min-height:38px}
+.bar .chip{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;padding:0 10px}
+.bar .chip[aria-expanded=true],.bar .chip[aria-pressed=true],.bar .ico[aria-pressed=true]{background:var(--gfill);color:#0a0a0b;border-color:transparent}
+#trm{left:0;right:0;max-height:min(72vh,460px)}
+#trm button{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#trm button[aria-pressed=true]{color:var(--gold);font-weight:600}
+#trm em{font-style:normal;color:var(--mut);font-size:13px;font-weight:400}
+.th{display:flex;align-items:center;justify-content:center;width:56px;min-height:44px;padding:0;border-radius:999px;color:var(--gold)}
+.th svg{display:block;width:24px;height:24px}
+.it{border-top-color:transparent;border-right-color:transparent;border-bottom-color:transparent;margin-bottom:10px;padding:14px 16px}
+
+/* Index A–Z */
+#az{position:fixed;right:1px;top:50%;transform:translateY(-50%);z-index:4;display:flex;flex-direction:column;align-items:center;touch-action:none;user-select:none;-webkit-user-select:none;padding:4px 0;border-radius:10px}
+#az[hidden],#azb[hidden]{display:none}
+#az button{border:0;background:transparent;padding:0;margin:0;width:20px;min-height:0;height:15px;line-height:15px;font-size:10.5px;font-weight:700;color:var(--gold);cursor:pointer}
+#az button.off{color:var(--mut);opacity:.35;font-weight:500}
+#azb{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:6;width:64px;height:64px;border-radius:16px;background:var(--gfill);color:#0a0a0b;font-size:34px;font-weight:800;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:.92}
+body.az-on #l{padding-right:22px}
+body[data-view=s] #az,body[data-view=t] #az{display:none}
