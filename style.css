@@ -243,3 +243,24 @@ header .row.bar{position:relative;gap:8px;margin-top:8px;flex-wrap:nowrap}
 #azb{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:6;width:64px;height:64px;border-radius:16px;background:var(--gfill);color:#0a0a0b;font-size:34px;font-weight:800;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:.92}
 body.az-on #l{padding-right:22px}
 body[data-view=s] #az,body[data-view=t] #az{display:none}
+
+/* pop-up d'aide « i » des Réglages */
+#ip{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.5);display:flex;align-items:flex-end}#ip[hidden]{display:none}
+.inf{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;min-height:0;padding:0;margin-left:6px;border-radius:50%;border:1.5px solid var(--gold);background:transparent;color:var(--gold);font:italic 700 14px/1 Georgia,serif;vertical-align:middle;position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.inf::after{content:"";position:absolute;inset:-12px}
+.inr{display:flex;align-items:center;flex-wrap:wrap;gap:2px 0}
+.ipb{font-size:15px;line-height:1.45}.ipb p{margin:8px 0}.ipb ol{margin:8px 0;padding-left:22px}.ipb li{margin:7px 0}
+.ipb pre.code{margin:10px 0;padding:10px;border-radius:10px;background:var(--fld);border:1px solid var(--fldb);font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;white-space:pre;overflow:auto;max-height:200px;user-select:text;-webkit-user-select:text}
+
+/* fiche : gros boutons du haut + détails repliables + saga */
+.b3{display:flex;gap:8px;margin:10px 0 6px}
+.b3b{flex:1;min-width:0;min-height:54px;padding:8px 10px;border-radius:14px;font-size:17px;font-weight:700;line-height:1.15;-webkit-tap-highlight-color:transparent}
+.b3b[disabled]{opacity:.45}
+.sga{margin:4px 2px 8px;font-size:14px;color:var(--mut)}
+.sgl{display:inline;min-height:0;padding:0;border:0;background:none;color:var(--gold);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
+details.more{margin-top:6px}
+details.more>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:8px 12px;border-radius:12px;background:var(--fld);border:1px solid var(--fldb);font-weight:600;font-size:15px;color:var(--mut);-webkit-tap-highlight-color:transparent}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary::after{content:"▾";color:var(--gold);transition:transform .2s}
+details.more[open]>summary::after{transform:rotate(180deg)}
+details.more[open]>summary{margin-bottom:6px}
