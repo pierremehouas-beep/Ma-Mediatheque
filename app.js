@@ -276,12 +276,13 @@ function qOpen(o,focus){$("q").hidden=!o;if($("qm")){$("qm").hidden=!o;if(o)rend
 $("sb2").onclick=()=>{if($("q").hidden)qOpen(true,true);else{$("q").value="";qOpen(false);draw()}};
 $("q").onkeydown=e=>{if(e.key==="Escape")$("sb2").click()};
 /* ---------- thème PopCruz sombre / clair ---------- */
-const THEMES=["dark","light"],TC={dark:"#000000",light:"#000000"},TI={dark:"☀︎",light:"☾"},TL={dark:"Passer en mode clair",light:"Passer en mode sombre"};
-function setTheme(t,save){if(!TC[t])t="dark";const R=document.documentElement;if(t==="dark")delete R.dataset.theme;else R.dataset.theme=t;
- $("th").innerHTML=TI[t];$("th").setAttribute("aria-label",TL[t]);
- const m=document.querySelector("meta[name=theme-color]");if(m)m.content=TC[t];
+const THM={"dark": ["PopCruz sombre", "#0d1226", "#ff5fa8"], "light": ["PopCruz clair", "#f7f5ff", "#d42a78"], "mario": ["Super Mario", "#0f2a7a", "#ffd400"], "gta": ["GTA 7", "#10031f", "#ff3ea5"], "metalgear": ["Metal Gear", "#040a05", "#7dff6a"], "gatsby": ["Gatsby", "#0b0b0f", "#d4af37"], "peaky": ["Peaky Blinders", "#14110e", "#c9a66b"], "soprano": ["Les Soprano", "#0c0606", "#e0443a"], "breakingbad": ["Breaking Bad", "#0a1a0f", "#f2e03c"], "office": ["The Office", "#e9edf0", "#9cc9f2"], "batman": ["Batman", "#07080c", "#ffd400"], "picsou": ["Picsou", "#10244d", "#ffcf33"]};
+function setTheme(t,save){if(!THM[t])t="dark";const R=document.documentElement;if(t==="dark")delete R.dataset.theme;else R.dataset.theme=t;
+ document.querySelectorAll("#thg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===t));
+ const m=document.querySelector("meta[name=theme-color]");if(m)m.content="#000000";
  if(save)try{localStorage.setItem("mt_theme",t)}catch(e){}}
-$("th").onclick=()=>{const c=document.documentElement.dataset.theme||"dark";setTheme(THEMES[(THEMES.indexOf(c)+1)%2],true)};
+$("thg").innerHTML=Object.keys(THM).map(k=>'<button type="button" data-t="'+k+'" aria-pressed="false"><i style="background:'+THM[k][1]+'"></i><i style="background:'+THM[k][2]+'"></i>'+THM[k][0]+'</button>').join("");
+$("thg").onclick=e=>{const b=e.target.closest("button");if(b)setTheme(b.dataset.t,true)};
 setTheme(document.documentElement.dataset.theme||"dark",false);
 /* ---------- tri / filtres ---------- */
 const lab=()=>$("s").value=="da"?(asc?"Anciens d'abord":"Récents d'abord"):($("s").value=="y"||$("s").value=="l"||$("s").value=="n")?(asc?"Croissant":"Décroissant"):(asc?"A → Z":"Z → A");
