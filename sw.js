@@ -1,5 +1,5 @@
 /* My Mediatheque — cache limité à cette application */
-const CACHE = "my-mediatheque-v21";  // à incrémenter à chaque déploiement : les anciennes versions sont supprimées à l'activation
+const CACHE = "my-mediatheque-v22";  // à incrémenter à chaque déploiement : les anciennes versions sont supprimées à l'activation
 // app.js et sync.js sont installés ensemble : jamais deux versions différentes mélangées hors ligne.
 const APP_SHELL = ["./", "./index.html", "./style.css", "./app.js", "./sync.js"];
 const OPTIONAL = ["./manifest.json", "./icon-192.png", "./icon-512.png"];
@@ -9,7 +9,8 @@ const NET_TIMEOUT = 4000;  // réseau trop lent : on sert la copie en cache
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
-    await cache.addAll(APP_SHELL);
+    // « reload » : on ignore le cache HTTP du navigateur (GitHub Pages garde les fichiers ~10 min), sinon un ancien app.js pourrait être figé dans le nouveau cache.
+    await Promise.all(APP_SHELL.map(u => cache.add(new Request(u, { cache: "reload" }))));
     // Ressources secondaires : un échec ici ne doit jamais bloquer l'installation.
     await Promise.allSettled(OPTIONAL.map(u => cache.add(u)));
     await self.skipWaiting();

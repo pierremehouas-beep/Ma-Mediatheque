@@ -31,6 +31,11 @@ function sane(rec) {
   if ("k" in rec && !["f", "s", "m", "b"].includes(rec.k)) delete rec.k;
   if ("n" in rec && !(typeof rec.n === "number" && rec.n >= 0 && rec.n <= 5)) delete rec.n;
   if ("l" in rec) { const l = rec.l; if (!l || typeof l !== "object" || Array.isArray(l) || typeof l.n !== "string" || !l.n) delete rec.l; else rec.l = { n: l.n, d: typeof l.d === "string" ? l.d : "" } }
+  /* champs numériques (saisons, épisodes) : jamais de texte libre venu du cloud, ils servent à construire l'affichage */
+  const nn = v => typeof v === "number" && isFinite(v) && v >= 0 ? v : typeof v === "string" && /^\d{1,4}$/.test(v.trim()) ? +v : undefined;
+  for (const k of ["ns", "ne", "sw", "ownedSeasons", "ownedEpisodes", "episodesTotal"]) if (k in rec) { const v = nn(rec[k]); if (v === undefined) delete rec[k]; else rec[k] = v }
+  if ("seasonsOwned" in rec) { if (Array.isArray(rec.seasonsOwned)) rec.seasonsOwned = rec.seasonsOwned.map(nn).filter(v => v !== undefined); else delete rec.seasonsOwned }
+  if ("seasonEpisodes" in rec) { if (!Array.isArray(rec.seasonEpisodes)) delete rec.seasonEpisodes; else rec.seasonEpisodes = rec.seasonEpisodes.map(z => z && typeof z === "object" && !Array.isArray(z) ? Object.assign({}, z, { season: nn(z.season), episodes: nn(z.episodes) }) : null).filter(z => z && z.season !== undefined && z.episodes !== undefined) }
   return rec }
 
 /* ---------- réseau : connexion + Firestore ---------- */
@@ -117,7 +122,7 @@ async function core() {
     puts.forEach(p => { meta[p.rec.id] = sk.has(p.rec.id) ? ["?", p.u] : [p.rh, p.u] });   /* modifiée pendant la synchro : la locale gagne */
     dels0.forEach(d => { meta[d.id] = sk.has(d.id) ? ["?", d.u] : ["x", d.u] });
     const all = await readAll(); D.length = 0; all.forEach(f => D.push(f)); lists(); draw() }
-  ls.set("mt_sync_pull", String(last)); saveMeta(meta);
+  saveMeta(meta); ls.set("mt_sync_pull", String(last));   /* d'abord la mémoire des fiches, ensuite le curseur : une coupure entre les deux relit simplement les mêmes documents */
   loc = new Map((await readAll()).map(f => [f.id, f]));                   /* état local à jour juste avant l'envoi */
   const ups = [], dels = [];
   for (const [id, f] of loc) { const h = hash(f); if (!meta[id] || meta[id][0] !== h) ups.push([id, h, f]) }
