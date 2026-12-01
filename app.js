@@ -654,31 +654,7 @@ const nice=s=>{s=String(s||"").trim();if(!s)return s;const w=s.split(" "),cap=x=
  if(w.length>1&&s===s.toUpperCase()&&/[A-ZÀ-Þ]/.test(s))s=s.toLowerCase();
  else if(w.length>1&&w.every(x=>cap(x)||/^[a-zà-öø-ÿ'’]+$/.test(x)||/^\d+$/.test(x))&&w.filter(cap).length>=Math.ceil(w.length/2))s=w.map((x,k)=>k&&cap(x)?x.toLowerCase():x).join(" ");
  return s.charAt(0).toUpperCase()+s.slice(1)};
-/* relais perso (Cloudflare Worker) : l'appli ne peut pas appeler UPCitemdb directement (blocage CORS) */
-const RELAY="mt_relay_url";
-const relayUrl=()=>{try{return(localStorage.getItem(RELAY)||"").trim()}catch(e){return""}};
-/* échec de recherche par code : message honnête + code conservé dans la barre + bouton photo de la face avant */
-function bcFail(c,txt){msg(txt);const s=$("sc");if(s){s.innerHTML='<button type="button" class="pri" id="bcph">📷 Photo de la face avant</button>';const b=$("bcph");if(b)b.onclick=()=>$("ph").click()}return false}
-async function lookupBCvideo(c){c=String(c).replace(/\D/g,"");$("sq").value=c;$("sc").innerHTML="";$("ocrl").innerHTML="";
- const rl=relayUrl(),tail=" Le code "+c+" reste dans la barre de recherche.";
- if(!rl)return bcFail(c,"Sans relais, cette recherche est bloquée par le navigateur (le service gratuit refuse les appels venant d'un autre site). Colle l'adresse de ton relais dans Réglages > Recherche de film, ou passe par la photo ou le titre."+tail);
- msg("Code "+c+" : recherche…");
- const vars=bcVars(c);let items=[],err=null,reached=false,quota=false;
- for(const v of vars){try{const u=new URL(rl);u.searchParams.set("upc",v);const j=await fj(u,undefined,12000,0);reached=true;items=(j&&j.items)||[];if(items.length)break}
-  catch(e){const s=e&&e.status;if(s===404){reached=true;continue}if(s===429){quota=true;break}err=e}}
- if(!items.length){
-  if(quota)return bcFail(c,"Quota gratuit du jour atteint (environ 100 codes par jour) : réessaie demain, ou cherche par titre ou par photo."+tail);
-  if(!reached&&err){const s=err.status;
-   if(!navigator.onLine)return bcFail(c,"Pas de connexion : tape le titre ou remplis la fiche à la main."+tail);
-   if(err.timeout)return bcFail(c,"Le relais met trop de temps à répondre : réessaie dans un instant."+tail);
-   if(s===400)return bcFail(c,"Le code lu ("+c+") n'est pas un code-barres valide : rescanne-le, ou tape le titre.");
-   if(s)return bcFail(c,"Le service de codes-barres a une panne (erreur "+s+") : réessaie plus tard, ou cherche par titre."+tail);
-   return bcFail(c,"Le relais ne répond pas : adresse incorrecte, relais supprimé, ou bloqué par le navigateur. Vérifie l'adresse dans Réglages > Recherche de film (bouton Tester)."+tail)}
-  return bcFail(c,"Code "+c+" absent de la base gratuite (fréquent sur les DVD / Blu-ray français). Tape le titre ou prends la face avant en photo."+tail)}
- const raw=String(items[0].title||""),su=/4k|uhd|ultra hd/i.test(raw)?"4K UHD":/blu[ -]?ray/i.test(raw)?"Blu-ray":/dvd/i.test(raw)?"DVD":"",ti=cleanVT(raw),yr=(raw.match(/\b(19|20)\d{2}\b/)||[""])[0];
- if(!ti)return bcFail(c,"Code trouvé mais titre inexploitable (« "+raw.slice(0,50)+" ») : tape le titre ou prends la face avant en photo."+tail);
- $("sq").value=ti;await find(ti,yr);if(su&&SUP.includes(su))$("fS").value=su;$("sm").textContent+=" (code "+c+" → « "+raw.slice(0,60)+" »)";return true}
-async function lookupBC(c){if(typ==="b")return await lookupISBN(c);if(typ==="f"||typ==="s")return await lookupBCvideo(c);c=String(c).replace(/\D/g,"");$("sq").value=c;$("sc").innerHTML="";msg("Code "+c+" : recherche…");
+async function lookupBC(c){if(typ==="b")return await lookupISBN(c);if(typ==="f"||typ==="s")return false;c=String(c).replace(/\D/g,"");$("sq").value=c;$("sc").innerHTML="";msg("Code "+c+" : recherche…");
  /* UPC (12) et EAN (13 avec 0 devant) sont le même code : on essaie les deux écritures */
  const vars=bcVars(c);
  try{let rs=[];
@@ -801,7 +777,7 @@ async function find(q,y,au){const my=++fseq,ms2=t=>{if(my===fseq)msg(t)},sh2=(a,
  if(typ==="f"||typ==="s"){const r=splitYear(q,y);q=r[0];y=r[1]}
  if(typ==="b"||typ==="m"){au=String(au||"").trim();if(!au){const m=q.split(/\s+[·|—]\s+/);if(m.length===2&&m[0].trim()&&m[1].trim()){q=m[0].trim();au=m[1].trim()}}}
  if(typ==="b"){await findBook(q,au);return}
- if((typ==="f"||typ==="s"||typ==="m")&&/^[\d\s-]{8,16}$/.test(q)&&ean(q.replace(/\D/g,""))){await lookupBC(q);return}
+ if(typ==="m"&&/^[\d\s-]{8,16}$/.test(q)&&ean(q.replace(/\D/g,""))){await lookupBC(q);return}
  if(typ==="m"&&/^[\d\s-]{8,16}$/.test(q)&&ean(q.replace(/\D/g,""))){lookupBC(q);return}
  ms2("Recherche en cours…");$("sc").innerHTML="";
  if(typ==="m"){let a;try{a=await mbz(q,y,au)}catch(e){ms2("Recherche impossible ("+netMsg(e)+") : remplis la fiche à la main.");return}sh2(a,"MusicBrainz");return}
@@ -857,12 +833,12 @@ const b64=b=>new Promise((a,r)=>{const f=new FileReader();f.onload=()=>a(String(
 async function shrink(file){const u=URL.createObjectURL(file);const im=new Image();await new Promise((a,b)=>{im.onload=a;im.onerror=b;im.src=u});
  const k=Math.min(1,1280/Math.max(im.width,im.height));const c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
  c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);return new Promise(r=>c.toBlob(r,"image/jpeg",.82))}
-$("add").onclick=()=>{if(view==="h"||view==="s"||view==="t")setView("c");editingId=null;cur={};coverUI(true);$("fO").value="";$("synS").textContent="";$("ad").querySelector("h2").textContent=view==="w"?"Ajouter un souhait":"Ajouter un film";$("fok").textContent=view==="w"?"+ Ajouter à mes souhaits":"+ Ajouter à ma collection";$("manual").open=false;$("manual").hidden=false;$("cam").hidden=view==="w";$("bcr").hidden=false;$("sq").placeholder=view==="w"?(typ==="b"?"Titre ou auteur":"Titre, réalisateur, artiste ou acteur"):typ==="b"?"Titre, auteur ou ISBN":"Cherche par titre";$("ad").querySelector("h2").textContent=view==="w"?"Ajouter un souhait":typ==="m"?"Ajouter un album":typ==="b"?"Ajouter un livre":typ==="s"?"Ajouter une série":"Ajouter un film";$("fR").placeholder=typ==="s"?"Créateur":typ==="m"?"Artiste":typ==="b"?"Auteur":"Réalisateur";$("fD").placeholder=typ==="s"?"Durée d'un épisode (min)":typ==="b"?"Nombre de pages":"Durée (min)";$("fok").textContent=view==="w"?"+ Ajouter à mes souhaits":"+ Ajouter à ma collection";$("ad").hidden=false;msg("");$("sc").innerHTML="";$("ocrl").innerHTML="";ownN=null;setTimeout(ownUI,0);["fT","fR","fY","fD","fG","fA","fP","fSg","fNs","fNe","sq"].forEach(i=>$(i).value="");$("fS").selectedIndex=0};
+$("add").onclick=()=>{if(view==="h"||view==="s"||view==="t")setView("c");editingId=null;cur={};coverUI(true);$("fO").value="";$("synS").textContent="";$("ad").querySelector("h2").textContent=view==="w"?"Ajouter un souhait":"Ajouter un film";$("fok").textContent=view==="w"?"+ Ajouter à mes souhaits":"+ Ajouter à ma collection";$("manual").open=false;$("manual").hidden=false;$("cam").hidden=view==="w";$("bcr").hidden=(typ==="f"||typ==="s");$("sq").placeholder=view==="w"?(typ==="b"?"Titre ou auteur":"Titre, réalisateur, artiste ou acteur"):typ==="b"?"Titre, auteur ou ISBN":"Cherche par titre";$("ad").querySelector("h2").textContent=view==="w"?"Ajouter un souhait":typ==="m"?"Ajouter un album":typ==="b"?"Ajouter un livre":typ==="s"?"Ajouter une série":"Ajouter un film";$("fR").placeholder=typ==="s"?"Créateur":typ==="m"?"Artiste":typ==="b"?"Auteur":"Réalisateur";$("fD").placeholder=typ==="s"?"Durée d'un épisode (min)":typ==="b"?"Nombre de pages":"Durée (min)";$("fok").textContent=view==="w"?"+ Ajouter à mes souhaits":"+ Ajouter à ma collection";$("ad").hidden=false;msg("");$("sc").innerHTML="";$("ocrl").innerHTML="";ownN=null;setTimeout(ownUI,0);["fT","fR","fY","fD","fG","fA","fP","fSg","fNs","fNe","sq"].forEach(i=>$(i).value="");$("fS").selectedIndex=0};
 $("ax").onclick=()=>{sagaMenu(false);$("ad").hidden=true;$("manual").open=false;editingId=null;$("fok").textContent="+ Ajouter à ma collection";$("ad").querySelector("h2").textContent="Ajouter un film"};
 $("cam").onclick=()=>$("ph").click();
 $("pen").onclick=()=>{$("manual").open=!$("manual").open;if($("manual").open)$("manual").scrollIntoView({block:"nearest",behavior:"smooth"})};
 $("ph").onchange=async()=>{const f=$("ph").files[0];$("ph").value="";if(!f)return;
- try{$("sc").innerHTML="";$("ocrl").innerHTML="";msg("Recherche d'un code-barres sur la photo…");const code=await readBarcodeImg(f);
+ try{$("sc").innerHTML="";$("ocrl").innerHTML="";const vid=typ==="f"||typ==="s";msg(vid?"Lecture de la jaquette…":"Recherche d'un code-barres sur la photo…");const code=vid?null:await readBarcodeImg(f);
   if(code){msg("Code-barres lu : "+code+" — recherche de l'édition exacte…");if(await lookupBC(code))return}
   const b=await shrink(f);await scan(b)}catch(e){msg("Photo illisible : réessaie ou cherche par titre.")}};
 {const _add=$("add").onclick;$("add").onclick=function(){const r=_add.apply(this,arguments);sqMode="t";renderSqm();return r}}
@@ -883,7 +859,7 @@ $("fok").onclick=async()=>{if(view==="w"&&!$("manual").open){$("manual").open=tr
  if(!(await put(f))){msg("Enregistrement impossible (erreur de stockage) : rien n'a été modifié. Ta saisie est toujours là.");return}
  {const o2=D.find(x=>x.id===f.id);if(o2){for(const q of Object.keys(o2))if(!(q in f))delete o2[q];Object.assign(o2,f)}else D.push(f)}editingId=null;lists();$("ad").hidden=true;$("manual").open=false;$("fok").textContent="+ Ajouter à ma collection";$("ad").querySelector("h2").textContent="Ajouter un film";qMode="*";renderQm();$("q").value=t;draw();const c=card(id);if(c)c.classList.add("open")};
 /* ---------- réglages, export / import CSV ---------- */
-function openSettings(m){$("sg").hidden=false;{const bh=$("bkh");if(bh)bh.textContent=devHint()}snapUI();$("kk").value=localStorage.getItem(KEY)||"";$("km").value=localStorage.getItem(MOD)||"";$("km").placeholder="Modèle (défaut : "+DEF_MOD+")";$("sgs").textContent=m||"";$("km2").textContent=localStorage.getItem(KEY)?"Clé enregistrée sur cet appareil.":"";$("tk").value=localStorage.getItem(TK)||"";$("tk2").textContent=localStorage.getItem(TK)?"Clé TMDB enregistrée sur cet appareil.":"Pas de clé TMDB : la recherche passe par Wikidata.";$("gbk").value=localStorage.getItem(GBK)||"";$("gbk2").textContent=localStorage.getItem(GBK)?"Clé Google Livres enregistrée sur cet appareil.":"Pas de clé : l'appli utilise le quota partagé de Google (parfois saturé).";if($("rly")){$("rly").value=relayUrl();$("rly2").textContent=relayUrl()?"Relais enregistré sur cet appareil.":"Pas de relais : le scan de code-barres des films et séries est désactivé (titre ou photo à la place)."}if(m){$("acG").open=true;$("kk").focus()}}
+function openSettings(m){$("sg").hidden=false;{const bh=$("bkh");if(bh)bh.textContent=devHint()}snapUI();$("kk").value=localStorage.getItem(KEY)||"";$("km").value=localStorage.getItem(MOD)||"";$("km").placeholder="Modèle (défaut : "+DEF_MOD+")";$("sgs").textContent=m||"";$("km2").textContent=localStorage.getItem(KEY)?"Clé enregistrée sur cet appareil.":"";$("tk").value=localStorage.getItem(TK)||"";$("tk2").textContent=localStorage.getItem(TK)?"Clé TMDB enregistrée sur cet appareil.":"Pas de clé TMDB : la recherche passe par Wikidata.";$("gbk").value=localStorage.getItem(GBK)||"";$("gbk2").textContent=localStorage.getItem(GBK)?"Clé Google Livres enregistrée sur cet appareil.":"Pas de clé : l'appli utilise le quota partagé de Google (parfois saturé).";if(m){$("acG").open=true;$("kk").focus()}}
 function applyGrid(){if(gridOn())document.body.dataset.g="1";else delete document.body.dataset.g;document.body.dataset.gc=String(gcols);document.documentElement.style.setProperty("--gc",gcols);const b=$("gv");if(b)b.setAttribute("aria-pressed",grid?"true":"false")}
 {const b=$("gv");if(b)b.onclick=()=>{grid=!grid;try{localStorage.setItem("mt_grid",grid?"1":"0")}catch(e){}applyGrid();draw();window.scrollTo(0,0)}}
 applyGrid();
@@ -906,16 +882,6 @@ $("ks").onclick=()=>{const k=$("kk").value.trim(),m=$("km").value.trim();
 $("tks").onclick=()=>{const k=$("tk").value.trim();
  try{k?localStorage.setItem(TK,k):localStorage.removeItem(TK)}catch(e){$("sgs").textContent="Impossible d'enregistrer sur cet appareil.";return}
  $("sgs").textContent=k?"Clé TMDB enregistrée.":"Clé TMDB retirée.";$("tk2").textContent=k?"Clé TMDB enregistrée sur cet appareil.":"Pas de clé TMDB : la recherche passe par Wikidata."};
-{const rs=$("rlys"),rt=$("rlyt");
- if(rs)rs.onclick=()=>{let k=$("rly").value.trim();
-  if(k){if(!/^https:\/\//i.test(k)){$("rly2").textContent="L'adresse doit commencer par https://";return}
-   try{const u=new URL(k);u.hash="";u.search="";k=u.href.replace(/\/+$/,"")}catch(e){$("rly2").textContent="Adresse invalide.";return}}
-  try{k?localStorage.setItem(RELAY,k):localStorage.removeItem(RELAY)}catch(e){$("rly2").textContent="Impossible d'enregistrer sur cet appareil.";return}
-  $("rly").value=k;$("sgs").textContent=k?"Relais enregistré.":"Relais retiré.";$("rly2").textContent=k?"Relais enregistré sur cet appareil.":"Pas de relais : le scan de code-barres des films et séries est désactivé (titre ou photo à la place)."};
- if(rt)rt.onclick=async()=>{const k=($("rly").value||"").trim()||relayUrl();if(!k){$("rly2").textContent="Colle d'abord l'adresse du relais.";return}
-  $("rly2").textContent="Test en cours…";
-  try{const u=new URL(k);u.searchParams.set("ping","1");const j=await fj(u,undefined,8000,0);$("rly2").textContent=j&&j.ok?"✓ Relais joignable (ce test ne vérifie pas le quota du service de codes-barres).":"Le relais répond, mais pas comme prévu : vérifie le code collé dans le Worker."}
-  catch(e){$("rly2").textContent=!navigator.onLine?"Pas de connexion.":e&&e.status?"Le relais répond avec une erreur ("+e.status+") : vérifie le code collé dans le Worker.":"Relais injoignable : adresse incorrecte, ou le relais n'autorise pas ton site."}}}
 $("gbks").onclick=()=>{const k=$("gbk").value.trim();
  try{k?localStorage.setItem(GBK,k):localStorage.removeItem(GBK)}catch(e){$("sgs").textContent="Impossible d'enregistrer sur cet appareil.";return}
  $("sgs").textContent=k?"Clé Google Livres enregistrée.":"Clé Google Livres retirée.";$("gbk2").textContent=k?"Clé Google Livres enregistrée sur cet appareil.":"Pas de clé : l'appli utilise le quota partagé de Google (parfois saturé).";};
