@@ -283,11 +283,6 @@ details.more[open]>summary{margin-bottom:6px}
 :root[data-theme=soprano] .it{border-radius:4px}:root[data-theme=soprano] .sh{border-radius:4px 4px 0 0}
 :root[data-theme=soprano] #tb #add{background:linear-gradient(135deg,#e0443a,#d4a24c);box-shadow:0 0 0 6px var(--bg),0 8px 22px var(--gl)}
 :root[data-theme=soprano] h1{font-style:italic}
-:root[data-theme=breakingbad]{--bg:#0a1a0f;--card:#12281a;--ink:#eaf5d9;--mut:#86a58a;--line:#24492f;--line2:#24492f;--fld:#173522;--fldb:#24492f;--gfill:#f2e03c;--gold:#f2e03c;--gold2:#5fd35a;--gl:rgba(242,224,60,.38);--hd1:#0a1a0f;--hd2:#12281a;--sheet:#12281a;--nav:rgba(10,26,15,.96);--bkb:#173522;--ph:#173522;--h1a:#f2e03c;--h1b:#5fd35a;--h1c:#f2e03c;color-scheme:dark}
-:root[data-theme=breakingbad] body,:root[data-theme=breakingbad] button,:root[data-theme=breakingbad] input,:root[data-theme=breakingbad] select,:root[data-theme=breakingbad] textarea{font-family:"Helvetica Neue",Arial,sans-serif}:root[data-theme=breakingbad] h1,:root[data-theme=breakingbad] .sh h2{font-family:"Helvetica Neue",Arial,sans-serif}
-:root[data-theme=breakingbad] .it{border-radius:4px}:root[data-theme=breakingbad] .sh{border-radius:4px 4px 0 0}
-:root[data-theme=breakingbad] #tb #add{background:linear-gradient(135deg,#f2e03c,#5fd35a);box-shadow:0 0 0 6px var(--bg),0 8px 22px var(--gl)}
-:root[data-theme=breakingbad] header{border-bottom:3px solid #f2e03c}
 :root[data-theme=office]{--bg:#e9edf0;--card:#ffffff;--ink:#1d2b3a;--mut:#62707e;--line:#cfd6dc;--line2:#cfd6dc;--fld:#dde3e8;--fldb:#cfd6dc;--gfill:#9cc9f2;--gold:#1f5fa8;--gold2:#1f5fa8;--gl:rgba(156,201,242,.38);--hd1:#e9edf0;--hd2:#ffffff;--sheet:#ffffff;--nav:rgba(233,237,240,.96);--bkb:#dde3e8;--ph:#dde3e8;--h1a:#1f5fa8;--h1b:#1f5fa8;--h1c:#1f5fa8;color-scheme:light}
 :root[data-theme=office] body,:root[data-theme=office] button,:root[data-theme=office] input,:root[data-theme=office] select,:root[data-theme=office] textarea{font-family:"Helvetica Neue",Arial,sans-serif}:root[data-theme=office] h1,:root[data-theme=office] .sh h2{font-family:"Helvetica Neue",Arial,sans-serif}
 :root[data-theme=office] .it{border-radius:2px}:root[data-theme=office] .sh{border-radius:2px 2px 0 0}
@@ -336,7 +331,6 @@ details.more{margin:10px 0 6px}
 .sge{padding:12px 14px;color:var(--mut);font-size:14px}
 :root[data-theme=metalgear] #hm{background:linear-gradient(135deg,#7dff6a,#39ff14);box-shadow:0 0 0 6px var(--bg),0 8px 22px var(--gl)}
 :root[data-theme=soprano] #hm{background:linear-gradient(135deg,#e0443a,#d4a24c);box-shadow:0 0 0 6px var(--bg),0 8px 22px var(--gl)}
-:root[data-theme=breakingbad] #hm{background:linear-gradient(135deg,#f2e03c,#5fd35a);box-shadow:0 0 0 6px var(--bg),0 8px 22px var(--gl)}
 :root[data-theme=office] #hm{background:linear-gradient(135deg,#9cc9f2,#1f5fa8);box-shadow:0 0 0 6px var(--bg),0 8px 22px var(--gl)}
 :root[data-theme=batman] #hm{background:linear-gradient(135deg,#ffd400,#ffd400);box-shadow:0 0 0 6px var(--bg),0 8px 22px var(--gl)}
 :root[data-theme=picsou] #hm{background:linear-gradient(135deg,#ffcf33,#ff8a2b);box-shadow:0 0 0 6px var(--bg),0 8px 22px var(--gl)}
@@ -422,3 +416,16 @@ body[data-view=h] #nv #ty button.on{background:transparent;color:var(--ink);bord
 /* titre sur une seule ligne, quel que soit le thème */
 header h1{white-space:nowrap}
 #ht{white-space:nowrap}
+
+/* ---------- Boutons principaux et barres de stats : couleurs du thème (PopCruz par défaut) ---------- */
+:root{--b1:#ff5fa8;--b2:#ff9a3c;--bar1:#ff5fa8;--bar2:#ff9a3c;--bsh:rgba(255,95,168,.35)}
+#add,.pri,#ts{background:linear-gradient(135deg,var(--b1),var(--b2))}
+#add{box-shadow:0 4px 18px var(--bsh)}
+.br2 i{background:linear-gradient(90deg,var(--bar1),var(--bar2))}
+:root[data-theme=mario]{--b1:#ffd400;--b2:#ffd400;--bar1:#ff3b30;--bar2:#ff3b30;--bsh:rgba(0,0,0,.5)}
+:root[data-theme=mario] .pri,:root[data-theme=mario] #ts{border:2px solid #000;box-shadow:0 3px 0 #000}
+:root[data-theme=metalgear]{--b1:#7dff6a;--b2:#39ff14;--bar1:#7dff6a;--bar2:#39ff14;--bsh:rgba(125,255,106,.35)}
+:root[data-theme=soprano]{--b1:#e0443a;--b2:#d4a24c;--bar1:#e0443a;--bar2:#d4a24c;--bsh:rgba(224,68,58,.35)}
+:root[data-theme=office]{--b1:#9cc9f2;--b2:#6fb0ea;--bar1:#9cc9f2;--bar2:#1f5fa8;--bsh:rgba(31,95,168,.3)}
+:root[data-theme=batman]{--b1:#ffd400;--b2:#ffd400;--bar1:#ffd400;--bar2:#ffd400;--bsh:rgba(255,212,0,.3)}
+:root[data-theme=picsou]{--b1:#ffcf33;--b2:#ff8a2b;--bar1:#ffcf33;--bar2:#ff8a2b;--bsh:rgba(255,138,43,.35)}
