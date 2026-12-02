@@ -322,11 +322,7 @@ body[data-view=h] h1 small,body[data-view=h] #az,body[data-view=h] #up{display:n
 #hv[hidden]{display:none}
 #hv{padding:16px 14px calc(110px + env(safe-area-inset-bottom,0px))}
 .dg{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.dc{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:184px;padding:16px 8px;border-radius:20px;background:var(--card);border:1px solid var(--line);color:var(--ink);box-shadow:0 6px 18px rgba(0,0,0,.18)}
 .dc:active{transform:scale(.97)}
-.dci{font-size:32px;line-height:1}
-.dcn{font:800 clamp(44px,14vw,60px)/1 -apple-system,system-ui,sans-serif;letter-spacing:-1px;font-variant-numeric:tabular-nums;color:var(--ink)}
-.dcr{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;font:600 17px/1 -apple-system,system-ui,sans-serif;color:var(--ink)}
 .dcs{display:inline-flex;align-items:center;gap:6px}
 .dcs svg{width:19px;height:19px;fill:none;stroke:var(--mut);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .dcs svg.st{fill:var(--star);stroke:var(--star)}
@@ -456,3 +452,59 @@ header h1{white-space:nowrap}
 :root[data-theme=metalgear] #tb #add{border-radius:6px;border:0;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2068%2068%22%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%224%22%20fill%3D%22%237dff6a%22/%3E%3Cpath%20d%3D%22M9%2021V9h12M47%209h12v12M59%2047v12H47M21%2059H9V47%22%20fill%3D%22none%22%20stroke%3D%22%23052008%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22square%22/%3E%3C/svg%3E") center/100% 100% no-repeat;color:#052008;box-shadow:0 0 0 6px var(--bg),0 0 0 8px #7dff6a}
 :root[data-theme=metalgear] #tb{border-top:1px dashed #7dff6a}
 :root[data-theme=metalgear] .pri,:root[data-theme=metalgear] #ts,:root[data-theme=metalgear] #add{color:#04140a;font-weight:800;border-bottom:3px solid #1f8a2a}
+
+/* ---------- Accueil : cartes de stats, anneau de répartition, derniers ajouts (couleurs via variables de thème) ---------- */
+:root{--d1:#ff5fa8;--d2:#5fd0ff;--d3:#a56bff;--d4:#ff9a3c}
+:root[data-theme=light]{--d1:#d42a78;--d2:#1b8fc9;--d3:#8a5cd6;--d4:#e0701f}
+:root[data-theme=mario]{--d1:#ff3b30;--d2:#4aa3ff;--d3:#3ddc4a;--d4:#ffd400}
+:root[data-theme=batman]{--d1:#ffd400;--d2:#9aa0a8;--d3:#6b707a;--d4:#b89700}
+:root[data-theme=office]{--d1:#1f5fa8;--d2:#4a8fdc;--d3:#9cc9f2;--d4:#0f2742}
+:root[data-theme=metalgear]{--d1:#7dff6a;--d2:#39ff14;--d3:#2f8a3a;--d4:#b6ffb0}
+.dc{display:flex;flex-direction:row;align-items:center;gap:0;min-height:0;padding:14px 10px;border-radius:18px;background:var(--card);border:1px solid var(--line);color:var(--ink);box-shadow:0 6px 18px rgba(0,0,0,.16)}
+.dcl{flex:0 0 38%;display:flex;flex-direction:column;align-items:center;gap:6px;padding:2px 6px 2px 0;border-right:1px solid var(--line)}
+.dci{font-size:30px;line-height:1}
+.dcm{font:600 14px/1.1 -apple-system,system-ui,sans-serif;color:var(--mut)}
+.dcv{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:8px}
+.dcn{font:800 clamp(34px,10.5vw,46px)/1 -apple-system,system-ui,sans-serif;letter-spacing:-1px;font-variant-numeric:tabular-nums;color:var(--ink)}
+.dcr{display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap;font:600 15px/1 -apple-system,system-ui,sans-serif;color:var(--ink)}
+.dz,.dl{margin-top:14px;padding:14px;border-radius:22px;background:var(--card);border:1px solid var(--line);box-shadow:0 6px 18px rgba(0,0,0,.14)}
+.dzh,.dlh{display:flex;align-items:center;gap:10px}
+.dzh h2,.dlh h2{flex:1;margin:0;font:700 17px/1.2 -apple-system,system-ui,sans-serif;color:var(--ink)}
+.dlh h2{font-size:14px;letter-spacing:1.2px;text-transform:uppercase}
+.dlh h2::before{content:"";display:inline-block;width:4px;height:15px;margin-right:8px;border-radius:2px;background:var(--gold);vertical-align:-2px}
+.dzi{display:inline-flex;width:30px;height:30px;align-items:center;justify-content:center;border-radius:50%;background:var(--gfill);color:#0a0a0b}
+.dzi svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.dzb{flex:none;min-height:0;padding:7px 12px;border-radius:999px;border:1px solid var(--gold);background:transparent;color:var(--gold);font:600 14px/1 -apple-system,system-ui,sans-serif;white-space:nowrap}
+.dzr{display:flex;align-items:center;gap:14px;margin-top:12px}
+.dzd{position:relative;flex:0 0 50%;aspect-ratio:1}
+.dzd>svg{display:block;width:100%;height:100%}
+.sg-f{stroke:var(--d1)}.sg-m{stroke:var(--d2)}.sg-b{stroke:var(--d3)}.sg-s{stroke:var(--d4)}
+.bg-f{background:var(--d1)}.bg-m{background:var(--d2)}.bg-b{background:var(--d3)}.bg-s{background:var(--d4)}
+.dzc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;pointer-events:none}
+.dzc svg{width:26px;height:26px;fill:none;stroke:var(--gold);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.dzc b{font:800 clamp(28px,8.5vw,38px)/1 -apple-system,system-ui,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+.dzc span{font:600 11px/1 -apple-system,system-ui,sans-serif;letter-spacing:1.4px;text-transform:uppercase;color:var(--mut)}
+.dzl{flex:1;min-width:0;list-style:none;margin:0;padding:0}
+.dzl li{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line2)}
+.dzl li:last-child{border-bottom:0}
+.dzp{flex:none;width:14px;height:14px;border-radius:50%}
+.dzn{flex:1;min-width:0;font:600 14px/1.2 -apple-system,system-ui,sans-serif;color:var(--ink)}
+.dzv{display:flex;flex-direction:column;align-items:flex-end;gap:2px;font:600 14px/1 -apple-system,system-ui,sans-serif;color:var(--ink)}
+.dzv em{font-style:normal;font-weight:500;font-size:12.5px;color:var(--mut)}
+.dlr{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.dlc{position:relative;padding:0;min-height:0;aspect-ratio:2/3;overflow:hidden;border-radius:10px;border:1px solid var(--line);background:var(--ph)}
+.dlt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:6px;text-align:center;font:600 12px/1.25 -apple-system,system-ui,sans-serif;color:var(--ink);overflow:hidden}
+.dlk{position:absolute;left:4px;bottom:4px;padding:3px 4px;border-radius:8px;background:rgba(0,0,0,.6);font-size:13px;line-height:1}
+.dlc img{display:block;width:100%;height:100%;object-fit:cover}
+.dlc:active,.dzb:active{transform:scale(.96)}
+/* formes des cartes selon le thème */
+:root[data-theme=mario] .dc,:root[data-theme=mario] .dz,:root[data-theme=mario] .dl{border:2px solid #000;border-radius:14px;box-shadow:0 3px 0 rgba(0,0,0,.55)}
+:root[data-theme=mario] .dzb{border:2px solid #000;background:#ffd400;color:#000}
+:root[data-theme=mario] .dzi{border:2px solid #000}
+:root[data-theme=batman] .dc,:root[data-theme=batman] .dz,:root[data-theme=batman] .dl{border-radius:4px;box-shadow:0 3px 0 #000,0 0 0 1px #2d313c}
+:root[data-theme=batman] .dlc{border-radius:3px}
+:root[data-theme=office] .dc,:root[data-theme=office] .dz,:root[data-theme=office] .dl{border-radius:3px;box-shadow:0 2px 0 rgba(15,39,66,.14),0 1px 3px rgba(15,39,66,.18)}
+:root[data-theme=office] .dzb{background:#1f5fa8;color:#fff;border-color:#1f5fa8}
+:root[data-theme=office] .dzi{background:#1f5fa8;color:#fff}
+:root[data-theme=metalgear] .dc,:root[data-theme=metalgear] .dz,:root[data-theme=metalgear] .dl{border-radius:0;border-style:dashed}
+:root[data-theme=metalgear] .dlc{border-radius:0}

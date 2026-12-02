@@ -193,10 +193,23 @@ $("upb").onclick=()=>window.scrollTo({top:0,behavior:"smooth"});
 /* ---------- accueil : dashboard (données réelles uniquement) ---------- */
 function dash(){const el=$("hv");if(!el)return;
  const eye='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
-  star='<svg viewBox="0 0 24 24" class="st" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"/></svg>';
- el.innerHTML='<div class="dg">'+[["f","🎬","Films","vus"],["s","📺","Séries","terminées"],["m","🎵","Musique","écoutés"],["b","📚","Livres","lus"]].map(([k,ic,nm,vl])=>{
-  const C=D.filter(x=>(x.k||"f")===k&&!x.wl),n=C.length,vu=C.filter(seen).length,nt=C.filter(x=>x.n!==undefined),av=nt.length?(nt.reduce((t,x)=>t+x.n,0)/nt.length).toFixed(1).replace(".",","):"—";
-  return '<button type="button" class="dc" data-y="'+k+'" aria-label="'+nm+" : "+n+" ; "+vu+" "+vl+" ; note moyenne "+av+'"><span class="dci" aria-hidden="true">'+ic+'</span><b class="dcn">'+n+'</b><span class="dcr"><span class="dcs">'+eye+vu+'</span><span class="dcs">'+star+av+'</span></span></button>'}).join("")+'</div>'}
+  star='<svg viewBox="0 0 24 24" class="st" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"/></svg>',
+  T=[["f","🎬","Films","vus"],["s","📺","Séries","terminées"],["m","🎵","Musique","écoutés"],["b","📚","Livres","lus"]],cnt={};
+ const cards=T.map(([k,ic,nm,vl])=>{
+  const C=D.filter(x=>(x.k||"f")===k&&!x.wl),n=C.length,vu=C.filter(seen).length,nt=C.filter(x=>x.n!==undefined),av=nt.length?(nt.reduce((t,x)=>t+x.n,0)/nt.length).toFixed(1).replace(".",","):"—";cnt[k]=n;
+  return '<button type="button" class="dc" data-y="'+k+'" aria-label="'+nm+" : "+n+" ; "+vu+" "+vl+" ; note moyenne "+av+'"><span class="dcl"><span class="dci" aria-hidden="true">'+ic+'</span><span class="dcm">'+nm+'</span></span><span class="dcv"><b class="dcn">'+n+'</b><span class="dcr"><span class="dcs">'+eye+vu+'</span><span class="dcs">'+star+av+'</span></span></span></button>'}).join("");
+ /* répartition : anneau + légende (couleurs fournies par le thème : --d1 à --d4) */
+ const tot=T.reduce((t,[k])=>t+cnt[k],0),R=46,CI=2*Math.PI*R,order=T.filter(([k])=>cnt[k]>0).sort((a,b)=>cnt[b[0]]-cnt[a[0]]);let off=0;
+ const segs=order.map(([k])=>{const len=CI*cnt[k]/tot,gap=order.length>1?Math.min(2,len*.4):0,dash_=Math.max(len-gap,.1);
+  const s='<circle class="sg-'+k+'" cx="60" cy="60" r="'+R+'" fill="none" stroke-width="16" stroke-dasharray="'+dash_.toFixed(2)+" "+(CI-dash_).toFixed(2)+'" stroke-dashoffset="'+(-off).toFixed(2)+'" transform="rotate(-90 60 60)"/>';off+=len;return s}).join("");
+ const leg=order.map(([k,ic,nm])=>'<li><i class="dzp bg-'+k+'"></i><span class="dzn">'+nm+'</span><span class="dzv"><b>'+cnt[k]+'</b><em>'+(cnt[k]/tot*100).toFixed(1).replace(".",",")+' %</em></span></li>').join("");
+ const tm=x=>typeof x.da==="number"?x.da:(Date.parse(x.da)||0),
+  rec=T.map(([k,ic])=>{const L=D.filter(x=>(x.k||"f")===k&&!x.wl&&x.da).sort((p,q)=>tm(q)-tm(p));return L.length?{x:L[0],ic}:null}).filter(Boolean);
+ el.innerHTML='<div class="dg">'+cards+'</div>'
+  +(tot?'<section class="dz"><div class="dzh"><span class="dzi" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v9h9"/></svg></span><h2>Ma médiathèque en un coup d’œil</h2><button type="button" class="dzb" data-go="t">Détails ›</button></div>'
+   +'<div class="dzr"><div class="dzd"><svg viewBox="0 0 120 120" role="img" aria-label="Répartition des '+tot+' éléments">'+segs+'</svg><div class="dzc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5L12 4.5l8 7M6 10.5V19.5h12V10.5"/><path d="M10.5 12.5v4l3.5-2z"/></svg><b>'+tot+'</b><span>éléments</span></div></div><ul class="dzl">'+leg+'</ul></div></section>':'')
+  +(rec.length?'<section class="dl"><div class="dlh"><h2>Derniers ajouts</h2><button type="button" class="dzb" data-go="da">Tout voir →</button></div><div class="dlr">'
+   +rec.map(({x,ic})=>'<button type="button" class="dlc" data-y="'+(x.k||"f")+'" data-rc="1" aria-label="'+esc(x.t)+'">'+(x.pi?'<img alt="" loading="lazy" onerror="this.remove()" src="'+esc(pimg(x.pi,"w342"))+'">':'<span class="dlt">'+esc(x.t)+'</span>')+'<span class="dlk" aria-hidden="true">'+ic+'</span></button>').join("")+'</div></section>':'')}
 function resetSoir(){["sdu","sgn","sdir","sact"].forEach(i=>{const e=$(i);if(e)e.value=""});$("sst").selectedIndex=0;$("pick").innerHTML='<div class="e">Règle tes envies, puis tire au sort.<br>Les titres prêtés sont exclus.</div>';lp=null}
 function setView(v){resetMore();if(view==="s"&&v!=="s")resetSoir();view=v;document.body.dataset.view=v;applyGrid();document.querySelectorAll("#tb button[data-t]").forEach(b=>b.classList.toggle("on",b.dataset.t===v));
  $("l").hidden=!(v==="c"||v==="w");$("hv").hidden=v!=="h";$("sv").hidden=v!=="s";$("tv").hidden=v!=="t";
@@ -207,7 +220,7 @@ function setType(t){typ=t;resetMore();dus.clear();document.body.dataset.t=t;["du
  $("pick").innerHTML='<div class="e">Règle tes envies, puis tire au sort.<br>Les titres prêtés sont exclus.</div>';lp=null;musicUI(t==="m");bookUI(t==="b");sagaUI(t);lists();dubRefresh();draw();if(view==="t")stats()}
 $("ty").onclick=e=>{const b=e.target.closest("button[data-y]");if(!b)return;if(b.dataset.y!==typ)setType(b.dataset.y);if(view==="h")setView("c")};
 $("hm").onclick=()=>{if(view!=="h")setView("h")};
-$("hv").onclick=e=>{const b=e.target.closest("button[data-y]");if(!b)return;if(b.dataset.y!==typ)setType(b.dataset.y);setView("c")};
+$("hv").onclick=e=>{const g=e.target.closest("[data-go]");if(g){if(g.dataset.go==="t")setView("t");else{setType("f");$("s").value="da";$("s").onchange();setView("c")}return}const b=e.target.closest("button[data-y]");if(!b)return;if(b.dataset.y!==typ)setType(b.dataset.y);if(b.dataset.rc){$("s").value="da";$("s").onchange()}setView("c")};
 $("tb").onclick=e=>{const b=e.target.closest("button[data-t]");if(b)setView(b.dataset.t)};
 let lp=null;
 const bigHTML=f=>`<div class="big">${f.pi?`<img${f.k==="m"?' class="sq"':""} src="${esc(pimg(f.pi,"w342"))}" alt="">`:""}<div><div class="t">${esc(f.t)}</div><div class="m">${esc([f.r,f.y,f.k==="s"?(f.ns?f.ns+" saison"+(f.ns>1?"s":""):""):f.k==="b"?(f.d?f.d+" p.":""):fmt(f.d),f.s].filter(Boolean).join(", "))}</div><div class="m">${esc(f.g||"")}</div>${f.ov?`<p class="ov" style="margin-top:8px">${esc(f.ov.length>240?f.ov.slice(0,237)+"…":f.ov)}</p>`:""}</div></div><div class="row"><button id="pw" class="pri" style="flex:1">${f.k==="s"?"▶ On la lance":f.k==="m"?"▶ On l'écoute":f.k==="b"?"📖 On le lit":"✓ On le regarde"}</button><button id="px" style="flex:1">🎲 Un autre</button></div><div class="row"><button id="po" class="z0" style="flex:1">Ouvrir la fiche</button></div>`;
