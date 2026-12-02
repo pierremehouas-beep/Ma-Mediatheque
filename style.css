@@ -278,12 +278,6 @@ details.more[open]>summary{margin-bottom:6px}
 :root[data-theme=metalgear] #tb #add{background:linear-gradient(135deg,#7dff6a,#39ff14);box-shadow:0 0 0 6px var(--bg),0 8px 22px var(--gl)}
 :root[data-theme=metalgear] header{border-bottom:1px dashed #7dff6a}
 :root[data-theme=metalgear] .it{border-style:dashed}
-:root[data-theme=office]{--bg:#e9edf0;--card:#ffffff;--ink:#1d2b3a;--mut:#62707e;--line:#cfd6dc;--line2:#cfd6dc;--fld:#dde3e8;--fldb:#cfd6dc;--gfill:#9cc9f2;--gold:#1f5fa8;--gold2:#1f5fa8;--gl:rgba(156,201,242,.38);--hd1:#e9edf0;--hd2:#ffffff;--sheet:#ffffff;--nav:rgba(233,237,240,.96);--bkb:#dde3e8;--ph:#dde3e8;--h1a:#1f5fa8;--h1b:#1f5fa8;--h1c:#1f5fa8;color-scheme:light}
-:root[data-theme=office] body,:root[data-theme=office] button,:root[data-theme=office] input,:root[data-theme=office] select,:root[data-theme=office] textarea{font-family:"Helvetica Neue",Arial,sans-serif}:root[data-theme=office] h1,:root[data-theme=office] .sh h2{font-family:"Helvetica Neue",Arial,sans-serif}
-:root[data-theme=office] .it{border-radius:2px}:root[data-theme=office] .sh{border-radius:2px 2px 0 0}
-:root[data-theme=office] #tb #add{background:linear-gradient(135deg,#9cc9f2,#1f5fa8);box-shadow:0 0 0 6px var(--bg),0 8px 22px var(--gl)}
-:root[data-theme=office] .it{box-shadow:0 1px 3px rgba(29,43,58,.18)}
-:root[data-theme=office] h1{letter-spacing:0;text-transform:none}
 /* Sélecteur de thème (Réglages > Apparence) */
 .thg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
 .thg button{display:flex;align-items:center;gap:8px;justify-content:flex-start;text-align:left;min-height:44px;padding:6px 10px;border-radius:12px;font-size:14px}
@@ -315,7 +309,6 @@ details.more{margin:10px 0 6px}
 #sgm .sgi+.sgi{border-top:1px solid var(--fldb)}
 .sge{padding:12px 14px;color:var(--mut);font-size:14px}
 :root[data-theme=metalgear] #hm{background:linear-gradient(135deg,#7dff6a,#39ff14);box-shadow:0 0 0 6px var(--bg),0 8px 22px var(--gl)}
-:root[data-theme=office] #hm{background:linear-gradient(135deg,#9cc9f2,#1f5fa8);box-shadow:0 0 0 6px var(--bg),0 8px 22px var(--gl)}
 
 /* ===== v26 : barre d'en-tête en deux rangées + Accueil + dashboard ===== */
 #nv{position:relative}
@@ -407,7 +400,6 @@ header h1{white-space:nowrap}
 :root[data-theme=mario]{--b1:#ffd400;--b2:#ffd400;--bar1:#ff3b30;--bar2:#ff3b30;--bsh:rgba(0,0,0,.5)}
 :root[data-theme=mario] .pri,:root[data-theme=mario] #ts{border:2px solid #000;box-shadow:0 3px 0 #000}
 :root[data-theme=metalgear]{--b1:#7dff6a;--b2:#39ff14;--bar1:#7dff6a;--bar2:#39ff14;--bsh:rgba(125,255,106,.35)}
-:root[data-theme=office]{--b1:#9cc9f2;--b2:#6fb0ea;--bar1:#9cc9f2;--bar2:#1f5fa8;--bsh:rgba(31,95,168,.3)}
 
 /* ---------- Thème Batman (symboles dessinés pour l'appli : chauve-souris, bat-signal, skyline de Gotham) ---------- */
 :root[data-theme=batman]{--bg:#07080c;--card:#12141b;--ink:#e9e9ee;--mut:#9aa0a8;--line:#272a33;--line2:#272a33;--fld:#1a1d26;--fldb:#2d313c;--gfill:#ffd400;--gold:#ffd400;--gold2:#ffd400;--gl:rgba(255,212,0,.38);--hd1:#07080c;--hd2:#07080c;--sheet:#12141b;--nav:rgba(7,8,12,.98);--bkb:#1a1d26;--ph:#1a1d26;--h1a:#ffd400;--h1b:#ffd400;--h1c:#ffd400;--b1:#ffd400;--b2:#ffd400;--bar1:#ffd400;--bar2:#ffd400;--bsh:rgba(0,0,0,.6);color-scheme:dark}
@@ -429,3 +421,24 @@ header h1{white-space:nowrap}
 :root[data-theme=batman] #tb #add{border-radius:50%;border:0;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2068%2068%22%3E%3Ccircle%20cx%3D%2234%22%20cy%3D%2234%22%20r%3D%2233%22%20fill%3D%22%23ffd400%22/%3E%3Ccircle%20cx%3D%2234%22%20cy%3D%2234%22%20r%3D%2227.5%22%20fill%3D%22none%22%20stroke%3D%22%230a0a0b%22%20stroke-width%3D%222%22/%3E%3C/svg%3E") center/100% 100% no-repeat;color:#0a0a0b;box-shadow:0 0 0 6px var(--bg),0 0 0 8px #ffd400}
 :root[data-theme=batman] #tb{border-top:2px solid #ffd400}
 :root[data-theme=batman] .pri,:root[data-theme=batman] #ts{border-bottom:3px solid #a88a00;color:#0a0a0b}
+
+/* ---------- Thème The Office (bureau : post-it, tasse de café, feuille, étagère ; pictogrammes dessinés pour l'appli) ---------- */
+:root[data-theme=office]{--bg:#e9edf0;--card:#ffffff;--ink:#1d2b3a;--mut:#5d6b7a;--line:#cfd6dc;--line2:#cfd6dc;--fld:#dde3e8;--fldb:#c3ccd4;--gfill:#ffe45c;--gold:#1f5fa8;--gold2:#1f5fa8;--gl:rgba(31,95,168,.3);--hd1:#e9edf0;--hd2:#e9edf0;--sheet:#ffffff;--nav:rgba(233,237,240,.98);--bkb:#dde3e8;--ph:#dde3e8;--h1a:#1d2b3a;--h1b:#1d2b3a;--h1c:#1d2b3a;--b1:#1f5fa8;--b2:#1f5fa8;--bar1:#9cc9f2;--bar2:#1f5fa8;--bsh:rgba(29,43,58,.25);color-scheme:light}
+:root[data-theme=office] body,:root[data-theme=office] button,:root[data-theme=office] input,:root[data-theme=office] select,:root[data-theme=office] textarea{font-family:"Helvetica Neue",Arial,sans-serif}
+:root[data-theme=office] h1,:root[data-theme=office] .sh h2{font-family:"American Typewriter","Courier New",Courier,monospace}
+:root[data-theme=office] .sh h2{color:#1f5fa8}
+:root[data-theme=office] .it{border-radius:3px;box-shadow:0 2px 0 rgba(29,43,58,.12),0 1px 3px rgba(29,43,58,.18)}
+:root[data-theme=office] .sh{border-radius:3px 3px 0 0;border-top:3px solid #1f5fa8}
+/* titre en minuscules, machine à écrire */
+:root[data-theme=office] header h1{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:#1d2b3a;-webkit-text-fill-color:#1d2b3a;text-transform:lowercase;letter-spacing:0;font-weight:700}
+:root[data-theme=office] header h1 small::before{content:"";display:inline-block;width:12px;height:16px;margin-right:7px;vertical-align:-3px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2032%22%3E%3Cpath%20d%3D%22M3%202h13l6%206v22H3z%22%20fill%3D%22%23fff%22%20stroke%3D%22%231d2b3a%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20d%3D%22M16%202v6h6%22%20fill%3D%22%23dde3e8%22%20stroke%3D%22%231d2b3a%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20d%3D%22M7%2015h11M7%2020h11M7%2025h7%22%20stroke%3D%22%239aa6b2%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22/%3E%3C/svg%3E") center/contain no-repeat}
+/* étagère de bureau sous l'en-tête */
+:root[data-theme=office] header{padding-bottom:32px}
+:root[data-theme=office] header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:28px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20132%2028%22%3E%3Crect%20y%3D%2223%22%20width%3D%22132%22%20height%3D%225%22%20fill%3D%22%238b5a2b%22/%3E%3Crect%20y%3D%2223%22%20width%3D%22132%22%20height%3D%221.4%22%20fill%3D%22%23b07a3e%22/%3E%3Cg%20stroke%3D%22%231d2b3a%22%20stroke-width%3D%221%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%228%22%20y%3D%2220%22%20width%3D%2222%22%20height%3D%223%22%20fill%3D%22%23fff%22/%3E%3Crect%20x%3D%229%22%20y%3D%2217%22%20width%3D%2221%22%20height%3D%223%22%20fill%3D%22%23f3f3f3%22/%3E%3Crect%20x%3D%228%22%20y%3D%2214%22%20width%3D%2222%22%20height%3D%223%22%20fill%3D%22%23fff%22/%3E%3Crect%20x%3D%2244%22%20y%3D%2213%22%20width%3D%2212%22%20height%3D%2210%22%20rx%3D%221.5%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M56%2015.5h1.6a3%203%200%200%201%200%206H56%22%20fill%3D%22none%22/%3E%3Ccircle%20cx%3D%2282%22%20cy%3D%2217.5%22%20r%3D%225.5%22%20fill%3D%22%239b2d5a%22/%3E%3Crect%20x%3D%22100%22%20y%3D%2219%22%20width%3D%2224%22%20height%3D%224%22%20rx%3D%221%22%20fill%3D%22%231f5fa8%22/%3E%3Cpath%20d%3D%22M100%2019l0-3%204-2h18l2%205z%22%20fill%3D%22%232b7bd6%22/%3E%3C/g%3E%3Crect%20x%3D%2244.6%22%20y%3D%2213.6%22%20width%3D%2210.8%22%20height%3D%223%22%20fill%3D%22%236b3f1d%22/%3E%3Cpath%20d%3D%22M82%2012%2079%205M82%2012V4M82%2012l3-7%22%20stroke%3D%22%233a8a3a%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20fill%3D%22none%22/%3E%3C/svg%3E") repeat-x left bottom/132px 28px;pointer-events:none}
+/* Accueil : tasse de café vue du dessus, maison blanche */
+:root[data-theme=office] #hm{background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2230%22%20fill%3D%22%23fff%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2223%22%20fill%3D%22%23eef1f3%22%20stroke%3D%22%23cfd6dc%22%20stroke-width%3D%222%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2219%22%20fill%3D%22%236b3f1d%22/%3E%3Cellipse%20cx%3D%2225%22%20cy%3D%2224%22%20rx%3D%226%22%20ry%3D%223%22%20transform%3D%22rotate%28-30%2025%2024%29%22%20fill%3D%22%238a5a2e%22/%3E%3C/svg%3E") center/cover;border:0;color:#fff;box-shadow:0 0 0 5px var(--bg),0 4px 10px rgba(29,43,58,.3)}
+:root[data-theme=office] #hm svg{stroke:#fff;filter:drop-shadow(1.5px 0 0 #1d2b3a) drop-shadow(-1.5px 0 0 #1d2b3a) drop-shadow(0 1.5px 0 #1d2b3a) drop-shadow(0 -1.5px 0 #1d2b3a)}
+/* bouton + : post-it jaune */
+:root[data-theme=office] #tb #add{border-radius:4px;border:0;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2068%2068%22%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%223%22%20fill%3D%22%23ffe45c%22%20stroke%3D%22%23c9ae1f%22%20stroke-width%3D%221.5%22/%3E%3Cpolygon%20points%3D%2266%2C44%2044%2C66%2066%2C66%22%20fill%3D%22%23e3c93f%22/%3E%3Cpolygon%20points%3D%2266%2C44%2044%2C66%2047%2C47%22%20fill%3D%22%23f6f0b8%22/%3E%3C/svg%3E") center/100% 100% no-repeat;color:#1d2b3a;box-shadow:0 0 0 6px var(--bg),0 6px 0 6px rgba(29,43,58,.18)}
+:root[data-theme=office] #tb{border-top:2px solid #1f5fa8}
+:root[data-theme=office] .pri,:root[data-theme=office] #ts,:root[data-theme=office] #add{color:#fff;border-bottom:3px solid #164a85}
