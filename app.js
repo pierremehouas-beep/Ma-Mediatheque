@@ -281,8 +281,8 @@ $("enb").onclick=()=>runEnrich(["v","b","m"]);$("enF").onclick=()=>runEnrich(["v
 function qOpen(o,focus){$("q").hidden=!o;if($("qm")){$("qm").hidden=!o;if(o)renderQm()}$("sb2").setAttribute("aria-pressed",o);if(o&&focus)$("q").focus()}
 $("sb2").onclick=()=>{if($("q").hidden)qOpen(true,true);else{$("q").value="";qOpen(false);draw()}};
 $("q").onkeydown=e=>{if(e.key==="Escape")$("sb2").click()};
-/* ---------- thème PopCruz sombre / clair ---------- */
-const THM={"dark": ["PopCruz sombre", "#0d1226", "#ff5fa8"], "light": ["PopCruz clair", "#f7f5ff", "#d42a78"], "mario": ["Super Mario", "#0f2a7a", "#ffd400"], "metalgear": ["Metal Gear", "#040a05", "#7dff6a"], "office": ["The Office", "#e9edf0", "#9cc9f2"], "batman": ["Batman", "#07080c", "#ffd400"]};
+/* ---------- thèmes ---------- */
+const THM={"dark": ["Pop Sombre", "#0d1226", "#ff5fa8"], "light": ["Pop Clair", "#f7f5ff", "#d42a78"], "mario": ["Italian Plumber", "#0f2a7a", "#ffd400"], "metalgear": ["Serpent Solide", "#040a05", "#7dff6a"], "office": ["Le Bureau", "#d3e3f5", "#1f5fa8"], "batman": ["Bruce", "#07080c", "#ffd400"]};
 function setTheme(t,save){if(!THM[t])t="dark";const R=document.documentElement;if(t==="dark")delete R.dataset.theme;else R.dataset.theme=t;
  document.querySelectorAll("#thg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===t));
  const m=document.querySelector("meta[name=theme-color]");if(m)m.content="#000000";

@@ -357,7 +357,7 @@ body[data-view=h] #nv #ty button.on{background:transparent;color:var(--ink);bord
 .it.open:not(.xp) .d{display:none}
 .it.open.xp .d{display:block}
 
-/* ---------- Thème Super Mario (pictogrammes dessinés pour l'appli, pas d'images officielles) ---------- */
+/* ---------- Thème Italian Plumber (pictogrammes dessinés pour l'appli) ---------- */
 :root[data-theme=mario]{--bg:#0f2a7a;--card:#1b3d9e;--ink:#ffffff;--mut:#c9d6ff;--line:#0a1c55;--line2:#0a1c55;--fld:#163488;--fldb:#0a1c55;--gfill:#ffd400;--gold:#ffd400;--gold2:#ffd400;--gl:rgba(255,212,0,.38);--hd1:#0f2a7a;--hd2:#0f2a7a;--sheet:#1b3d9e;--nav:rgba(15,42,122,.98);--bkb:#163488;--ph:#163488;--h1a:#ffd400;--h1b:#ffd400;--h1c:#ffd400;color-scheme:dark}
 :root[data-theme=mario] body,:root[data-theme=mario] button,:root[data-theme=mario] input,:root[data-theme=mario] select,:root[data-theme=mario] textarea{font-family:"Trebuchet MS","Arial Rounded MT Bold",Verdana,sans-serif}
 :root[data-theme=mario] h1,:root[data-theme=mario] .sh h2{font-family:"Arial Rounded MT Bold","Trebuchet MS",Verdana,sans-serif}
@@ -385,7 +385,7 @@ body[data-view=h] #nv #ty button.on{background:transparent;color:var(--ink);bord
 header h1{white-space:nowrap}
 #ht{white-space:nowrap}
 
-/* ---------- Boutons principaux et barres de stats : couleurs du thème (PopCruz par défaut) ---------- */
+/* ---------- Boutons principaux et barres de stats : couleurs du thème (Pop par défaut) ---------- */
 :root{--b1:#ff5fa8;--b2:#ff9a3c;--bar1:#ff5fa8;--bar2:#ff9a3c;--bsh:rgba(255,95,168,.35)}
 #add,.pri,#ts{background:linear-gradient(135deg,var(--b1),var(--b2))}
 #add{box-shadow:0 4px 18px var(--bsh)}
@@ -393,7 +393,7 @@ header h1{white-space:nowrap}
 :root[data-theme=mario]{--b1:#ffd400;--b2:#ffd400;--bar1:#ff3b30;--bar2:#ff3b30;--bsh:rgba(0,0,0,.5)}
 :root[data-theme=mario] .pri,:root[data-theme=mario] #ts{border:2px solid #000;box-shadow:0 3px 0 #000}
 
-/* ---------- Thème Batman (symboles dessinés pour l'appli : chauve-souris, bat-signal, skyline de Gotham) ---------- */
+/* ---------- Thème Bruce (symboles dessinés pour l'appli : chauve-souris, signal, skyline) ---------- */
 :root[data-theme=batman]{--bg:#07080c;--card:#12141b;--ink:#e9e9ee;--mut:#9aa0a8;--line:#272a33;--line2:#272a33;--fld:#1a1d26;--fldb:#2d313c;--gfill:#ffd400;--gold:#ffd400;--gold2:#ffd400;--gl:rgba(255,212,0,.38);--hd1:#07080c;--hd2:#07080c;--sheet:#12141b;--nav:rgba(7,8,12,.98);--bkb:#1a1d26;--ph:#1a1d26;--h1a:#ffd400;--h1b:#ffd400;--h1c:#ffd400;--b1:#ffd400;--b2:#ffd400;--bar1:#ffd400;--bar2:#ffd400;--bsh:rgba(0,0,0,.6);color-scheme:dark}
 :root[data-theme=batman] h1,:root[data-theme=batman] .sh h2{font-family:Impact,"Arial Narrow",sans-serif}
 :root[data-theme=batman] .sh h2{color:#ffd400;letter-spacing:1px}
@@ -403,7 +403,7 @@ header h1{white-space:nowrap}
 :root[data-theme=batman] header h1{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:#ffd400;-webkit-text-fill-color:#ffd400;letter-spacing:3px;text-shadow:3px 3px 0 #4a4e5a}
 :root[data-theme=batman] #ht::before{content:"";display:inline-block;width:1.25em;height:.62em;margin-right:.3em;vertical-align:-.02em;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2032%22%3E%3Cpolygon%20points%3D%2232.0%2C9.0%2034.0%2C3.0%2035.2%2C9.0%2040.0%2C7.5%2048.0%2C6.0%2056.0%2C7.5%2063.0%2C12.5%2059.5%2C14.0%2056.8%2C18.5%2053.5%2C15.8%2050.5%2C20.5%2047.5%2C17.0%2044.0%2C20.0%2040.0%2C17.5%2037.0%2C22.0%2035.0%2C27.0%2032.0%2C24.5%2029.0%2C27.0%2027.0%2C22.0%2024.0%2C17.5%2020.0%2C20.0%2016.5%2C17.0%2013.5%2C20.5%2010.5%2C15.8%207.2%2C18.5%204.5%2C14.0%201.0%2C12.5%208.0%2C7.5%2016.0%2C6.0%2024.0%2C7.5%2028.8%2C9.0%2030.0%2C3.0%22%20fill%3D%22%23ffd400%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E") center/contain no-repeat}
 :root[data-theme=batman] header h1 small::before{content:"";display:inline-block;width:22px;height:15px;margin-right:7px;vertical-align:-3px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2048%2032%22%3E%3Cellipse%20cx%3D%2224%22%20cy%3D%2216%22%20rx%3D%2222%22%20ry%3D%2214%22%20fill%3D%22%23ffd400%22%20stroke%3D%22%23000%22%20stroke-width%3D%222.4%22/%3E%3Cg%20transform%3D%22translate%289%208.5%29%20scale%28.47%29%22%3E%3Cpolygon%20points%3D%2232.0%2C9.0%2034.0%2C3.0%2035.2%2C9.0%2040.0%2C7.5%2048.0%2C6.0%2056.0%2C7.5%2063.0%2C12.5%2059.5%2C14.0%2056.8%2C18.5%2053.5%2C15.8%2050.5%2C20.5%2047.5%2C17.0%2044.0%2C20.0%2040.0%2C17.5%2037.0%2C22.0%2035.0%2C27.0%2032.0%2C24.5%2029.0%2C27.0%2027.0%2C22.0%2024.0%2C17.5%2020.0%2C20.0%2016.5%2C17.0%2013.5%2C20.5%2010.5%2C15.8%207.2%2C18.5%204.5%2C14.0%201.0%2C12.5%208.0%2C7.5%2016.0%2C6.0%2024.0%2C7.5%2028.8%2C9.0%2030.0%2C3.0%22%20fill%3D%22%23000%22%20stroke-linejoin%3D%22round%22/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat}
-/* skyline de Gotham sous l'en-tête */
+/* skyline sous l'en-tête */
 :root[data-theme=batman] header{padding-bottom:28px}
 :root[data-theme=batman] header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:20px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2096%2020%22%20shape-rendering%3D%22crispEdges%22%3E%3Crect%20x%3D%220%22%20y%3D%2210%22%20width%3D%2212%22%20height%3D%2210%22%20fill%3D%22%231d2029%22/%3E%3Crect%20x%3D%2212%22%20y%3D%224%22%20width%3D%2210%22%20height%3D%2216%22%20fill%3D%22%231d2029%22/%3E%3Crect%20x%3D%2222%22%20y%3D%2212%22%20width%3D%228%22%20height%3D%228%22%20fill%3D%22%231d2029%22/%3E%3Crect%20x%3D%2230%22%20y%3D%227%22%20width%3D%2214%22%20height%3D%2213%22%20fill%3D%22%231d2029%22/%3E%3Crect%20x%3D%2244%22%20y%3D%2214%22%20width%3D%229%22%20height%3D%226%22%20fill%3D%22%231d2029%22/%3E%3Crect%20x%3D%2253%22%20y%3D%222%22%20width%3D%228%22%20height%3D%2218%22%20fill%3D%22%231d2029%22/%3E%3Crect%20x%3D%2261%22%20y%3D%229%22%20width%3D%2213%22%20height%3D%2211%22%20fill%3D%22%231d2029%22/%3E%3Crect%20x%3D%2274%22%20y%3D%225%22%20width%3D%2210%22%20height%3D%2215%22%20fill%3D%22%231d2029%22/%3E%3Crect%20x%3D%2284%22%20y%3D%2211%22%20width%3D%2212%22%20height%3D%229%22%20fill%3D%22%231d2029%22/%3E%3Crect%20x%3D%223%22%20y%3D%2213%22%20width%3D%222%22%20height%3D%222%22%20fill%3D%22%23ffd400%22/%3E%3Crect%20x%3D%227%22%20y%3D%2216%22%20width%3D%222%22%20height%3D%222%22%20fill%3D%22%23ffd400%22/%3E%3Crect%20x%3D%2215%22%20y%3D%228%22%20width%3D%222%22%20height%3D%222%22%20fill%3D%22%23ffd400%22/%3E%3Crect%20x%3D%2218%22%20y%3D%2212%22%20width%3D%222%22%20height%3D%222%22%20fill%3D%22%23ffd400%22/%3E%3Crect%20x%3D%2235%22%20y%3D%2210%22%20width%3D%222%22%20height%3D%222%22%20fill%3D%22%23ffd400%22/%3E%3Crect%20x%3D%2239%22%20y%3D%2214%22%20width%3D%222%22%20height%3D%222%22%20fill%3D%22%23ffd400%22/%3E%3Crect%20x%3D%2247%22%20y%3D%2216%22%20width%3D%222%22%20height%3D%222%22%20fill%3D%22%23ffd400%22/%3E%3Crect%20x%3D%2256%22%20y%3D%226%22%20width%3D%222%22%20height%3D%222%22%20fill%3D%22%23ffd400%22/%3E%3Crect%20x%3D%2264%22%20y%3D%2212%22%20width%3D%222%22%20height%3D%222%22%20fill%3D%22%23ffd400%22/%3E%3Crect%20x%3D%2269%22%20y%3D%2215%22%20width%3D%222%22%20height%3D%222%22%20fill%3D%22%23ffd400%22/%3E%3Crect%20x%3D%2278%22%20y%3D%229%22%20width%3D%222%22%20height%3D%222%22%20fill%3D%22%23ffd400%22/%3E%3Crect%20x%3D%2288%22%20y%3D%2214%22%20width%3D%222%22%20height%3D%222%22%20fill%3D%22%23ffd400%22/%3E%3Crect%20x%3D%2292%22%20y%3D%2217%22%20width%3D%222%22%20height%3D%222%22%20fill%3D%22%23ffd400%22/%3E%3Cpolygon%20points%3D%2256%2C2%2057%2C-1%2058%2C2%22%20fill%3D%22%231d2029%22/%3E%3C/svg%3E") repeat-x left bottom/96px 20px;pointer-events:none}
 /* Accueil : disque jaune, chauve-souris noire, maison jaune cerclée de noir */
@@ -414,13 +414,8 @@ header h1{white-space:nowrap}
 :root[data-theme=batman] #tb{border-top:2px solid #ffd400}
 :root[data-theme=batman] .pri,:root[data-theme=batman] #ts{border-bottom:3px solid #a88a00;color:#0a0a0b}
 
-/* ---------- Thème The Office (bureau : post-it, tasse de café, feuille, étagère ; pictogrammes dessinés pour l'appli) ---------- */
-/* titre en minuscules, machine à écrire */
-/* étagère de bureau sous l'en-tête */
-/* Accueil : tasse de café vue du dessus, maison blanche */
-/* bouton + : post-it jaune */
 
-/* ---------- Thème The Office (bleu Dunder Mifflin partout ; pictogrammes de bureau dessinés pour l'appli) ---------- */
+/* ---------- Thème Le Bureau (bleu partout ; pictogrammes de bureau dessinés pour l'appli) ---------- */
 :root[data-theme=office]{--bg:#d3e3f5;--card:#ffffff;--ink:#0f2742;--mut:#4a6385;--line:#b3c9e2;--line2:#b3c9e2;--fld:#e9f1fa;--fldb:#9fb9d6;--gfill:#9cc9f2;--gold:#1f5fa8;--gold2:#1f5fa8;--gl:rgba(31,95,168,.35);--hd1:#d3e3f5;--hd2:#d3e3f5;--sheet:#ffffff;--nav:#1f5fa8;--bkb:#e9f1fa;--ph:#e9f1fa;--h1a:#1f5fa8;--h1b:#1f5fa8;--h1c:#1f5fa8;--b1:#1f5fa8;--b2:#1f5fa8;--bar1:#4a8fdc;--bar2:#1f5fa8;--bsh:rgba(15,39,66,.25);color-scheme:light}
 :root[data-theme=office] body,:root[data-theme=office] button,:root[data-theme=office] input,:root[data-theme=office] select,:root[data-theme=office] textarea{font-family:"Helvetica Neue",Arial,sans-serif}
 :root[data-theme=office] h1,:root[data-theme=office] .sh h2{font-family:"American Typewriter","Courier New",Courier,monospace}
@@ -439,7 +434,7 @@ header h1{white-space:nowrap}
 :root[data-theme=office] #tb #add{border-radius:5px;border:0;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2068%2068%22%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%224%22%20fill%3D%22%231f5fa8%22/%3E%3Crect%20x%3D%227%22%20y%3D%227%22%20width%3D%2254%22%20height%3D%2254%22%20rx%3D%222%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.6%22%20opacity%3D%22.85%22/%3E%3Cpolygon%20points%3D%2266%2C44%2044%2C66%2066%2C66%22%20fill%3D%22%23164a85%22/%3E%3Cpolygon%20points%3D%2266%2C44%2044%2C66%2047%2C47%22%20fill%3D%22%239cc9f2%22/%3E%3C/svg%3E") center/100% 100% no-repeat;color:#fff;box-shadow:0 0 0 6px var(--bg),0 0 0 9px #1f5fa8}
 :root[data-theme=office] .pri,:root[data-theme=office] #ts,:root[data-theme=office] #add{color:#fff;border-bottom:3px solid #164a85}
 
-/* ---------- Thème Metal Gear (dominante verte, lisible ; pictogrammes dessinés pour l'appli : radar, alerte, plaque, caisse) ---------- */
+/* ---------- Thème Serpent Solide (dominante verte, lisible ; pictogrammes dessinés pour l'appli : radar, alerte, plaque, caisse) ---------- */
 :root[data-theme=metalgear]{--bg:#050e07;--card:#0d2012;--ink:#e6ffe2;--mut:#9fe39a;--line:#2f7a38;--line2:#2f7a38;--fld:#12301a;--fldb:#2f7a38;--gfill:#7dff6a;--gold:#7dff6a;--gold2:#39ff14;--gl:rgba(125,255,106,.4);--hd1:#050e07;--hd2:#050e07;--sheet:#0d2012;--nav:rgba(5,14,7,.98);--bkb:#12301a;--ph:#12301a;--h1a:#7dff6a;--h1b:#7dff6a;--h1c:#7dff6a;--b1:#7dff6a;--b2:#7dff6a;--bar1:#39ff14;--bar2:#7dff6a;--bsh:rgba(125,255,106,.3);color-scheme:dark}
 :root[data-theme=metalgear] body,:root[data-theme=metalgear] button,:root[data-theme=metalgear] input,:root[data-theme=metalgear] select,:root[data-theme=metalgear] textarea{font-family:"Menlo","SF Mono",ui-monospace,"Courier New",monospace}
 :root[data-theme=metalgear] h1,:root[data-theme=metalgear] .sh h2{font-family:"Menlo","SF Mono",ui-monospace,"Courier New",monospace;font-weight:800}
