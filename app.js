@@ -43,6 +43,10 @@ const nomFam=(n,k)=>{n=String(n||"").trim();if(!n||(k==="m"&&!NOM_MUSIQUE))retur
  return w.slice(i).join(" ")+", "+w.slice(0,i).join(" ")+suf};
 const cmp={t:x=>key(x.t),r:x=>sk(nomFam(people(x.r)[0],x.k)),y:x=>x.y,l:x=>x.d,g:x=>key(x.g),n:x=>x.n===undefined?"":x.n,a:x=>sk(nomFam(people(x.a)[0],x.k)),sg:x=>key(x.sg),p:x=>key(x.p),s:x=>key(x.s),da:x=>dAdd(x)};
 const sortGroup=(x,k)=>k==="l"?(x.d?tr(x.d):(x.k==="b"?"Pages non renseignées":"Durée non renseignée")):k==="y"?(x.y||"Année non renseignée"):k==="n"?(x.n===undefined?"Sans note":x.n+" ★"):k==="r"?(nomFam(people(x.r)[0],x.k)||(x.k==="b"?"Auteur non renseigné":"Réalisateur / artiste non renseigné")):k==="sg"?(x.sg||"Saga non renseignée"):k==="g"?(x.g||"Genre non renseigné"):k==="a"?(nomFam(people(x.a)[0],x.k)||"Acteur / artiste non renseigné"):k==="p"?(x.p||(x.k==="b"?"Éditeur non renseigné":"Production / label non renseigné")):k==="s"?(x.s||"Support non renseigné"):k==="da"?("Ajouté le "+new Date(dAdd(x)).toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"})):"";
+/* clés de la glissière rapide pour les tris non alphabétiques (durée, année, note, date d'ajout) */
+const RK={l:x=>{const m=+x.d;if(!(m>0))return"";if(x.k==="b")return m<150?"<150":m<300?"150":m<500?"300":"500+";return m<90?"<1h30":m<120?"1h30":m<150?"2h":m<180?"2h30":"3h+"},
+ y:x=>{const y=+x.y;return y>0?"’"+String(Math.floor(y/10)*10).slice(-2):""},n:x=>x.n===undefined?"–":String(Math.floor(x.n)),
+ da:x=>{const d=new Date(dAdd(x));return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")}};
 const rt=v=>{v=v||0;let h="";for(let i=1;i<=5;i++){const d=Math.max(0,Math.min(1,v-(i-1)));h+=`<span class="st"><i class="bg">★</i><i class="fg" style="clip-path:inset(0 ${100-d*100}% 0 0)">★</i><b data-v="${i-.5}"></b><b data-v="${i}"></b></span>`}return '<button class="z" data-v="0" style="margin-left:0;margin-right:4px">0</button>'+h+'<button class="z" data-v="">Effacer</button>'};
 const count=()=>{const k=D.filter(x=>isT(x)&&x.n!==undefined).length;return k?" · "+k+" noté"+(k>1?"s":""):""};
 const card=id=>[...$("l").children].find(c=>c.dataset.id===id);
@@ -92,7 +96,7 @@ function draw(){
  const T=D.filter(isT),N=T.filter(x=>!x.wl).length,tot=W?T.length-N:N,wd=typ==="s"?" série":typ==="m"?" album":typ==="b"?" livre":" film";
  $("n").textContent=tot?r.length+(W?" souhait":wd)+(r.length>1?"s":"")+" sur "+tot+(W?"":count()):"";
  const grouped=!!tot&&s!=="t";
- const rendered=grouped?(()=>{let html="",last=null;r.forEach(x=>{const label=sortGroup(x,s);if(label!==last){html+='<div class="sort-group">'+esc(label)+'</div>';last=label}html+=rowHTML(x)});return html})():r.map(x=>rowHTML(x)).join("");
+ const rendered=grouped?(()=>{let html="",last=null;r.forEach(x=>{const label=sortGroup(x,s);if(label!==last){html+='<div class="sort-group"'+(RK[s]?' data-i="'+esc(RK[s](x))+'"':"")+'>'+esc(label)+'</div>';last=label}html+=rowHTML(x)});return html})():r.map(x=>rowHTML(x)).join("");
  $("l").innerHTML=!tot?(W?'<div class="e">Ta liste de souhaits est vide.<br>Appuie sur <b>+</b> pour noter '+(typ==="b"?"les livres":typ==="m"?"les albums":typ==="s"?"les séries":"les films")+' que tu cherches.</div>':(typ==="m"?'<div class="e">Aucun album pour l\'instant.<br>Appuie sur <b>+</b> pour en ajouter un.</div>':typ==="b"?'<div class="e">Aucun livre pour l\'instant.<br>Appuie sur <b>+</b> pour en ajouter un.</div>':typ==="s"?'<div class="e">Aucune série pour l\'instant.<br>Appuie sur <b>+</b> pour en ajouter une.</div>':'<div class="e">Ta médiathèque est vide.<br>Appuie sur <b>+</b> pour ajouter un film,<br>ou sur ⚙︎ pour importer un CSV.</div>')):r.length?rendered:'<div class="e">'+(typ==="s"?"Aucune série":"Aucun "+(typ==="m"?"album":typ==="b"?"livre":"film"))+' ne correspond.</div>';
  {const u=$("up");if(u)u.hidden=!(r.length&&(view==="c"||view==="w"))}if(view==="h")dash();if(view==="r")recents();bkCheck()}
 /* ---------- notes, vu, prêts, commentaires ---------- */
@@ -196,11 +200,12 @@ const DA0=new Date(2026,10,22,12,0,0).getTime(),dAdd=x=>{const v=typeof x.da==="
 const eur=v=>String(Math.round(v*100)/100).replace(".",",")+" €",nuM=v=>{v=String(v==null?"":v).trim().replace(/[€\s]/g,"").replace(",",".");if(!v)return undefined;const n=parseFloat(v);return isFinite(n)&&n>=0?n:undefined};
 /* vocabulaire par média : film / série / album / livre (accord au féminin pour « série ») */
 const NOM={f:{d:"ce film",e:""},s:{d:"cette série",e:"e"},m:{d:"cet album",e:""},b:{d:"ce livre",e:""}},nom=x=>NOM[(x&&x.k)||"f"]||NOM.f;
-let rMode=null;
+let rMode=null,rMonth=null,rFrom=null;
+const CHEV='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
 /* « Mon activité » : les 6 listes du mois en cours (tuiles du dashboard ET page liste) */
-function actSet(){const oc=D.filter(x=>!x.wl),ym=today().slice(0,7),tp=x=>x.k||"f",
- vuM=x=>typeof x.vu==="string"&&x.vu.slice(0,7)===ym,rd=x=>typeof x.da==="number"?x.da:(Date.parse(x.da)||0),
- addM=x=>{const v=rd(x);if(!v)return false;const d=new Date(v);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")===ym},
+function actSet(ymX){const oc=D.filter(x=>!x.wl),ym=ymX||today().slice(0,7),tp=x=>x.k||"f",
+ vuM=x=>typeof x.vu==="string"&&x.vu.slice(0,7)===ym,rd=dAdd,
+ addM=x=>{const d=new Date(rd(x));return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")===ym},
  VB={f:"Vu le",s:"Terminée le",m:"Écouté le",b:"Lu le"},byT=k=>oc.filter(x=>tp(x)===k&&vuM(x)),vd=x=>Date.parse(x.vu)||0,
  mk=(id,lb,it,dt,vb)=>({id,lb,it:it.sort((p,q)=>dt(q)-dt(p)),dt,vb});
  return[mk("add","Nouveaux ajouts",oc.filter(addM),rd,()=>"Ajouté le"),mk("all","Vus, lus ou écoutés",oc.filter(vuM),vd,x=>VB[tp(x)]),
@@ -225,17 +230,25 @@ function dash(){const el=$("hv");if(!el)return;
  el.innerHTML='<div class="dg">'+cards+'</div>'
   +(tot?'<section class="dz"><div class="dzh"><span class="dzi" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v9h9"/></svg></span><h2>Mes stats</h2></div>'
    +'<div class="dzr"><button type="button" class="dzd" data-go="t" aria-label="Mes stats : '+tot+' éléments, ouvrir le détail"><svg viewBox="0 0 120 120" aria-hidden="true">'+segs+'</svg><span class="dzc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5L12 4.5l8 7M6 10.5V19.5h12V10.5"/><path d="M10.5 12.5v4l3.5-2z"/></svg><b>'+tot+'</b><span>éléments</span></span></button><ul class="dzl">'+leg+'</ul></div></section>':'')
-  +'<section class="da"><h2 class="dah">Mon activité <span class="dam">'+new Date().toLocaleDateString("fr-FR",{month:"long"})+'</span></h2><div class="dag">'+AS.map(t=>'<button type="button" class="dat" data-act="'+t.id+'" aria-label="'+t.lb+" ce mois : "+t.it.length+'"><b>'+t.it.length+'</b><span>'+t.lb+'</span></button>').join("")+'</div></section>'
-  +(oc.length?'<button type="button" class="dp" data-go="s" aria-label="À découvrir : '+pile+' élément'+(pile>1?"s":"")+' ; ouvrir Ce soir"><span class="dph"><span class="dpt">À découvrir</span><span class="dzb">Ce soir ›</span></span><b class="dpn">'+pile+" élément"+(pile>1?"s":"")+'</b><span class="dpbar"><i style="width:'+pct+'%"></i></span><span class="dpr"><span>'+dec+" découvert"+(dec>1?"s":"")+'</span><span>'+oc.length+' au total</span></span><span class="dpm">'+left.map(([ic,n])=>'<span>'+ic+" "+n+'</span>').join("")+'</span></button>':'')
-  +(rec.length?'<section class="dl"><div class="dlh"><h2>Derniers ajouts</h2><button type="button" class="dzb" data-go="r">Tout voir →</button></div><div class="dlr">'
+  +'<section class="da"><div class="dar"><h2 class="dah">Mon activité <span class="dam">'+new Date().toLocaleDateString("fr-FR",{month:"long"})+'</span></h2><button type="button" class="dzar" data-go="hist" aria-label="Historique de mon activité, mois par mois">'+CHEV+'</button></div><div class="dag">'+AS.map(t=>'<button type="button" class="dat" data-act="'+t.id+'" aria-label="'+t.lb+" ce mois : "+t.it.length+'"><b>'+t.it.length+'</b><span>'+t.lb+'</span></button>').join("")+'</div></section>'
+  +(oc.length?'<section class="dp" data-go="s"><div class="dph"><span class="dpt">À découvrir</span><button type="button" class="dzar" data-go="s" aria-label="Ouvrir Ce soir : '+pile+' élément'+(pile>1?"s":"")+' à découvrir">'+CHEV+'</button></div><b class="dpn">'+pile+" élément"+(pile>1?"s":"")+'</b><span class="dpbar"><i style="width:'+pct+'%"></i></span><span class="dpr"><span>'+dec+" découvert"+(dec>1?"s":"")+'</span><span>'+oc.length+' au total</span></span><span class="dpm">'+left.map(([ic,n])=>'<span>'+ic+" "+n+'</span>').join("")+'</span></section>':'')
+  +(rec.length?'<section class="dl"><div class="dlh"><h2>Derniers ajouts</h2><button type="button" class="dzar" data-go="r" aria-label="Voir tous les derniers ajouts">'+CHEV+'</button></div><div class="dlr">'
    +rec.map(({x,ic})=>'<button type="button" class="dlc" data-y="'+(x.k||"f")+'" data-rc="1" aria-label="'+esc(x.t)+'">'+(x.pi?'<img alt="" loading="lazy" onerror="this.remove()" src="'+esc(pimg(x.pi,"w342"))+'">':'<span class="dlt">'+esc(x.t)+'</span>')+'<span class="dlk" aria-hidden="true">'+ic+'</span></button>').join("")+'</div></section>':'')}
 /* ---------- page « Derniers ajouts » : les 5 dernières œuvres de chaque média ---------- */
-function actList(){const el=$("rv"),A=actSet().find(t=>t.id===rMode);if(!A){rMode=null;recents();return}
- const TI={f:"🎬",s:"📺",m:"🎵",b:"📚"},mo=new Date().toLocaleDateString("fr-FR",{month:"long",year:"numeric"}),fdm=ms=>new Date(ms).toLocaleDateString("fr-FR"),n=A.it.length;
- el.innerHTML='<div class="rh"><button type="button" class="dzb" data-go="h">‹ Accueil</button><h2>'+esc(A.lb)+'</h2></div>'
+function actList(){const el=$("rv"),A=actSet(rMonth).find(t=>t.id===rMode);if(!A){rMode=null;recents();return}
+ const TI={f:"🎬",s:"📺",m:"🎵",b:"📚"},mo=(rMonth?new Date(+rMonth.slice(0,4),+rMonth.slice(5)-1,1):new Date()).toLocaleDateString("fr-FR",{month:"long",year:"numeric"}),fdm=ms=>new Date(ms).toLocaleDateString("fr-FR"),n=A.it.length,cur=!rMonth||rMonth===today().slice(0,7);
+ el.innerHTML='<div class="rh"><button type="button" class="dzb" data-go="'+(rFrom==="hist"?"hist":"h")+'">‹ '+(rFrom==="hist"?"Historique":"Accueil")+'</button><h2>'+esc(A.lb)+'</h2></div>'
   +'<section class="dl rs"><div class="dlh"><h2>'+esc(mo)+" · "+n+" œuvre"+(n>1?"s":"")+'</h2></div>'
-  +(n?'<ul class="rl">'+A.it.map(x=>{const k=x.k||"f";return'<li><button type="button" class="rr" data-y="'+k+'"'+(A.id==="add"?' data-rc="1"':"")+' aria-label="'+esc(x.t)+'"><span class="rth">'+(x.pi?'<img alt="" loading="lazy" onerror="this.remove()" src="'+esc(pimg(x.pi,"w154"))+'">':'<span class="rtx">'+TI[k]+'</span>')+'</span><span class="ri"><b>'+esc(x.t)+'</b><em>'+esc(TI[k]+" "+[x.y,String(x.r||"").split(/[,;/]/)[0].trim()].filter(Boolean).join(" · "))+'</em><small>'+A.vb(x)+" "+fdm(A.dt(x))+'</small></span></button></li>'}).join("")+'</ul>':'<p class="rn">Rien ce mois-ci pour l’instant.</p>')+'</section>'}
-function recents(){const el=$("rv");if(!el)return;if(rMode){actList();return}
+  +(n?'<ul class="rl">'+A.it.map(x=>{const k=x.k||"f";return'<li><button type="button" class="rr" data-y="'+k+'"'+(A.id==="add"?' data-rc="1"':"")+' aria-label="'+esc(x.t)+'"><span class="rth">'+(x.pi?'<img alt="" loading="lazy" onerror="this.remove()" src="'+esc(pimg(x.pi,"w154"))+'">':'<span class="rtx">'+TI[k]+'</span>')+'</span><span class="ri"><b>'+esc(x.t)+'</b><em>'+esc(TI[k]+" "+[x.y,String(x.r||"").split(/[,;/]/)[0].trim()].filter(Boolean).join(" · "))+'</em><small>'+A.vb(x)+" "+fdm(A.dt(x))+'</small></span></button></li>'}).join("")+'</ul>':'<p class="rn">'+(cur?"Rien ce mois-ci pour l’instant.":"Rien ce mois-là.")+'</p>')+'</section>'}
+/* historique de « Mon activité » : un bloc par mois, les 6 compteurs, chacun ouvre sa liste */
+function actHist(){const el=$("rv"),oc=D.filter(x=>!x.wl),cur=today().slice(0,7),mk=ms=>{const d=new Date(ms);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")};
+ let lo=cur;oc.forEach(x=>{const m=mk(dAdd(x));if(m<lo)lo=m;if(typeof x.vu==="string"&&/^\d{4}-\d{2}/.test(x.vu)){const v=x.vu.slice(0,7);if(v<lo)lo=v}});
+ const ms=[];let y=+lo.slice(0,4),m=+lo.slice(5);while((y+"-"+String(m).padStart(2,"0"))<=cur&&ms.length<60){ms.push(y+"-"+String(m).padStart(2,"0"));if(++m>12){m=1;y++}}
+ const SL={add:"Ajouts",all:"Total",f:"Films",s:"Séries",m:"Albums",b:"Livres"},mn=k=>new Date(+k.slice(0,4),+k.slice(5)-1,1).toLocaleDateString("fr-FR",{month:"long",year:"numeric"});
+ const blocks=ms.reverse().map(k=>{const S=actSet(k);if(k!==cur&&!S.some(t=>t.it.length))return"";
+  return'<section class="dl rs"><div class="dlh"><h2>'+esc(mn(k))+'</h2></div><div class="hmg">'+S.map(t=>'<button type="button" class="hmc" data-hm="'+k+'" data-act="'+t.id+'"'+(t.it.length?"":" disabled")+' aria-label="'+esc(t.lb+" "+mn(k)+" : "+t.it.length)+'"><b>'+t.it.length+'</b><span>'+SL[t.id]+'</span></button>').join("")+'</div></section>'}).join("");
+ el.innerHTML='<div class="rh"><button type="button" class="dzb" data-go="h">‹ Accueil</button><h2>Mon activité</h2></div>'+blocks}
+function recents(){const el=$("rv");if(!el)return;if(rMode==="hist"){actHist();return}if(rMode){actList();return}
  const T=[["f","🎬","Films"],["s","📺","Séries"],["m","🎵","Musique"],["b","📚","Livres"]],fd=ms=>new Date(ms).toLocaleDateString("fr-FR",{day:"numeric",month:"short",year:"numeric"});
  el.innerHTML='<div class="rh"><button type="button" class="dzb" data-go="h">‹ Accueil</button><h2>Derniers ajouts</h2></div>'
   +T.map(([k,ic,nm])=>{const L=D.filter(x=>(x.k||"f")===k&&!x.wl).sort((p,q)=>dAdd(q)-dAdd(p)).slice(0,5);
@@ -251,7 +264,7 @@ function setType(t){typ=t;resetMore();dus.clear();document.body.dataset.t=t;["du
  $("pick").innerHTML='<div class="e">Règle tes envies, puis tire au sort.<br>Les titres prêtés sont exclus.</div>';lp=null;musicUI(t==="m");bookUI(t==="b");sagaUI(t);lists();dubRefresh();draw();if(view==="t")stats()}
 $("ty").onclick=e=>{const b=e.target.closest("button[data-y]");if(!b)return;if(b.dataset.y!==typ)setType(b.dataset.y);if(view==="h"||view==="r")setView("c")};
 $("hm").onclick=()=>{if(view!=="h")setView("h")};$("rv").onclick=e=>$("hv").onclick(e);
-$("hv").onclick=e=>{const ta=e.target.closest("[data-act]");if(ta){rMode=ta.dataset.act;setView("r");return}const g=e.target.closest("[data-go]");if(g){if(g.dataset.go==="t")setView("t");else if(g.dataset.go==="s")setView("s");else if(g.dataset.go==="h")setView("h");else if(g.dataset.go==="r"){rMode=null;setView("r")}else{setType("f");$("s").value="da";$("s").onchange();setView("c")}return}const b=e.target.closest("button[data-y]");if(!b)return;if(b.dataset.y!==typ)setType(b.dataset.y);if(b.dataset.rc){$("s").value="da";$("s").onchange()}setView("c")};
+$("hv").onclick=e=>{const hm=e.target.closest("[data-hm]");if(hm){rMode=hm.dataset.act;rMonth=hm.dataset.hm;rFrom="hist";setView("r");return}const ta=e.target.closest("[data-act]");if(ta){rMode=ta.dataset.act;rMonth=null;rFrom=null;setView("r");return}const g=e.target.closest("[data-go]");if(g){if(g.dataset.go==="t")setView("t");else if(g.dataset.go==="s")setView("s");else if(g.dataset.go==="h")setView("h");else if(g.dataset.go==="r"){rMode=null;rMonth=null;rFrom=null;setView("r")}else if(g.dataset.go==="hist"){rMode="hist";rMonth=null;rFrom=null;setView("r")}else{setType("f");$("s").value="da";$("s").onchange();setView("c")}return}const b=e.target.closest("button[data-y]");if(!b)return;if(b.dataset.y!==typ)setType(b.dataset.y);if(b.dataset.rc){$("s").value="da";$("s").onchange()}setView("c")};
 $("tb").onclick=e=>{const b=e.target.closest("button[data-t]");if(b)setView(b.dataset.t)};
 let lp=null;
 const bigHTML=f=>`<div class="big">${f.pi?`<img${f.k==="m"?' class="sq"':""} src="${esc(pimg(f.pi,"w342"))}" alt="">`:""}<div><div class="t">${esc(f.t)}</div><div class="m">${esc([f.r,f.y,f.k==="s"?(f.ns?f.ns+" saison"+(f.ns>1?"s":""):""):f.k==="b"?(f.d?f.d+" p.":""):fmt(f.d),f.s].filter(Boolean).join(", "))}</div><div class="m">${esc(f.g||"")}</div>${f.ov?`<p class="ov" style="margin-top:8px">${esc(f.ov.length>240?f.ov.slice(0,237)+"…":f.ov)}</p>`:""}</div></div><div class="row"><button id="pw" class="pri" style="flex:1">${f.k==="s"?"▶ On la lance":f.k==="m"?"▶ On l'écoute":f.k==="b"?"📖 On le lit":"✓ On le regarde"}</button><button id="px" style="flex:1">🎲 Un autre</button></div><div class="row"><button id="po" class="z0" style="flex:1">Ouvrir la fiche</button></div>`;
@@ -361,10 +374,17 @@ $("o").onclick=()=>{asc=!asc;$("o").textContent=lab();draw()};
  const bub=document.createElement("div");bub.id="azb";bub.hidden=true;document.body.append(az,bub);
  const ABC="ABCDEFGHIJKLMNOPQRSTUVWXYZ".split(""),first=t=>{const c=key(t).replace(/^[^a-z0-9]+/,"").charAt(0).toUpperCase();return/[A-Z]/.test(c)?c:"#"};
  let first1={},order=[],raf=0;
- const build=()=>{raf=0;const s=$("s");const its=[...L.querySelectorAll(".it")];
+ const labs={},build=()=>{raf=0;document.body.classList.remove("az-w");az.classList.remove("az-w");const s=$("s");const its=[...L.querySelectorAll(".it")];
    const byT=!!s&&s.value==="t",byG=!!s&&/^(r|a|g|p|s|sg)$/.test(s.value)&&!!L.querySelector(".sort-group");
-   if(!(byT||byG)||its.length<12){az.hidden=true;document.body.classList.remove("az-on");return}
+   const byK=!!s&&!!RK[s.value]&&!!L.querySelector(".sort-group[data-i]");
+   if(!(byT||byG||byK)||its.length<12){az.hidden=true;document.body.classList.remove("az-on");return}
    first1={};order=[];
+   if(byK){[...L.querySelectorAll(".sort-group[data-i]")].forEach(h=>{const c=h.dataset.i;if(c&&!(c in first1)){first1[c]=h;order.push(c)}});
+    if(order.length<2){az.hidden=true;document.body.classList.remove("az-on");return}
+    const MO=["jan","fév","mar","avr","mai","jun","jul","aoû","sep","oct","nov","déc"],isD=s.value==="da",wide=isD&&new Set(order.map(k=>k.slice(0,4))).size>1;
+    order.forEach(k=>{labs[k]=isD?(wide?k.slice(5)+"/"+k.slice(2,4):MO[+k.slice(5)-1]):k});
+    az.innerHTML="";order.forEach(k=>{const b=document.createElement("button");b.type="button";b.tabIndex=-1;b.dataset.c=k;b.textContent=labs[k];az.append(b)});
+    az.classList.toggle("az-w",wide);document.body.classList.toggle("az-w",wide);az.hidden=false;document.body.classList.add("az-on");return}
    const els=byT?its:[...L.querySelectorAll(".sort-group")].filter(h=>!/non renseign/i.test(h.textContent));
    els.forEach(it=>{const t=byT?it.querySelector(".t"):it,c=first(t?t.textContent:"");if(!(c in first1)){first1[c]=it;order.push(c)}});
    if(!order.length){az.hidden=true;document.body.classList.remove("az-on");return}
@@ -374,7 +394,7 @@ $("o").onclick=()=>{asc=!asc;$("o").textContent=lab();draw()};
  const sched=()=>{if(!raf)raf=requestAnimationFrame(build)};
  new MutationObserver(sched).observe(L,{childList:true});
  const go=c=>{const it=first1[c];if(!it)return;const h=document.querySelector("header").offsetHeight+(parseFloat(getComputedStyle(document.documentElement).paddingTop)||0);
-  window.scrollTo({top:Math.max(0,it.getBoundingClientRect().top+window.scrollY-h-8),behavior:"auto"});bub.textContent=c;bub.hidden=false};
+  window.scrollTo({top:Math.max(0,it.getBoundingClientRect().top+window.scrollY-h-8),behavior:"auto"});bub.textContent=labs[c]||c;bub.hidden=false};
  /* lettre sous le doigt : si elle est absente, on prend la suivante présente */
  const at=y=>{const bs=[...az.children];if(!bs.length)return"";const r=az.getBoundingClientRect(),i=Math.max(0,Math.min(bs.length-1,Math.floor((y-r.top)/r.height*bs.length)));
   for(let k=i;k<bs.length;k++)if(!bs[k].classList.contains("off"))return bs[k].dataset.c;for(let k=i;k>=0;k--)if(!bs[k].classList.contains("off"))return bs[k].dataset.c;return""};

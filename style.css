@@ -533,7 +533,7 @@ header h1{white-space:nowrap}
 .dpr{display:flex;justify-content:space-between;gap:10px;margin-top:8px;font:500 14px/1.2 -apple-system,system-ui,sans-serif;color:var(--mut)}
 .dpc{display:block;margin-top:6px;font:500 14px/1.35 -apple-system,system-ui,sans-serif;color:var(--mut)}
 .dp:active{transform:scale(.985)}
-.dp .dzb{pointer-events:none}
+.dp{cursor:pointer}
 :root[data-theme=mario] .da,:root[data-theme=mario] .dp{border:2px solid #000;border-radius:14px;box-shadow:0 3px 0 rgba(0,0,0,.55)}
 :root[data-theme=mario] .dat{border-radius:10px}
 :root[data-theme=mario] .dpbar{border:2px solid #000}
@@ -563,3 +563,23 @@ header h1{white-space:nowrap}
 .rn{margin:10px 0 0;font:500 14px/1.3 -apple-system,system-ui,sans-serif;color:var(--mut)}
 #fMc[hidden],#fMp[hidden],#fMe[hidden],#fMx[hidden],#fMv[hidden]{display:none!important}
 .dpm{display:flex;gap:16px;margin-top:10px;font:500 13px/1 -apple-system,system-ui,sans-serif;color:var(--mut)}
+
+/* ---------- flèches « ouvrir » et historique d'activité ---------- */
+.dzar{flex:none;display:flex;align-items:center;justify-content:center;width:34px;height:34px;min-height:0;padding:0;border-radius:50%;border:1px solid var(--gold);background:transparent;color:var(--gold)}
+.dzar svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.dzar:active{transform:scale(.92)}
+.dar{display:flex;align-items:center;gap:10px}
+.dar .dah{flex:1}
+.hmg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.hmc{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:0;padding:10px 12px;border:0;border-radius:12px;background:var(--fld);color:var(--ink);text-align:left}
+.hmc b{font:700 22px/1 -apple-system,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.hmc span{font:500 12.5px/1.2 -apple-system,system-ui,sans-serif;color:var(--mut)}
+.hmc:disabled{opacity:.45}
+.hmc:not(:disabled):active{transform:scale(.96)}
+#az.az-w button{width:34px;font-size:9px}
+body.az-w #l{padding-right:36px}
+:root[data-theme=mario] .dzar{border:2px solid #000;background:#ffd400;color:#000}
+:root[data-theme=office] .dzar{border-color:#1f5fa8;background:#1f5fa8;color:#fff}
+:root[data-theme=mario] .hmc{border-radius:10px}
+:root[data-theme=batman] .hmc,:root[data-theme=office] .hmc{border-radius:3px}
+:root[data-theme=metalgear] .hmc{border-radius:6px}
