@@ -93,7 +93,7 @@ function draw(){
  $("n").textContent=tot?r.length+(W?" souhait":wd)+(r.length>1?"s":"")+" sur "+tot+(W?"":count()):"";
  const grouped=!!tot&&s!=="t";
  const rendered=grouped?(()=>{let html="",last=null;r.forEach(x=>{const label=sortGroup(x,s);if(label!==last){html+='<div class="sort-group">'+esc(label)+'</div>';last=label}html+=rowHTML(x)});return html})():r.map(x=>rowHTML(x)).join("");
- $("l").innerHTML=!tot?(W?'<div class="e">Ta liste de souhaits est vide.<br>Appuie sur <b>+</b> pour noter '+(typ==="b"?"les livres":typ==="m"?"les albums":"les films")+' que tu cherches.</div>':(typ==="m"?'<div class="e">Aucun album pour l\'instant.<br>Appuie sur <b>+</b> pour en ajouter un.</div>':typ==="b"?'<div class="e">Aucun livre pour l\'instant.<br>Appuie sur <b>+</b> pour en ajouter un.</div>':typ==="s"?'<div class="e">Aucune série pour l\'instant.<br>Appuie sur <b>+</b> pour en ajouter une.</div>':'<div class="e">Ta médiathèque est vide.<br>Appuie sur <b>+</b> pour ajouter un film,<br>ou sur ⚙︎ pour importer un CSV.</div>')):r.length?rendered:'<div class="e">Aucun '+(typ==="m"?"album":typ==="b"?"livre":"film")+' ne correspond.</div>';
+ $("l").innerHTML=!tot?(W?'<div class="e">Ta liste de souhaits est vide.<br>Appuie sur <b>+</b> pour noter '+(typ==="b"?"les livres":typ==="m"?"les albums":typ==="s"?"les séries":"les films")+' que tu cherches.</div>':(typ==="m"?'<div class="e">Aucun album pour l\'instant.<br>Appuie sur <b>+</b> pour en ajouter un.</div>':typ==="b"?'<div class="e">Aucun livre pour l\'instant.<br>Appuie sur <b>+</b> pour en ajouter un.</div>':typ==="s"?'<div class="e">Aucune série pour l\'instant.<br>Appuie sur <b>+</b> pour en ajouter une.</div>':'<div class="e">Ta médiathèque est vide.<br>Appuie sur <b>+</b> pour ajouter un film,<br>ou sur ⚙︎ pour importer un CSV.</div>')):r.length?rendered:'<div class="e">'+(typ==="s"?"Aucune série":"Aucun "+(typ==="m"?"album":typ==="b"?"livre":"film"))+' ne correspond.</div>';
  {const u=$("up");if(u)u.hidden=!(r.length&&(view==="c"||view==="w"))}if(view==="h")dash();if(view==="r")recents();bkCheck()}
 /* ---------- notes, vu, prêts, commentaires ---------- */
 function rate(id,v){const f=D.find(x=>x.id===id);if(!f)return;if(v===""||f.n===+v)delete f.n;else f.n=+v;put(f);
@@ -167,11 +167,11 @@ $("l").onclick=e=>{const it=e.target.closest(".it");if(!it)return;const id=it.da
  if(e.target.closest(".edit-item")){e.stopPropagation();const f=D.find(x=>x.id===id);if(f)editItem(f);return}
  if(e.target.closest(".vfy")){delete f.v;put(f);refresh(id);return}
  if(e.target.closest(".del")){askDel(id);return}
- if(e.target.closest(".sdn,.sin,.sall")){const all=e.target.closest(".sall");let w=f.sw||0;w=all?own(f):Math.max(0,Math.min(own(f)||99,w+(e.target.closest(".sin")?1:-1)));w?f.sw=w:delete f.sw;put(f);refresh(id);return}
+ if(e.target.closest(".sdn,.sin,.sall")){const all=e.target.closest(".sall");let w=f.sw||0;w=all?own(f):Math.max(0,Math.min(own(f)||99,w+(e.target.closest(".sin")?1:-1)));w?f.sw=w:delete f.sw;if(f.k==="s"){if(seen(f)){if(!f.vu)f.vu=today()}else delete f.vu}put(f);refresh(id);return}
  const h=e.target.closest(".rt [data-v]");if(h){rate(id,h.dataset.v);return}
  if(e.target.closest(".rt"))return;
  if(e.target.closest(".xpb")){const o=it.classList.toggle("xp");o?xpOpen.add(id):xpOpen.delete(id);const bx=it.querySelector(".xpb");if(bx)bx.setAttribute("aria-expanded",String(o));return}
- if(e.target.closest(".sun")){delete f.sw;put(f);refresh(id);return}
+ if(e.target.closest(".sun")){delete f.sw;delete f.vu;put(f);refresh(id);return}
  if(e.target.closest(".vub")){if(f.vu)delete f.vu;else f.vu=today();put(f);refresh(id);return}
  if(e.target.closest(".lnb")){if(f.l)delete f.l;else{const n=(prompt("Prêté à qui ?")||"").trim();if(!n)return;f.l={n,d:today()}}put(f);refresh(id);return}
  if(e.target.closest(".own")){delete f.wl;f.da=Date.now();put(f);lists();draw();return}
@@ -194,6 +194,18 @@ $("upb").onclick=()=>window.scrollTo({top:0,behavior:"smooth"});
 /* date d'ajout : si elle manque (anciens imports), on prend la date du premier import CSV de l'appli (22 nov. 2026) */
 const DA0=new Date(2026,10,22,12,0,0).getTime(),dAdd=x=>{const v=typeof x.da==="number"?x.da:Date.parse(x.da);return v||DA0};
 const eur=v=>String(Math.round(v*100)/100).replace(".",",")+" €",nuM=v=>{v=String(v==null?"":v).trim().replace(/[€\s]/g,"").replace(",",".");if(!v)return undefined;const n=parseFloat(v);return isFinite(n)&&n>=0?n:undefined};
+/* vocabulaire par média : film / série / album / livre (accord au féminin pour « série ») */
+const NOM={f:{d:"ce film",e:""},s:{d:"cette série",e:"e"},m:{d:"cet album",e:""},b:{d:"ce livre",e:""}},nom=x=>NOM[(x&&x.k)||"f"]||NOM.f;
+let rMode=null;
+/* « Mon activité » : les 6 listes du mois en cours (tuiles du dashboard ET page liste) */
+function actSet(){const oc=D.filter(x=>!x.wl),ym=today().slice(0,7),tp=x=>x.k||"f",
+ vuM=x=>typeof x.vu==="string"&&x.vu.slice(0,7)===ym,rd=x=>typeof x.da==="number"?x.da:(Date.parse(x.da)||0),
+ addM=x=>{const v=rd(x);if(!v)return false;const d=new Date(v);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")===ym},
+ VB={f:"Vu le",s:"Terminée le",m:"Écouté le",b:"Lu le"},byT=k=>oc.filter(x=>tp(x)===k&&vuM(x)),vd=x=>Date.parse(x.vu)||0,
+ mk=(id,lb,it,dt,vb)=>({id,lb,it:it.sort((p,q)=>dt(q)-dt(p)),dt,vb});
+ return[mk("add","Nouveaux ajouts",oc.filter(addM),rd,()=>"Ajouté le"),mk("all","Vus, lus ou écoutés",oc.filter(vuM),vd,x=>VB[tp(x)]),
+  mk("f","Films visionnés",byT("f"),vd,()=>VB.f),mk("s","Séries terminées",byT("s"),vd,()=>VB.s),
+  mk("m","Albums écoutés",byT("m"),vd,()=>VB.m),mk("b","Livres terminés",byT("b"),vd,()=>VB.b)]}
 function dash(){const el=$("hv");if(!el)return;
  const eye='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
   star='<svg viewBox="0 0 24 24" class="st" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"/></svg>',
@@ -207,25 +219,28 @@ function dash(){const el=$("hv");if(!el)return;
   const s='<circle class="sg-'+k+'" cx="60" cy="60" r="'+R+'" fill="none" stroke-width="16" stroke-dasharray="'+dash_.toFixed(2)+" "+(CI-dash_).toFixed(2)+'" stroke-dashoffset="'+(-off).toFixed(2)+'" transform="rotate(-90 60 60)"/>';off+=len;return s}).join("");
  const leg=order.map(([k,ic,nm])=>'<li><i class="dzp bg-'+k+'"></i><span class="dzn">'+nm+'</span><span class="dzv"><b>'+cnt[k]+'</b><em>'+(cnt[k]/tot*100).toFixed(1).replace(".",",")+' %</em></span></li>').join("");
  const tm=dAdd,
-  oc=D.filter(x=>!x.wl),ym=today().slice(0,7),vuM=x=>typeof x.vu==="string"&&x.vu.slice(0,7)===ym,
-  addM=x=>{const v=typeof x.da==="number"?x.da:(Date.parse(x.da)||0);if(!v)return false;const d=new Date(v);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")===ym},
-  act=[[oc.filter(vuM).length,"Vus, lus ou écoutés ce mois"],[oc.filter(addM).length,"Nouveaux ajouts"],[oc.filter(x=>(x.k||"f")==="f"&&vuM(x)).length,"Films visionnés"],[oc.filter(x=>x.k==="b"&&vuM(x)).length,"Livres terminés"]],
+  oc=D.filter(x=>!x.wl),AS=actSet(),left=T.map(([k,ic])=>[ic,oc.filter(x=>(x.k||"f")===k&&!seen(x)).length]),
   dec=oc.filter(seen).length,pile=oc.length-dec,pct=oc.length?Math.round(dec/oc.length*100):0,
   rec=T.map(([k,ic])=>{const L=D.filter(x=>(x.k||"f")===k&&!x.wl).sort((p,q)=>tm(q)-tm(p));return L.length?{x:L[0],ic}:null}).filter(Boolean);
  el.innerHTML='<div class="dg">'+cards+'</div>'
-  +(tot?'<section class="dz"><div class="dzh"><span class="dzi" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v9h9"/></svg></span><h2>Ma médiathèque en un coup d’œil</h2><button type="button" class="dzb" data-go="t">Détails ›</button></div>'
-   +'<div class="dzr"><div class="dzd"><svg viewBox="0 0 120 120" role="img" aria-label="Répartition des '+tot+' éléments">'+segs+'</svg><div class="dzc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5L12 4.5l8 7M6 10.5V19.5h12V10.5"/><path d="M10.5 12.5v4l3.5-2z"/></svg><b>'+tot+'</b><span>éléments</span></div></div><ul class="dzl">'+leg+'</ul></div></section>':'')
-  +'<section class="da"><h2 class="dah">Mon activité</h2><div class="dag">'+act.map(([n,l])=>'<div class="dat"><b>'+n+'</b><span>'+l+'</span></div>').join("")+'</div></section>'
-  +(oc.length?'<button type="button" class="dp" data-go="s" aria-label="Ma pile à découvrir : '+pile+' élément'+(pile>1?"s":"")+' ; ouvrir Ce soir"><span class="dph"><span class="dpt">Ma pile à découvrir</span><span class="dzb">Ce soir ›</span></span><b class="dpn">'+pile+" élément"+(pile>1?"s":"")+'</b><span class="dpbar"><i style="width:'+pct+'%"></i></span><span class="dpr"><span>'+dec+" découvert"+(dec>1?"s":"")+'</span><span>'+oc.length+' au total</span></span><span class="dpc">'+(pile?"Films, livres, musiques et séries à explorer.":"Tout est découvert, bravo.")+'</span></button>':'')
+  +(tot?'<section class="dz"><div class="dzh"><span class="dzi" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v9h9"/></svg></span><h2>Mes stats</h2></div>'
+   +'<div class="dzr"><button type="button" class="dzd" data-go="t" aria-label="Mes stats : '+tot+' éléments, ouvrir le détail"><svg viewBox="0 0 120 120" aria-hidden="true">'+segs+'</svg><span class="dzc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5L12 4.5l8 7M6 10.5V19.5h12V10.5"/><path d="M10.5 12.5v4l3.5-2z"/></svg><b>'+tot+'</b><span>éléments</span></span></button><ul class="dzl">'+leg+'</ul></div></section>':'')
+  +'<section class="da"><h2 class="dah">Mon activité <span class="dam">'+new Date().toLocaleDateString("fr-FR",{month:"long"})+'</span></h2><div class="dag">'+AS.map(t=>'<button type="button" class="dat" data-act="'+t.id+'" aria-label="'+t.lb+" ce mois : "+t.it.length+'"><b>'+t.it.length+'</b><span>'+t.lb+'</span></button>').join("")+'</div></section>'
+  +(oc.length?'<button type="button" class="dp" data-go="s" aria-label="À découvrir : '+pile+' élément'+(pile>1?"s":"")+' ; ouvrir Ce soir"><span class="dph"><span class="dpt">À découvrir</span><span class="dzb">Ce soir ›</span></span><b class="dpn">'+pile+" élément"+(pile>1?"s":"")+'</b><span class="dpbar"><i style="width:'+pct+'%"></i></span><span class="dpr"><span>'+dec+" découvert"+(dec>1?"s":"")+'</span><span>'+oc.length+' au total</span></span><span class="dpm">'+left.map(([ic,n])=>'<span>'+ic+" "+n+'</span>').join("")+'</span></button>':'')
   +(rec.length?'<section class="dl"><div class="dlh"><h2>Derniers ajouts</h2><button type="button" class="dzb" data-go="r">Tout voir →</button></div><div class="dlr">'
    +rec.map(({x,ic})=>'<button type="button" class="dlc" data-y="'+(x.k||"f")+'" data-rc="1" aria-label="'+esc(x.t)+'">'+(x.pi?'<img alt="" loading="lazy" onerror="this.remove()" src="'+esc(pimg(x.pi,"w342"))+'">':'<span class="dlt">'+esc(x.t)+'</span>')+'<span class="dlk" aria-hidden="true">'+ic+'</span></button>').join("")+'</div></section>':'')}
 /* ---------- page « Derniers ajouts » : les 5 dernières œuvres de chaque média ---------- */
-function recents(){const el=$("rv");if(!el)return;
+function actList(){const el=$("rv"),A=actSet().find(t=>t.id===rMode);if(!A){rMode=null;recents();return}
+ const TI={f:"🎬",s:"📺",m:"🎵",b:"📚"},mo=new Date().toLocaleDateString("fr-FR",{month:"long",year:"numeric"}),fdm=ms=>new Date(ms).toLocaleDateString("fr-FR"),n=A.it.length;
+ el.innerHTML='<div class="rh"><button type="button" class="dzb" data-go="h">‹ Accueil</button><h2>'+esc(A.lb)+'</h2></div>'
+  +'<section class="dl rs"><div class="dlh"><h2>'+esc(mo)+" · "+n+" œuvre"+(n>1?"s":"")+'</h2></div>'
+  +(n?'<ul class="rl">'+A.it.map(x=>{const k=x.k||"f";return'<li><button type="button" class="rr" data-y="'+k+'"'+(A.id==="add"?' data-rc="1"':"")+' aria-label="'+esc(x.t)+'"><span class="rth">'+(x.pi?'<img alt="" loading="lazy" onerror="this.remove()" src="'+esc(pimg(x.pi,"w154"))+'">':'<span class="rtx">'+TI[k]+'</span>')+'</span><span class="ri"><b>'+esc(x.t)+'</b><em>'+esc(TI[k]+" "+[x.y,String(x.r||"").split(/[,;/]/)[0].trim()].filter(Boolean).join(" · "))+'</em><small>'+A.vb(x)+" "+fdm(A.dt(x))+'</small></span></button></li>'}).join("")+'</ul>':'<p class="rn">Rien ce mois-ci pour l’instant.</p>')+'</section>'}
+function recents(){const el=$("rv");if(!el)return;if(rMode){actList();return}
  const T=[["f","🎬","Films"],["s","📺","Séries"],["m","🎵","Musique"],["b","📚","Livres"]],fd=ms=>new Date(ms).toLocaleDateString("fr-FR",{day:"numeric",month:"short",year:"numeric"});
  el.innerHTML='<div class="rh"><button type="button" class="dzb" data-go="h">‹ Accueil</button><h2>Derniers ajouts</h2></div>'
   +T.map(([k,ic,nm])=>{const L=D.filter(x=>(x.k||"f")===k&&!x.wl).sort((p,q)=>dAdd(q)-dAdd(p)).slice(0,5);
    return '<section class="dl rs"><div class="dlh"><h2>'+ic+" "+nm+'</h2>'+(L.length?'<button type="button" class="dzb" data-y="'+k+'" data-rc="1">Voir tout ›</button>':'')+'</div>'
-    +(L.length?'<ul class="rl">'+L.map(x=>'<li><button type="button" class="rr" data-y="'+k+'" data-rc="1" aria-label="'+esc(x.t)+'"><span class="rt">'+(x.pi?'<img alt="" loading="lazy" onerror="this.remove()" src="'+esc(pimg(x.pi,"w154"))+'">':'<span class="rtx">'+ic+'</span>')+'</span><span class="ri"><b>'+esc(x.t)+'</b><em>'+esc([x.y,String(x.r||"").split(/[,;/]/)[0].trim()].filter(Boolean).join(" · "))+'</em><small>Ajouté le '+fd(dAdd(x))+'</small></span></button></li>').join("")+'</ul>':'<p class="rn">Rien pour l’instant.</p>')+'</section>'}).join("")}
+    +(L.length?'<ul class="rl">'+L.map(x=>'<li><button type="button" class="rr" data-y="'+k+'" data-rc="1" aria-label="'+esc(x.t)+'"><span class="rth">'+(x.pi?'<img alt="" loading="lazy" onerror="this.remove()" src="'+esc(pimg(x.pi,"w154"))+'">':'<span class="rtx">'+ic+'</span>')+'</span><span class="ri"><b>'+esc(x.t)+'</b><em>'+esc([x.y,String(x.r||"").split(/[,;/]/)[0].trim()].filter(Boolean).join(" · "))+'</em><small>Ajouté le '+fd(dAdd(x))+'</small></span></button></li>').join("")+'</ul>':'<p class="rn">Rien pour l’instant.</p>')+'</section>'}).join("")}
 function resetSoir(){["sdu","sgn","sdir","sact"].forEach(i=>{const e=$(i);if(e)e.value=""});$("sst").selectedIndex=0;$("pick").innerHTML='<div class="e">Règle tes envies, puis tire au sort.<br>Les titres prêtés sont exclus.</div>';lp=null}
 function setView(v){resetMore();if(view==="s"&&v!=="s")resetSoir();view=v;document.body.dataset.view=v;applyGrid();document.querySelectorAll("#tb button[data-t]").forEach(b=>b.classList.toggle("on",b.dataset.t===v));
  $("l").hidden=!(v==="c"||v==="w");$("hv").hidden=v!=="h";$("sv").hidden=v!=="s";$("tv").hidden=v!=="t";$("rv").hidden=v!=="r";
@@ -236,7 +251,7 @@ function setType(t){typ=t;resetMore();dus.clear();document.body.dataset.t=t;["du
  $("pick").innerHTML='<div class="e">Règle tes envies, puis tire au sort.<br>Les titres prêtés sont exclus.</div>';lp=null;musicUI(t==="m");bookUI(t==="b");sagaUI(t);lists();dubRefresh();draw();if(view==="t")stats()}
 $("ty").onclick=e=>{const b=e.target.closest("button[data-y]");if(!b)return;if(b.dataset.y!==typ)setType(b.dataset.y);if(view==="h"||view==="r")setView("c")};
 $("hm").onclick=()=>{if(view!=="h")setView("h")};$("rv").onclick=e=>$("hv").onclick(e);
-$("hv").onclick=e=>{const g=e.target.closest("[data-go]");if(g){if(g.dataset.go==="t")setView("t");else if(g.dataset.go==="s")setView("s");else if(g.dataset.go==="h")setView("h");else if(g.dataset.go==="r")setView("r");else{setType("f");$("s").value="da";$("s").onchange();setView("c")}return}const b=e.target.closest("button[data-y]");if(!b)return;if(b.dataset.y!==typ)setType(b.dataset.y);if(b.dataset.rc){$("s").value="da";$("s").onchange()}setView("c")};
+$("hv").onclick=e=>{const ta=e.target.closest("[data-act]");if(ta){rMode=ta.dataset.act;setView("r");return}const g=e.target.closest("[data-go]");if(g){if(g.dataset.go==="t")setView("t");else if(g.dataset.go==="s")setView("s");else if(g.dataset.go==="h")setView("h");else if(g.dataset.go==="r"){rMode=null;setView("r")}else{setType("f");$("s").value="da";$("s").onchange();setView("c")}return}const b=e.target.closest("button[data-y]");if(!b)return;if(b.dataset.y!==typ)setType(b.dataset.y);if(b.dataset.rc){$("s").value="da";$("s").onchange()}setView("c")};
 $("tb").onclick=e=>{const b=e.target.closest("button[data-t]");if(b)setView(b.dataset.t)};
 let lp=null;
 const bigHTML=f=>`<div class="big">${f.pi?`<img${f.k==="m"?' class="sq"':""} src="${esc(pimg(f.pi,"w342"))}" alt="">`:""}<div><div class="t">${esc(f.t)}</div><div class="m">${esc([f.r,f.y,f.k==="s"?(f.ns?f.ns+" saison"+(f.ns>1?"s":""):""):f.k==="b"?(f.d?f.d+" p.":""):fmt(f.d),f.s].filter(Boolean).join(", "))}</div><div class="m">${esc(f.g||"")}</div>${f.ov?`<p class="ov" style="margin-top:8px">${esc(f.ov.length>240?f.ov.slice(0,237)+"…":f.ov)}</p>`:""}</div></div><div class="row"><button id="pw" class="pri" style="flex:1">${f.k==="s"?"▶ On la lance":f.k==="m"?"▶ On l'écoute":f.k==="b"?"📖 On le lit":"✓ On le regarde"}</button><button id="px" style="flex:1">🎲 Un autre</button></div><div class="row"><button id="po" class="z0" style="flex:1">Ouvrir la fiche</button></div>`;
@@ -376,13 +391,13 @@ $("rz").onclick=()=>{["du","dc","nm","fr","fa","q","g","su","st"].forEach(i=>$(i
 $("v").onclick=()=>{nn=!nn;$("v").setAttribute("aria-pressed",nn);draw()};
 /* ---------- retrait + annulation ---------- */
 let pend=null,undo=null,utm;
-function askDel(id){const x=D.find(f=>f.id===id);if(!x)return;pend=id;$("cp").textContent="« "+x.t+(x.y?" ("+x.y+")":"")+" » sera retiré de "+(x.wl?"tes souhaits":"ta collection")+". Tu pourras annuler juste après.";$("cf").hidden=false}
+function askDel(id){const x=D.find(f=>f.id===id);if(!x)return;pend=id;$("cf").querySelector("h2").textContent="Retirer "+nom(x).d+" ?";$("cp").textContent="« "+x.t+(x.y?" ("+x.y+")":"")+" » sera retiré"+nom(x).e+" de "+(x.wl?"tes souhaits":"ta collection")+". Tu pourras annuler juste après.";$("cf").hidden=false}
 $("cn").onclick=()=>{$("cf").hidden=true;pend=null};
 $("cy").onclick=()=>{$("cf").hidden=true;if(pend)delFilm(pend);pend=null};
 async function delFilm(id){const i=D.findIndex(f=>f.id===id);if(i<0)return;const f=D[i];
  try{await idb("readwrite",s=>{s.delete(id)})}catch(e){storageWriteError();alert("Suppression impossible : « "+f.t+" » n'a pas été retirée (erreur de stockage).");return}
  const j=D.findIndex(z=>z.id===id);if(j>=0)D.splice(j,1);
- undo=f;$("tt").textContent="« "+f.t+" » retiré";$("ts").hidden=false;clearTimeout(utm);utm=setTimeout(()=>{$("ts").hidden=true;undo=null},8000);lists();draw()}
+ undo=f;$("tt").textContent="« "+f.t+" » retiré"+nom(f).e;$("ts").hidden=false;clearTimeout(utm);utm=setTimeout(()=>{$("ts").hidden=true;undo=null},8000);lists();draw()}
 $("tu").onclick=async()=>{if(!undo)return;const f=undo;if(!(await put(f))){alert("Annulation impossible : « "+f.t+" » n'a pas pu être rétablie (erreur de stockage). Elle reste supprimée.");return}
  undo=null;$("ts").hidden=true;if(!D.some(z=>z.id===f.id))D.push(f);lists();draw()};
 /* ---------- ajout : titre → TMDB puis Wikidata ; photo → Gemini (titre seulement) ---------- */
