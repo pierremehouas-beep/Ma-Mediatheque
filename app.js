@@ -1080,3 +1080,14 @@ dubRefresh();dcbRefresh();
   const g=e.target.closest&&e.target.closest(".sgl");
   if(g){e.stopPropagation();const sg=g.dataset.sg||"";if(!sg)return;
    qMode="*";renderQm();$("q").value=sg;if($("s")){$("s").value="sg";asc=true;$("o").textContent=lab()}draw();window.scrollTo(0,0)}})}
+
+/* ---------- croix d'effacement : un tap sur la croix (à droite du champ) vide la saisie d'un coup ---------- */
+(function(){const BAD=/^(checkbox|radio|range|file|date|time|month|color|button|submit|reset|image|hidden)$/,
+ ok=t=>!!t&&((t.tagName==="INPUT"&&!BAD.test(t.type))||t.tagName==="TEXTAREA")&&!t.readOnly&&!t.disabled,
+ arm=r=>{const l=[];if(ok(r))l.push(r);if(r.querySelectorAll)l.push(...r.querySelectorAll("input,textarea"));l.forEach(e=>{if(ok(e)&&!e.hasAttribute("placeholder"))e.setAttribute("placeholder"," ")})};
+ arm(document);
+ new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1)arm(n)}))).observe(document.body,{childList:true,subtree:true});
+ let last=0;
+ document.addEventListener("pointerdown",e=>{const t=e.target;if(!ok(t)||!t.value)return;const r=t.getBoundingClientRect(),hit=t.tagName==="TEXTAREA"?(e.clientX>r.right-40&&e.clientY<r.top+40):e.clientX>r.right-40;if(!hit)return;
+  e.preventDefault();e.stopPropagation();last=Date.now();t.value="";t.dispatchEvent(new Event("input",{bubbles:true}));t.dispatchEvent(new Event("change",{bubbles:true}));t.focus()},true);
+ document.addEventListener("click",e=>{if(Date.now()-last<600&&ok(e.target)){e.preventDefault();e.stopPropagation()}},true)})();

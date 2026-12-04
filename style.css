@@ -643,3 +643,10 @@ body.az-w #l{padding-right:36px}
 .hmc b{font-size:20px}
 .hmc span{font-size:12px}
 .dzd:active{transform:none}
+
+/* ---------- croix d'effacement sur tous les champs texte (visible dès qu'il y a du texte) ---------- */
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=date]):not([type=time]):not([type=month]):not([type=color]):not([type=button]):not([type=submit]):not([type=reset]):not([type=image]):not([type=hidden]):not([readonly]):not(:disabled):not(:placeholder-shown),textarea:not([readonly]):not(:disabled):not(:placeholder-shown){background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2018%2018%22%3E%3Ccircle%20cx%3D%229%22%20cy%3D%229%22%20r%3D%229%22%20fill%3D%22%238e8e93%22%20fill-opacity%3D%22.85%22/%3E%3Cpath%20d%3D%22M5.8%205.8l6.4%206.4M12.2%205.8l-6.4%206.4%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 10px center!important;background-size:18px 18px!important;padding-right:38px!important}
+textarea:not([readonly]):not(:disabled):not(:placeholder-shown){background-position:right 10px top 10px!important}
+input[type=search]::-webkit-search-cancel-button,input[type=search]::-webkit-search-decoration{-webkit-appearance:none;appearance:none;display:none}
+/* l'ancienne croix (qui n'apparaissait qu'après une frappe) est remplacée par la croix universelle ci-dessus */
+.clear-search,.clear-wrap.has-value .clear-search{display:none!important}
