@@ -594,3 +594,51 @@ body.az-w #l{padding-right:36px}
 .vc .z{display:flex;align-items:center;justify-content:center;min-width:32px;min-height:32px;margin:0;padding:0;font-size:18px;line-height:1}
 .vc b{min-width:30px;font-size:15px;font-variant-numeric:tabular-nums;text-align:center}
 .vc .z:disabled{opacity:.35}
+
+/* ---------- Dashboard : passe graphique (lisibilité, rythme, cohérence) ---------- */
+#hv{padding:14px 14px calc(110px + env(safe-area-inset-bottom,0px))}
+.dg{gap:10px}
+.dz,.da,.dp,.dl{margin-top:14px;padding:16px;border-radius:20px}
+/* titres de blocs : un seul style, avec la même barre d'accent */
+.dzh,.dar,.dph,.dlh{display:flex;align-items:center;gap:10px;min-height:34px}
+.dzh h2,.dah,.dpt,.dlh h2{flex:1;margin:0;font:700 13.5px/1.2 -apple-system,system-ui,sans-serif;letter-spacing:1.3px;text-transform:uppercase;color:var(--ink)}
+.dzh h2::before,.dah::before,.dpt::before,.dlh h2::before{content:"";display:inline-block;width:4px;height:14px;margin-right:9px;border-radius:2px;background:var(--gold);vertical-align:-2px}
+/* cartes média du haut */
+.dcm{font:500 13px/1.15 -apple-system,system-ui,sans-serif}
+.dcr{gap:10px;font:500 14.5px/1 -apple-system,system-ui,sans-serif}
+/* anneau : piste discrète + chiffres plus légers */
+.dzt{stroke:var(--line2);opacity:.7}
+.dzr{gap:16px;margin-top:14px}
+.dzl li{padding:11px 0}
+.dzn{font:500 14.5px/1.2 -apple-system,system-ui,sans-serif}
+.dzv b{font:600 15px/1 -apple-system,system-ui,sans-serif}
+.dzv em{font-size:13px}
+.dzc b{font:700 clamp(28px,8.5vw,36px)/1 -apple-system,system-ui,sans-serif}
+.dzc span{font-size:11px;letter-spacing:1.6px}
+/* Mon activité : 5 tuiles en pentagone autour du mois */
+.dag{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:14px}
+.dat{grid-column:span 2;min-height:84px;padding:10px 12px}
+.dat[data-act=add]{grid-column:3 / span 2;grid-row:1}
+.dat[data-act=f]{grid-column:1 / span 2;grid-row:2}
+.dat[data-act=s]{grid-column:5 / span 2;grid-row:2}
+.dat[data-act=m]{grid-column:2 / span 2;grid-row:3}
+.dat[data-act=b]{grid-column:4 / span 2;grid-row:3}
+.dat b{font:700 clamp(24px,7.4vw,30px)/1 -apple-system,system-ui,sans-serif}
+.dat span{font:500 12.5px/1.2 -apple-system,system-ui,sans-serif}
+.dac{grid-column:3 / span 2;grid-row:2;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:84px}
+.dac svg{position:absolute;inset:0;width:100%;height:100%}
+.dac polygon{fill:none;stroke:var(--line);stroke-width:1.5;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.dac b{position:relative;font:700 13px/1.1 -apple-system,system-ui,sans-serif;letter-spacing:1.2px;text-transform:uppercase;color:var(--gold)}
+.dac small{position:relative;font:500 12px/1 -apple-system,system-ui,sans-serif;color:var(--mut)}
+/* À découvrir */
+.dpn{margin-top:6px}
+.dpbar{height:8px}
+.dpm{justify-content:space-between;margin-top:12px;padding-top:10px;border-top:1px solid var(--line2);font:500 13.5px/1 -apple-system,system-ui,sans-serif}
+/* Derniers ajouts */
+.dlr{gap:10px;margin-top:14px}
+.dlc{border-radius:12px}
+/* historique : 5 compteurs par mois, sur une ligne */
+.hmg{grid-template-columns:repeat(5,1fr);gap:6px}
+.hmc{align-items:center;padding:10px 4px;text-align:center}
+.hmc b{font-size:20px}
+.hmc span{font-size:12px}
