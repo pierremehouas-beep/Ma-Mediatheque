@@ -225,14 +225,14 @@ function dash(){const el=$("hv");if(!el)return;
   const s='<circle class="sg-'+k+'" cx="60" cy="60" r="'+R+'" fill="none" stroke-width="16" stroke-dasharray="'+dash_.toFixed(2)+" "+(CI-dash_).toFixed(2)+'" stroke-dashoffset="'+(-off).toFixed(2)+'" transform="rotate(-90 60 60)"/>';off+=len;return s}).join("");
  const leg=order.map(([k,ic,nm])=>'<li><i class="dzp bg-'+k+'"></i><span class="dzn">'+nm+'</span><span class="dzv"><b>'+cnt[k]+'</b><em>'+(cnt[k]/tot*100).toFixed(1).replace(".",",")+' %</em></span></li>').join("");
  const tm=dAdd,
-  oc=D.filter(x=>!x.wl),AS=actSet(),left=T.map(([k,ic])=>[ic,oc.filter(x=>(x.k||"f")===k&&!seen(x)).length]),
+  oc=D.filter(x=>!x.wl),AS=actSet(),left=T.map(([k,ic,nm])=>[ic,oc.filter(x=>(x.k||"f")===k&&!seen(x)).length,k,nm]),
   dec=oc.filter(seen).length,pile=oc.length-dec,pct=oc.length?Math.round(dec/oc.length*100):0,
   rec=T.map(([k,ic])=>{const L=D.filter(x=>(x.k||"f")===k&&!x.wl).sort((p,q)=>tm(q)-tm(p));return L.length?{x:L[0],ic}:null}).filter(Boolean);
  el.innerHTML='<div class="dg">'+cards+'</div>'
-  +(tot?'<section class="dz"><div class="dzh"><h2>Mes stats</h2><button type="button" class="dzar" data-go="t" aria-label="Ouvrir mes stats">'+CHEV+'</button></div>'
+  +(tot?'<section class="dz"><div class="dzh"><h2>Ma Collection</h2><button type="button" class="dzar" data-go="t" aria-label="Ouvrir les statistiques de ma collection">'+CHEV+'</button></div>'
    +'<div class="dzr"><div class="dzd" role="img" aria-label="Répartition des '+tot+' éléments"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="dzt" cx="60" cy="60" r="46" fill="none" stroke-width="16"/>'+segs+'</svg><span class="dzc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5L12 4.5l8 7M6 10.5V19.5h12V10.5"/><path d="M10.5 12.5v4l3.5-2z"/></svg><b>'+tot+'</b><span>éléments</span></span></div><ul class="dzl">'+leg+'</ul></div></section>':'')
   +'<section class="da"><div class="dar"><h2 class="dah">Mon activité</h2><button type="button" class="dzar" data-go="hist" aria-label="Historique de mon activité, mois par mois">'+CHEV+'</button></div><div class="dag">'+AS.map(t=>'<button type="button" class="dat" data-act="'+t.id+'" aria-label="'+t.lb+" ce mois : "+t.it.length+'"><b>'+t.it.length+'</b><span>'+t.lb+'</span></button>').join("")+'<div class="dac" aria-hidden="true"><svg viewBox="0 0 100 100"><polygon points="50,5 95,38 78,92 22,92 5,38"/></svg><b>'+new Date().toLocaleDateString("fr-FR",{month:"long"})+'</b><small>'+new Date().getFullYear()+'</small></div></div></section>'
-  +(oc.length?'<section class="dp" data-go="s"><div class="dph"><span class="dpt">À découvrir</span><button type="button" class="dzar" data-go="s" aria-label="Ouvrir Ce soir : '+pile+' élément'+(pile>1?"s":"")+' à découvrir">'+CHEV+'</button></div><b class="dpn">'+pile+" élément"+(pile>1?"s":"")+'</b><span class="dpbar"><i style="width:'+pct+'%"></i></span><span class="dpr"><span>'+dec+" découvert"+(dec>1?"s":"")+'</span><span>'+oc.length+' au total</span></span><span class="dpm">'+left.map(([ic,n])=>'<span>'+ic+" "+n+'</span>').join("")+'</span></section>':'')
+  +(oc.length?'<section class="dp" data-go="s"><div class="dph"><span class="dpt">À découvrir</span><button type="button" class="dzar" data-go="s" aria-label="Ouvrir Ce soir : '+pile+' élément'+(pile>1?"s":"")+' à découvrir">'+CHEV+'</button></div><b class="dpn">'+pile+" élément"+(pile>1?"s":"")+'</b><span class="dpbar"><i style="width:'+pct+'%"></i></span><span class="dpr"><span>'+dec+" découvert"+(dec>1?"s":"")+'</span><span>'+oc.length+' au total</span></span><span class="dpm">'+left.map(([ic,n,k,nm])=>'<button type="button" class="dpb" data-nv="'+k+'" aria-label="'+({f:"Films pas encore vus",s:"Séries pas encore terminées",m:"Albums pas encore écoutés",b:"Livres pas encore lus"})[k]+' : '+n+'"><span aria-hidden="true">'+ic+" "+n+'</span></button>').join("")+'</span></section>':'')
   +(rec.length?'<section class="dl"><div class="dlh"><h2>Derniers ajouts</h2><button type="button" class="dzar" data-go="r" aria-label="Voir tous les derniers ajouts">'+CHEV+'</button></div><div class="dlr">'
    +rec.map(({x,ic})=>'<button type="button" class="dlc" data-y="'+(x.k||"f")+'" data-rc="1" aria-label="'+esc(x.t)+'">'+(x.pi?'<img alt="" loading="lazy" onerror="this.remove()" src="'+esc(pimg(x.pi,"w342"))+'">':'<span class="dlt">'+esc(x.t)+'</span>')+'<span class="dlk" aria-hidden="true">'+ic+'</span></button>').join("")+'</div></section>':'')}
 /* ---------- page « Derniers ajouts » : les 5 dernières œuvres de chaque média ---------- */
@@ -265,7 +265,7 @@ function setType(t){typ=t;resetMore();dus.clear();document.body.dataset.t=t;["du
  $("pick").innerHTML='<div class="e">Règle tes envies, puis tire au sort.<br>Les titres prêtés sont exclus.</div>';lp=null;musicUI(t==="m");bookUI(t==="b");sagaUI(t);lists();dubRefresh();draw();if(view==="t")stats()}
 $("ty").onclick=e=>{const b=e.target.closest("button[data-y]");if(!b)return;if(b.dataset.y!==typ)setType(b.dataset.y);if(view==="h"||view==="r")setView("c")};
 $("hm").onclick=()=>{if(view!=="h")setView("h")};$("rv").onclick=e=>$("hv").onclick(e);
-$("hv").onclick=e=>{const hm=e.target.closest("[data-hm]");if(hm){rMode=hm.dataset.act;rMonth=hm.dataset.hm;rFrom="hist";setView("r");return}const ta=e.target.closest("[data-act]");if(ta){rMode=ta.dataset.act;rMonth=null;rFrom=null;setView("r");return}const g=e.target.closest("[data-go]");if(g){if(g.dataset.go==="t")setView("t");else if(g.dataset.go==="s")setView("s");else if(g.dataset.go==="h")setView("h");else if(g.dataset.go==="r"){rMode=null;rMonth=null;rFrom=null;setView("r")}else if(g.dataset.go==="hist"){rMode="hist";rMonth=null;rFrom=null;setView("r")}else{setType("f");$("s").value="da";$("s").onchange();setView("c")}return}const b=e.target.closest("button[data-y]");if(!b)return;if(b.dataset.y!==typ)setType(b.dataset.y);if(b.dataset.rc){$("s").value="da";$("s").onchange()}setView("c")};
+$("hv").onclick=e=>{const hm=e.target.closest("[data-hm]");if(hm){rMode=hm.dataset.act;rMonth=hm.dataset.hm;rFrom="hist";setView("r");return}const nvb=e.target.closest("[data-nv]");if(nvb){setType(nvb.dataset.nv);$("st").value="nv";setView("c");draw();return}const ta=e.target.closest("[data-act]");if(ta){rMode=ta.dataset.act;rMonth=null;rFrom=null;setView("r");return}const g=e.target.closest("[data-go]");if(g){if(g.dataset.go==="t")setView("t");else if(g.dataset.go==="s")setView("s");else if(g.dataset.go==="h")setView("h");else if(g.dataset.go==="r"){rMode=null;rMonth=null;rFrom=null;setView("r")}else if(g.dataset.go==="hist"){rMode="hist";rMonth=null;rFrom=null;setView("r")}else{setType("f");$("s").value="da";$("s").onchange();setView("c")}return}const b=e.target.closest("button[data-y]");if(!b)return;if(b.dataset.y!==typ)setType(b.dataset.y);if(b.dataset.rc){$("s").value="da";$("s").onchange()}setView("c")};
 $("tb").onclick=e=>{const b=e.target.closest("button[data-t]");if(b)setView(b.dataset.t)};
 let lp=null;
 const bigHTML=f=>`<div class="big">${f.pi?`<img${f.k==="m"?' class="sq"':""} src="${esc(pimg(f.pi,"w342"))}" alt="">`:""}<div><div class="t">${esc(f.t)}</div><div class="m">${esc([f.r,f.y,f.k==="s"?(f.ns?f.ns+" saison"+(f.ns>1?"s":""):""):f.k==="b"?(f.d?f.d+" p.":""):fmt(f.d),f.s].filter(Boolean).join(", "))}</div><div class="m">${esc(f.g||"")}</div>${f.ov?`<p class="ov" style="margin-top:8px">${esc(f.ov.length>240?f.ov.slice(0,237)+"…":f.ov)}</p>`:""}</div></div><div class="row"><button id="pw" class="pri" style="flex:1">${f.k==="s"?"▶ On la lance":f.k==="m"?"▶ On l'écoute":f.k==="b"?"📖 On le lit":"✓ On le regarde"}</button><button id="px" style="flex:1">🎲 Un autre</button></div><div class="row"><button id="po" class="z0" style="flex:1">Ouvrir la fiche</button></div>`;
@@ -340,7 +340,7 @@ function qOpen(o,focus){$("q").hidden=!o;if($("qm")){$("qm").hidden=!o;if(o)rend
 $("sb2").onclick=()=>{if($("q").hidden)qOpen(true,true);else{$("q").value="";qOpen(false);draw()}};
 $("q").onkeydown=e=>{if(e.key==="Escape")$("sb2").click()};
 /* ---------- thèmes ---------- */
-const THM={"dark": ["Pop Sombre", "#0d1226", "#ff5fa8"], "light": ["Pop Clair", "#f7f5ff", "#d42a78"], "mario": ["Italian Plumber", "#0f2a7a", "#ffd400"], "metalgear": ["Serpent Solide", "#040a05", "#7dff6a"], "office": ["Le Bureau", "#d3e3f5", "#1f5fa8"], "batman": ["Bruce", "#07080c", "#ffd400"]};
+const THM={"dark": ["Pop Sombre", "#0d1226", "#ff5fa8"], "light": ["Pop Clair", "#f7f5ff", "#d42a78"], "classiclight": ["Classique clair", "#f1ede4", "#d9ae63"], "classicdark": ["Classique sombre", "#1b1e24", "#d9b46a"], "mario": ["Italian Plumber", "#0f2a7a", "#ffd400"], "metalgear": ["Serpent Solide", "#040a05", "#7dff6a"], "office": ["Le Bureau", "#d3e3f5", "#1f5fa8"], "batman": ["Bruce", "#07080c", "#ffd400"]};
 function setTheme(t,save){if(!THM[t])t="dark";const R=document.documentElement;if(t==="dark")delete R.dataset.theme;else R.dataset.theme=t;
  document.querySelectorAll("#thg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===t));
  const m=document.querySelector("meta[name=theme-color]");if(m)m.content="#000000";
@@ -356,6 +356,15 @@ window.addEventListener("resize",fitTitle);window.addEventListener("orientationc
 $("thg").innerHTML=Object.keys(THM).map(k=>'<button type="button" data-t="'+k+'" aria-pressed="false"><i style="background:'+THM[k][1]+'"></i><i style="background:'+THM[k][2]+'"></i>'+THM[k][0]+'</button>').join("");
 $("thg").onclick=e=>{const b=e.target.closest("button");if(b)setTheme(b.dataset.t,true)};
 setTheme(document.documentElement.dataset.theme||"dark",false);
+/* ---------- Apparence : densité d'affichage + pincement ---------- */
+const pinchOn=()=>{try{return localStorage.getItem("mt_pinch")!=="0"}catch(e){return true}};
+function setDens(d,save){if(d!=="c"&&d!=="a")d="n";const R=document.documentElement;if(d==="n")delete R.dataset.dens;else R.dataset.dens=d;
+ document.querySelectorAll("#dsg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.d===d));
+ if(save)try{localStorage.setItem("mt_dens",d)}catch(e){}}
+function setPinch(on,save){const b=$("pcb");if(b)b.setAttribute("aria-checked",on?"true":"false");if(save)try{localStorage.setItem("mt_pinch",on?"1":"0")}catch(e){}}
+$("dsg").onclick=e=>{const b=e.target.closest("button");if(b)setDens(b.dataset.d,true)};
+$("pcb").onclick=()=>setPinch(!pinchOn(),true);
+{let d="n";try{d=localStorage.getItem("mt_dens")||"n"}catch(e){}setDens(d,false);setPinch(pinchOn(),false)}
 /* ---------- tri / filtres ---------- */
 const lab=()=>$("s").value=="da"?(asc?"Anciens d'abord":"Récents d'abord"):($("s").value=="y"||$("s").value=="l"||$("s").value=="n")?(asc?"Croissant":"Décroissant"):(asc?"A → Z":"Z → A");
 $("q").oninput=draw;$("g").onchange=draw;$("s").onchange=()=>{asc=$("s").value!=="n"&&$("s").value!=="da";$("o").textContent=lab();draw()};
@@ -941,11 +950,11 @@ applyGrid();
  const flash=n=>{let e=$("gzl");if(!e){e=document.createElement("div");e.id="gzl";document.body.append(e)}e.textContent=n+(n>1?" jaquettes par ligne":" jaquette par ligne");e.classList.add("on");clearTimeout(lt);lt=setTimeout(()=>e.classList.remove("on"),900)};
  const setCols=n=>{n=Math.max(1,Math.min(5,n));if(n===gcols)return;const big=gcols<=2;gcols=n;try{localStorage.setItem("mt_gcols",String(n))}catch(e){}applyGrid();if(big!==(n<=2))draw();flash(n)};
  const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
- L.addEventListener("touchstart",e=>{d0=gridOn()&&e.touches.length===2?dist(e.touches):0},{passive:true});
+ L.addEventListener("touchstart",e=>{d0=gridOn()&&pinchOn()&&e.touches.length===2?dist(e.touches):0},{passive:true});
  L.addEventListener("touchmove",e=>{if(!d0||!gridOn()||e.touches.length!==2)return;e.preventDefault();const r=dist(e.touches)/d0;if(r>1.3){setCols(gcols-1);d0=dist(e.touches)}else if(r<.77){setCols(gcols+1);d0=dist(e.touches)}},{passive:false});
  L.addEventListener("touchend",()=>{d0=0},{passive:true});
  document.addEventListener("gesturestart",e=>{if(gridOn()&&e.target.closest&&e.target.closest("#l"))e.preventDefault()});
- L.addEventListener("wheel",e=>{if(!gridOn()||!e.ctrlKey)return;e.preventDefault();const now=Date.now();if(Math.abs(e.deltaY)<2||now-(L._wt||0)<180)return;L._wt=now;setCols(gcols+(e.deltaY>0?1:-1))},{passive:false})})();
+ L.addEventListener("wheel",e=>{if(!gridOn()||!pinchOn()||!e.ctrlKey)return;e.preventDefault();const now=Date.now();if(Math.abs(e.deltaY)<2||now-(L._wt||0)<180)return;L._wt=now;setCols(gcols+(e.deltaY>0?1:-1))},{passive:false})})();
 document.querySelectorAll("#sg details.acc").forEach(d=>d.addEventListener("toggle",()=>{if(d.open)document.querySelectorAll("#sg details.acc").forEach(o=>{if(o!==d)o.open=false})}));
 $("gear").onclick=()=>openSettings();
 $("gx").onclick=()=>{$("sg").hidden=true;document.querySelectorAll("#sg details.acc[open]").forEach(d=>{d.open=false})};

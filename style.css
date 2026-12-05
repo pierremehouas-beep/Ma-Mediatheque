@@ -650,3 +650,49 @@ textarea:not([readonly]):not(:disabled):not(:placeholder-shown){background-posit
 input[type=search]::-webkit-search-cancel-button,input[type=search]::-webkit-search-decoration{-webkit-appearance:none;appearance:none;display:none}
 /* l'ancienne croix (qui n'apparaissait qu'après une frappe) est remplacée par la croix universelle ci-dessus */
 .clear-search,.clear-wrap.has-value .clear-search{display:none!important}
+
+/* ---------- Thèmes Classique clair / Classique sombre (sobres : aplats, un seul accent doré, ombres douces) ---------- */
+:root[data-theme=classiclight]{--bg:#f1ede4;--card:#faf7f0;--ink:#2a2620;--mut:#6f685c;--line:#d9d2c3;--line2:#e4ded0;--fld:#e9e4d8;--fldb:#cdc5b3;--hd1:#f1ede4;--hd2:#f1ede4;--sheet:#faf7f0;--nav:rgba(250,247,240,.96);--bkb:#efe6d2;--ph:#e2dccd;--gold:#8a5a1f;--gold2:#8a5a1f;--gfill:#d9ae63;--gl:rgba(138,90,31,.28);--star:#d9961a;--dvd:#7a5aa6;--br:#27739b;--warn:#b8620f;--uh:#2f64b8;--fn:#267a4c;--h1a:#5a4326;--h1b:#8a5a1f;--h1c:#5a4326;--b1:#d9ae63;--b2:#cfa254;--bar1:#c99a4b;--bar2:#d9b06a;--bsh:rgba(120,86,30,.28);--d1:#b8793a;--d2:#4f86a8;--d3:#8a6ab0;--d4:#c9a24f;color-scheme:light}
+:root[data-theme=classicdark]{--bg:#1b1e24;--card:#272b33;--ink:#ece8df;--mut:#a39d90;--line:#3a404b;--line2:#2f343e;--fld:#20242b;--fldb:#3d4350;--hd1:#1b1e24;--hd2:#20242b;--sheet:#2d323b;--nav:rgba(33,37,44,.97);--bkb:#2d2f36;--ph:#323843;--gold:#d9b46a;--gold2:#d9b46a;--gfill:#d9b46a;--gl:rgba(217,180,106,.30);--star:#e8b53c;--dvd:#a183d9;--br:#6fc3e6;--warn:#e8a04a;--uh:#7fb0ee;--fn:#6ccf9c;--h1a:#ece8df;--h1b:#d9b46a;--h1c:#ece8df;--b1:#d9b46a;--b2:#c9a258;--bar1:#c9a258;--bar2:#e0c283;--bsh:rgba(0,0,0,.45);--d1:#d9b46a;--d2:#6fb4d6;--d3:#a183d9;--d4:#e08a5a;color-scheme:dark}
+:root[data-theme=classiclight] #tb #add,:root[data-theme=classicdark] #tb #add{background:linear-gradient(135deg,var(--b1),var(--b2));color:#1a1610;box-shadow:0 0 0 6px var(--bg),0 8px 22px var(--bsh)}
+:root[data-theme=classiclight] #hm,:root[data-theme=classicdark] #hm{background:linear-gradient(135deg,var(--b1),var(--b2));color:#1a1610;box-shadow:0 0 0 5px var(--bg),0 4px 18px var(--bsh)}
+:root[data-theme=classiclight] .it,:root[data-theme=classicdark] .it{border-radius:10px}
+:root[data-theme=classiclight] .it{box-shadow:0 1px 2px rgba(60,45,20,.08)}
+:root[data-theme=classiclight] .dc,:root[data-theme=classiclight] .dz,:root[data-theme=classiclight] .dl,:root[data-theme=classiclight] .da,:root[data-theme=classiclight] .dp{box-shadow:0 1px 3px rgba(60,45,20,.12)}
+:root[data-theme=classicdark] .dc,:root[data-theme=classicdark] .dz,:root[data-theme=classicdark] .dl,:root[data-theme=classicdark] .da,:root[data-theme=classicdark] .dp{box-shadow:0 2px 8px rgba(0,0,0,.28)}
+:root[data-theme=classiclight] .sh,:root[data-theme=classicdark] .sh{border-top:1px solid var(--line)}
+:root[data-theme=classiclight] #tb,:root[data-theme=classicdark] #tb{border-top:1px solid var(--line)}
+
+/* ---------- Réglages > Apparence : titres, densité, interrupteur de pincement ---------- */
+.apl{font-size:13px;font-weight:600;color:var(--mut);margin:14px 0 6px}.accb .apl:first-child{margin-top:4px}
+.dsg{display:flex;gap:8px}
+.dsg button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:60px;padding:8px 4px;border-radius:12px;font-size:13px}
+.dsg svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.dsg button[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold) inset;font-weight:700}
+.apr2{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;min-height:44px;font-size:14.5px}
+#pcb{position:relative;flex:none;width:52px;height:30px;min-height:0;padding:0;border-radius:999px;background:var(--fldb);border:1px solid var(--line);transition:background .15s}
+#pcb i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:left .15s}
+#pcb[aria-checked=true]{background:var(--gfill);border-color:var(--gfill)}
+#pcb[aria-checked=true] i{left:25px}
+/* ---------- Densité d'affichage de la liste (la grille de jaquettes garde son propre zoom) ---------- */
+:root[data-dens=c] body:not([data-g="1"]) #l .it:not(.open){padding:9px 12px;margin-bottom:6px}
+:root[data-dens=c] body:not([data-g="1"]) #l .it:not(.open) .pz{width:36px;height:53px}
+:root[data-dens=c] body:not([data-g="1"]) #l .it:not(.open) .pz.sq{width:53px;height:53px}
+:root[data-dens=a] body:not([data-g="1"]) #l .it:not(.open){padding:19px 18px;margin-bottom:14px}
+:root[data-dens=a] body:not([data-g="1"]) #l .it:not(.open) .pz{width:46px;height:68px}
+:root[data-dens=a] body:not([data-g="1"]) #l .it:not(.open) .pz.sq{width:68px;height:68px}
+
+/* ---------- Confort tactile : actions principales un peu plus grandes, secondaires compactes mais avec une zone de toucher élargie (invisible) ---------- */
+#nv #ty button{height:40px;min-height:40px}
+.bar .chip,.bar .ico{min-height:42px}
+#gear{min-height:40px;padding:2px 14px}
+.it.open .rb .rt .st{width:34px;height:34px;font-size:30px;line-height:34px}
+#fok{min-height:46px}
+#ax{min-height:44px}
+.z,.vc .z,.inf{position:relative}
+.z::after,.vc .z::after{content:"";position:absolute;inset:-6px -3px}
+.inf::after{content:"";position:absolute;inset:-9px}
+
+/* ---------- Tuile « À découvrir » : pictogrammes du bas cliquables (liste du média, filtre « pas encore vu » actif) ---------- */
+.dpb{flex:1 1 0;display:flex;align-items:center;justify-content:center;min-height:40px;margin:0;padding:0 4px;border:0;border-radius:10px;background:transparent;color:inherit;font:inherit}
+.dpb:active{background:var(--fld)}
