@@ -721,14 +721,23 @@ input[type=search]::-webkit-search-cancel-button,input[type=search]::-webkit-sea
 /* ---------- Thème « Hubert » : crème, orange soleil, bleu costume, un clin d'œil aux affiches des années 70 (palette et esprit, aucun visuel repris) ---------- */
 :root[data-theme=hubert]{--bg:#f3e9d2;--card:#fbf5e6;--ink:#2b1c14;--mut:#6b5644;--line:#dccdb0;--line2:#e6d9bf;--fld:#eadfc6;--fldb:#cdbb98;--hd1:#f3e9d2;--hd2:#f3e9d2;--sheet:#fbf5e6;--nav:rgba(251,245,230,.97);--bkb:#f1e2c0;--ph:#e4d6b8;--gold:#b03a0a;--gold2:#b03a0a;--gfill:#f26a21;--gl:rgba(176,58,10,.28);--star:#c98200;--dvd:#386a9c;--br:#1b6c88;--warn:#a84e08;--uh:#2f64b8;--fn:#277046;--h1a:#d64a10;--h1b:#d64a10;--h1c:#d64a10;--b1:#f26a21;--b2:#e8571f;--bar1:#e8571f;--bar2:#f2b705;--bsh:rgba(190,70,20,.35);--d1:#e8571f;--d2:#4b8fc6;--d3:#f2b705;--d4:#8a5a3a;color-scheme:light}
 :root[data-theme=hubert] h1,:root[data-theme=hubert] .sh h2{font-family:"Avenir Next","Arial Black","Helvetica Neue",Arial,sans-serif;font-weight:900}
-:root[data-theme=hubert] header h1{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:#d64a10;-webkit-text-fill-color:#d64a10;letter-spacing:-.5px;text-shadow:2px 2px 0 #4b8fc6}
 :root[data-theme=hubert] .sh h2{color:#d64a10;letter-spacing:-.3px}
-:root[data-theme=hubert] header{border-bottom:4px solid transparent;border-image:linear-gradient(90deg,#e8571f 0 34%,#f2b705 34% 67%,#4b8fc6 67% 100%) 1}
-:root[data-theme=hubert] #tb{border-top:4px solid transparent;border-image:linear-gradient(90deg,#4b8fc6 0 33%,#f2b705 33% 66%,#e8571f 66% 100%) 1}
 :root[data-theme=hubert] .it,:root[data-theme=hubert] .dc,:root[data-theme=hubert] .dz,:root[data-theme=hubert] .dl,:root[data-theme=hubert] .da,:root[data-theme=hubert] .dp{border-radius:16px;box-shadow:0 2px 0 rgba(120,70,30,.18)}
 :root[data-theme=hubert] .sh{border-radius:20px 20px 0 0;border-top:4px solid #f26a21}
 :root[data-theme=hubert] #tb #add,:root[data-theme=hubert] #hm{background:radial-gradient(circle at 50% 42%,#f58a3b 0,#f26a21 55%,#e8571f 100%);color:#fff7e6;box-shadow:0 0 0 5px var(--bg),0 0 0 8px #f2b705,0 8px 20px var(--bsh)}
 :root[data-theme=hubert] #tb #add{box-shadow:0 0 0 6px var(--bg),0 0 0 9px #f2b705,0 8px 22px var(--bsh)}
 :root[data-theme=hubert] .pri,:root[data-theme=hubert] #ts{border-bottom:3px solid #b8400f;color:#fff7e6}
 :root[data-theme=hubert] #add svg,:root[data-theme=hubert] #hm svg{stroke:#fff7e6}
-:root[data-theme=hubert] header h1 small{text-shadow:none;color:var(--mut);font-weight:700}
+
+/* ---------- Hubert v2 : bandeau du haut et barre du bas en orange, centre crème, ruban « machine à écrire » ---------- */
+:root[data-theme=hubert] header{background:#e4561c;border-bottom:0;padding-bottom:36px}
+:root[data-theme=hubert] header h1{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:#fff3dc;-webkit-text-fill-color:#fff3dc;letter-spacing:-.5px;text-shadow:2px 2px 0 #8f2f06}
+:root[data-theme=hubert] header h1 small{color:#2b1c14;-webkit-text-fill-color:#2b1c14;text-shadow:none;font-weight:700}
+:root[data-theme=hubert] header::after{content:"Comment est votre blanquette ?";position:absolute;left:0;right:0;bottom:0;height:22px;background:#2b1c14;color:#f3e9d2;text-align:center;font:400 12px/22px "American Typewriter","Courier New",Courier,monospace;letter-spacing:.08em;white-space:nowrap;overflow:hidden}
+:root[data-theme=hubert] header button:not(#hm){background:rgba(255,243,220,.2);border-color:rgba(255,243,220,.55);color:#fff3dc}
+:root[data-theme=hubert] header button.on:not(#hm),:root[data-theme=hubert] header button[aria-pressed=true]:not(#hm){background:#fbf5e6;border-color:#fbf5e6;color:#2b1c14}
+:root[data-theme=hubert] #tb{background:#e4561c;border-top:2px solid #2b1c14;-webkit-backdrop-filter:none;backdrop-filter:none}
+:root[data-theme=hubert] #tb button:not(#add){color:#2b1c14}
+:root[data-theme=hubert] #tb button.on:not(#add){color:#fffaf0;font-weight:800}
+:root[data-theme=hubert] body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:#e4561c;z-index:6}
+:root[data-theme=hubert] header #gear{color:#fff3dc;-webkit-text-fill-color:#fff3dc;text-shadow:none}
