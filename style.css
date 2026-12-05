@@ -704,4 +704,3 @@ input[type=search]::-webkit-search-cancel-button,input[type=search]::-webkit-sea
 .it.open .rb .rt .zt{margin-left:auto}
 
 /* ---------- « vu 3 fois · Dernière lecture » : le compteur suit automatiquement les changements de date ---------- */
-.vn{flex:none;color:var(--mut);font-size:12.5px}.it.open .vl{gap:5px}

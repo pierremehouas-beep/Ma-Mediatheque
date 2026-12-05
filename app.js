@@ -76,7 +76,7 @@ function trlPrep(it,f){if(!f||f.k==="m"||f.k==="b"||trlC.has(f.id)||trlQ.has(f.i
 const moreOpen=new Set(),xpOpen=new Set();
 function resetMore(){moreOpen.clear();xpOpen.clear();document.querySelectorAll("#l .it.xp").forEach(c=>c.classList.remove("xp"));document.querySelectorAll("#l details.more[open]").forEach(d=>{d.open=false})}
 function rowHTML(x,open){
- const S=x.k==="s",M=x.k==="m",B=x.k==="b",sw=x.sw||0,ow=S?own(x):0;const vup=S?'<span class="sp">Saisons vues</span><button class="z sdn">−</button><b>'+esc(sw)+' / '+esc(x.ns||ow?ow:"?")+'</b><button class="z sin">+</button>'+(ow&&sw<ow?'<button class="z sall">Tout vu</button>':""):(x.vu?'<label class="vl"><span class="vn">'+(M?"écouté ":B?"lu ":"vu ")+(x.vc>1?x.vc:1)+" fois ·</span>"+(M?"Dernière écoute":"Dernière lecture")+' <input type="date" class="vd" value="'+esc(x.vu)+'"></label>':"");const acts=x.l&&!x.wl?'<span class="w">Prêté à '+esc(x.l.n)+' depuis le '+esc(fd(x.l.d))+'</span>':"";
+ const S=x.k==="s",M=x.k==="m",B=x.k==="b",sw=x.sw||0,ow=S?own(x):0;const vup=S?'<span class="sp">Saisons vues</span><button class="z sdn">−</button><b>'+esc(sw)+' / '+esc(x.ns||ow?ow:"?")+'</b><button class="z sin">+</button>'+(ow&&sw<ow?'<button class="z sall">Tout vu</button>':""):(x.vu?'<label class="vl">'+(M?"Dernière écoute":"Dernière lecture")+' <input type="date" class="vd" value="'+esc(x.vu)+'"></label>':"");const acts=x.l&&!x.wl?'<span class="w">Prêté à '+esc(x.l.n)+' depuis le '+esc(fd(x.l.d))+'</span>':"";
  const vlab=M?"Écouté":B?"Lu":"Vu",sv=S?(seen(x)?'<button type="button" class="b3b pri mre">✓ Terminée</button>':(ow?'<button type="button" class="b3b sall">✓ Tout vu</button>':'<button type="button" class="b3b" disabled>Tout vu</button>')):(x.vu?'<button type="button" class="b3b pri vub">✓ '+vlab+'</button>':'<button type="button" class="b3b vub">'+vlab+'</button>'),pr=x.l?'<button type="button" class="b3b pri lnb">Prêté à '+esc(x.l.n)+' · Rendu</button>':'<button type="button" class="b3b lnb">Prêter</button>';
  const ic=p=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+p+'</svg>',vl2=M?"écouté":B?"lu":"vu",xpn=!!open&&xpOpen.has(x.id);
  const eyeB=(S?(seen(x)?'<button type="button" class="eye on sun" aria-pressed="true" aria-label="Série terminée : tout remettre à non vu">':(ow?'<button type="button" class="eye sall" aria-pressed="false" aria-label="Marquer toutes les saisons comme vues">':'<button type="button" class="eye" disabled aria-label="Aucune saison possédée">')):'<button type="button" class="eye vub'+(x.vu?" on":"")+'" aria-pressed="'+(x.vu?"true":"false")+'" aria-label="'+(x.vu?"Marqué "+vl2+" : retirer":"Marquer comme "+vl2)+'">')+ic('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>')+'</button>';
@@ -172,11 +172,11 @@ $("l").onclick=e=>{const it=e.target.closest(".it");if(!it)return;const id=it.da
  if(e.target.closest(".edit-item")){e.stopPropagation();const f=D.find(x=>x.id===id);if(f)editItem(f);return}
  if(e.target.closest(".vfy")){delete f.v;put(f);refresh(id);return}
  if(e.target.closest(".del")){askDel(id);return}
- if(e.target.closest(".sdn,.sin,.sall")){const all=e.target.closest(".sall");let w=f.sw||0;w=all?own(f):Math.max(0,Math.min(own(f)||99,w+(e.target.closest(".sin")?1:-1)));w?f.sw=w:delete f.sw;if(f.k==="s"){if(seen(f)){if(!f.vu)f.vu=today()}else delete f.vu}put(f);refresh(id);return}
+ if(e.target.closest(".sdn,.sin,.sall")){const all=e.target.closest(".sall"),was=seen(f);let w=f.sw||0;w=all?own(f):Math.max(0,Math.min(own(f)||99,w+(e.target.closest(".sin")?1:-1)));w?f.sw=w:delete f.sw;if(f.k==="s"){if(seen(f)){if(!f.vu)f.vu=today();if(!was)f.vc=f.vc?f.vc+1:1}else{delete f.vu;if(was&&!f.vc)f.vc=1}}put(f);refresh(id);return}
  const h=e.target.closest(".rt [data-v]");if(h){rate(id,h.dataset.v);return}
  if(e.target.closest(".rt"))return;
  if(e.target.closest(".xpb")){const o=it.classList.toggle("xp");o?xpOpen.add(id):xpOpen.delete(id);const bx=it.querySelector(".xpb");if(bx)bx.setAttribute("aria-expanded",String(o));return}
- if(e.target.closest(".sun")){delete f.sw;delete f.vu;put(f);refresh(id);return}
+ if(e.target.closest(".sun")){delete f.sw;delete f.vu;delete f.vc;put(f);refresh(id);return}
  if(e.target.closest(".vcp")){f.vc=(f.vc>1?f.vc:1)+1;f.vu=today();put(f);refresh(id);return}if(e.target.closest(".vcm")){if(f.vc>1){f.vc--;if(f.vc<2)delete f.vc}put(f);refresh(id);return}if(e.target.closest(".vub")){if(f.vu){delete f.vu;delete f.vc}else f.vu=today();put(f);refresh(id);return}
  if(e.target.closest(".lnb")){if(f.l)delete f.l;else{const n=(prompt("Prêté à qui ?")||"").trim();if(!n)return;f.l={n,d:today()}}put(f);refresh(id);return}
  if(e.target.closest(".own")){delete f.wl;f.da=Date.now();put(f);lists();draw();return}
@@ -289,6 +289,7 @@ function stats(){const C=D.filter(x=>isT(x)&&!x.wl),n=C.length,S=typ==="s";if(!n
  +bars(typ==="b"?"Types":"Supports",cnt(x=>[x.s]))+bars("Décennies",cnt(x=>x.y?[dec(x.y)+"s"]:[]).sort((a,b)=>a[0].localeCompare(b[0])))
  +bars(typ==="m"?"Styles":"Genres",cnt(x=>x.g.split(" / ").filter(Boolean)).slice(0,8))
  +bars((typ==="b"?"Auteurs":typ==="m"?"Artistes":S?"Créateurs":"Réalisateurs")+" les plus présents",cnt(x=>sp(x.r)).filter(z=>z[1]>1).slice(0,6))+(typ==="m"||typ==="b"?"":bars("Acteurs les plus présents",cnt(x=>sp(x.a)).filter(z=>z[1]>1).slice(0,6)))
+ +bars(({b:"Les plus lus",m:"Les plus écoutés"})[typ]||"Les plus vus",C.filter(x=>x.vc>1).sort((a,b)=>b.vc-a.vc||String(b.vu||"").localeCompare(String(a.vu||""))).slice(0,5).map(x=>[x.t,x.vc]))
  +recentHTML(C)+valueHTML(C)+(pr.length?"<h3>En prêt</h3>"+pr.map(x=>`<p class="m">${esc(x.t)} → <b>${esc(x.l.n)}</b> (depuis le ${esc(fd(x.l.d))})</p>`).join(""):"")}
 /* ---------- sauvegarde : rappel + versions de secours ---------- */
 const clean=a=>{const bad=[];a.forEach(f=>{if(f.n!==undefined&&!(typeof f.n==="number"&&f.n>=0&&f.n<=5)){delete f.n;bad.push(f)}});return bad};
