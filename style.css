@@ -696,3 +696,12 @@ input[type=search]::-webkit-search-cancel-button,input[type=search]::-webkit-sea
 /* ---------- Tuile « À découvrir » : pictogrammes du bas cliquables (liste du média, filtre « pas encore vu » actif) ---------- */
 .dpb{flex:1 1 0;display:flex;align-items:center;justify-content:center;min-height:40px;margin:0;padding:0 4px;border:0;border-radius:10px;background:transparent;color:inherit;font:inherit}
 .dpb:active{background:var(--fld)}
+
+/* ---------- Fiche ouverte : étoiles + poubelle toujours sur UNE ligne (les étoiles se resserrent si la place manque) ---------- */
+.it.open .rb .rt{flex-wrap:nowrap}
+.it.open .rb .rt .st{flex:0 1 34px;min-width:24px;width:34px;font-size:27px}
+.it.open .rb .rt .z{flex:none}
+.it.open .rb .rt .zt{margin-left:auto}
+
+/* ---------- « vu 3 fois · Dernière lecture » : le compteur suit automatiquement les changements de date ---------- */
+.vn{flex:none;color:var(--mut);font-size:12.5px}.it.open .vl{gap:5px}
