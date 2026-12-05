@@ -741,3 +741,6 @@ input[type=search]::-webkit-search-cancel-button,input[type=search]::-webkit-sea
 :root[data-theme=hubert] #tb button.on:not(#add){color:#fffaf0;font-weight:800}
 :root[data-theme=hubert] body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:#e4561c;z-index:6}
 :root[data-theme=hubert] header #gear{color:#fff3dc;-webkit-text-fill-color:#fff3dc;text-shadow:none}
+/* Hubert : ruban plus grand, vrai look machine à écrire (Courier gras, frappe légèrement baveuse) */
+:root[data-theme=hubert] header{padding-bottom:46px}
+:root[data-theme=hubert] header::after{height:32px;font:700 16px/32px "Courier New",Courier,"American Typewriter",monospace;letter-spacing:.05em;text-shadow:.6px 0 0 rgba(243,233,210,.6),-.4px .3px 0 rgba(243,233,210,.35);font-variant-ligatures:none;border-top:1px solid #6b3a1a}
