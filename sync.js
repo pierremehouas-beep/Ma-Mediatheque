@@ -78,7 +78,7 @@ async function pull(uid, last) {
 /* ---------- synchronisation ---------- */
 const readAll = async () => (await idb("readonly", s => s.getAll())) || [];
 const saveMeta = m => ls.set("mt_sync_meta", JSON.stringify(m));
-let stat = { up: 0, down: 0, bad: 0, big: 0 };
+let stat = { up: 0, down: 0, bad: 0, big: 0, kept: 0 };
 /* écrit les fiches distantes dans la base locale, dans UNE transaction, et seulement si la fiche locale n'a pas changé depuis la lecture */
 async function applyRemote(puts, dels) {
   const skipped = new Set();
@@ -99,7 +99,7 @@ async function core() {
     for (let i = 0; i < 30 && D.length !== loc.size; i++) await sleep(200);
     if (!(await snap("avant synchro"))) throw new Error("Copie de secours impossible : synchro suspendue pour protéger tes fiches.");
     ls.set("mt_sync_snap", "1") }
-  let last = +ls.get("mt_sync_pull") || 0, bad = 0;
+  let last = +ls.get("mt_sync_pull") || 0, bad = 0; const kept = [];   /* kept = versions du cloud écartées au profit de la version locale (première synchro) */
   const rem = await pull(uid, Math.max(0, last - OVER)), puts = [], dels0 = [];
   for (const r of rem) {
     last = Math.max(last, r.u); lastU = Math.max(lastU, r.u);             /* le curseur avance aussi pour les documents ignorés ; nos prochains envois seront toujours plus récents que tout ce qu'on a vu */
@@ -115,8 +115,12 @@ async function core() {
       sane(rec); if (typeof rec.g !== "string") rec.g = "";
       rec.id = r.i; const rh = hash(rec);
       if (l && chg) meta[r.i] = ["?", r.u];                               /* modifiée des deux côtés : la locale gagne */
+      else if (l && !m && lh !== rh) { meta[r.i] = ["?", r.u]; kept.push(rec) }   /* présente des deux côtés, différente, aucun historique : la locale gagne (comme pour les suppressions), la version du cloud est mise de côté ci-dessous */
       else if (!l || lh !== rh) puts.push({ rec, lh, rh, u: r.u });
       else meta[r.i] = [rh, r.u] } }
+  if (kept.length) {                                                       /* AVANT toute écriture : copie complète de la collection, avec les versions du cloud à la place des versions locales en conflit (restaurable telle quelle) */
+    const km = new Map(kept.map(k => [k.id, k]));
+    if (!(await snap("versions du cloud (conflits 1re synchro)", [...loc.values()].map(f => km.get(f.id) || f)))) throw new Error("Copie de secours impossible : synchro suspendue pour protéger tes fiches.") }
   if (puts.length || dels0.length) {
     let sk; try { sk = await applyRemote(puts, dels0) } catch (e) { throw new Error("Écriture locale impossible : rien n'a été modifié ici.") }
     puts.forEach(p => { meta[p.rec.id] = sk.has(p.rec.id) ? ["?", p.u] : [p.rh, p.u] });   /* modifiée pendant la synchro : la locale gagne */
@@ -140,7 +144,7 @@ async function core() {
       fields: { i: { stringValue: o.id }, u: { integerValue: String(o.u) }, d: { booleanValue: o.d }, j: { stringValue: o.j } } } })) });
     ch.forEach(o => { meta[o.id] = [o.h, o.u] }); saveMeta(meta) }
   if (wipe) ls.del("mt_sync_wipe");
-  stat = { up: ops.length, down: puts.length + dels0.length, bad, big } }
+  stat = { up: ops.length, down: puts.length + dels0.length, bad, big, kept: kept.length } }
 
 /* ---------- déclencheurs et affichage ---------- */
 const FR = { EMAIL_EXISTS: "Ce compte existe déjà : utilise « Se connecter ».", INVALID_LOGIN_CREDENTIALS: "Email ou mot de passe incorrect.", INVALID_PASSWORD: "Mot de passe incorrect.",
@@ -156,7 +160,7 @@ async function run(manual) {
   if (busy) { again = true; return }
   if (navigator.onLine === false) { say("Hors ligne : la synchro reprendra toute seule."); return }
   busy = true; say("Synchronisation…");
-  try { await core(); const t = new Date(); say("Synchronisé à " + t.getHours() + "h" + String(t.getMinutes()).padStart(2, "0") + " (" + stat.up + " envoyée" + (stat.up > 1 ? "s" : "") + ", " + stat.down + " reçue" + (stat.down > 1 ? "s" : "") + ")" + (stat.bad ? " — " + stat.bad + " fiche(s) distante(s) illisible(s) ignorée(s)" : "") + (stat.big ? " — " + stat.big + " fiche(s) trop volumineuse(s) (image perso ?) non envoyée(s)" : "")) }
+  try { await core(); const t = new Date(); say("Synchronisé à " + t.getHours() + "h" + String(t.getMinutes()).padStart(2, "0") + " (" + stat.up + " envoyée" + (stat.up > 1 ? "s" : "") + ", " + stat.down + " reçue" + (stat.down > 1 ? "s" : "") + ")" + (stat.bad ? " — " + stat.bad + " fiche(s) distante(s) illisible(s) ignorée(s)" : "") + (stat.big ? " — " + stat.big + " fiche(s) trop volumineuse(s) (image perso ?) non envoyée(s)" : "") + (stat.kept ? " — " + stat.kept + " fiche(s) différente(s) dans le cloud : la version de cet appareil est gardée, l'ancienne version du cloud est dans les copies de secours (Réglages)" : "")) }
   catch (e) { if (e.message === "NOLOGIN") say("Session expirée : reconnecte-toi."); else say("Synchro impossible : " + msg(e)) }
   finally { busy = false; if (again) { again = false; later(1500) } } }
 const later = ms => { clearTimeout(tm); tm = setTimeout(run, ms) };

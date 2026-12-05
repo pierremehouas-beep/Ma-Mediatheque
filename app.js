@@ -303,10 +303,11 @@ function bkCheck(){const chg=+localStorage.getItem("mt_chg")||0,last=localStorag
 $("bkg").onclick=()=>{openSettings();$("ex").click()};
 $("bkx").onclick=()=>{try{localStorage.setItem("mt_bks",new Date().toISOString())}catch(e){}$("bk").hidden=true};
 const validRestore=R=>Array.isArray(R)&&R.every(f=>f&&typeof f==="object"&&!Array.isArray(f)&&f.id!==undefined&&typeof f.t==="string");
-const snapOld=all=>[...all].sort((p,q)=>p.id-q.id).slice(0,Math.max(0,all.length-4));
+const gS=z=>/^avant synchro/.test(z.why||"")?1:/^versions du cloud/.test(z.why||"")?2:0;   /* les copies de première synchro ont leur propre quota (3) : elles ne sont plus chassées par les copies automatiques */
+const snapOld=all=>{const s=[...all].sort((p,q)=>p.id-q.id),r=[];[0,1,2].forEach(g=>{const l=s.filter(z=>gS(z)===g);r.push(...l.slice(0,Math.max(0,l.length-(g?3:4))))});return r};
 const sdb=(m,fn)=>db?new Promise((res,rej)=>{const tx=db.transaction("snap",m),r=fn(tx.objectStore("snap"));tx.oncomplete=()=>res(r&&r.result);tx.onerror=tx.onabort=()=>rej(tx.error)}):Promise.reject(new Error("Base de données indisponible"));
-async function snap(why){if(!D.length)return true;try{const all=(await sdb("readonly",x=>x.getAll()))||[];
- await sdb("readwrite",x=>{x.put({id:Date.now(),why,n:D.length,data:JSON.stringify(D)});snapOld(all).forEach(z=>x.delete(z.id))});return true}catch(e){const s=$("sgs");if(s)s.textContent="Sauvegarde de secours impossible ("+why+") : espace insuffisant ou stockage indisponible.";return false}}
+async function snap(why,rows){const R=rows||D;if(!R.length)return true;try{const all=(await sdb("readonly",x=>x.getAll()))||[];
+ await sdb("readwrite",x=>{x.put({id:Date.now(),why,n:R.length,data:JSON.stringify(R)});snapOld(all).forEach(z=>x.delete(z.id))});return true}catch(e){const s=$("sgs");if(s)s.textContent="Sauvegarde de secours impossible ("+why+") : espace insuffisant ou stockage indisponible.";return false}}
 async function snapUI(){const a=((await sdb("readonly",x=>x.getAll()))||[]).sort((p,q)=>q.id-p.id);
  $("snl").innerHTML=a.length?a.map(x=>`<div class="row"><span style="flex:1;align-self:center;font-size:13.5px">${esc(new Date(x.id).toLocaleString("fr-FR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}))} · ${esc(x.n)} lignes · ${esc(x.why)}</span><button data-r="${esc(x.id)}">Restaurer</button></div>`).join(""):'<span class="hint">Aucune pour l\'instant.</span>'}
 $("snl").onclick=async e=>{const b=e.target.closest("[data-r]");if(!b)return;if(!confirm("Restaurer cette version ? L'état actuel sera gardé en secours."))return;
