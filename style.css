@@ -704,3 +704,31 @@ input[type=search]::-webkit-search-cancel-button,input[type=search]::-webkit-sea
 .it.open .rb .rt .zt{margin-left:auto}
 
 /* ---------- « vu 3 fois · Dernière lecture » : le compteur suit automatiquement les changements de date ---------- */
+
+/* ---------- Réglages > Apparence : thème en liste déroulante ---------- */
+.thd{position:relative;margin-top:6px}
+.thb{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:6px 12px;border-radius:12px;font-size:14.5px;font-weight:600;text-align:left}
+.thb #thn{flex:1;min-width:0}
+.thb .sw,.thg .sw{display:flex}
+.thb .sw i{flex:none;width:18px;height:18px;border-radius:50%;border:1px solid rgba(128,128,128,.5)}.thb .sw i+i{margin-left:-13px}
+.thb .chv{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
+.thb[aria-expanded=true] .chv{transform:rotate(180deg)}
+.thd .thg{display:flex;flex-direction:column;gap:4px;margin-top:6px;max-height:272px;overflow-y:auto;padding:6px;border:1px solid var(--line);border-radius:12px;background:var(--card);-webkit-overflow-scrolling:touch}
+.thd .thg[hidden]{display:none}
+.thd .thg button{width:100%;min-height:42px;border-radius:9px}
+.thd .thg button[aria-pressed=true]{box-shadow:0 0 0 2px var(--gold) inset}
+
+/* ---------- Thème « Hubert » : crème, orange soleil, bleu costume, un clin d'œil aux affiches des années 70 (palette et esprit, aucun visuel repris) ---------- */
+:root[data-theme=hubert]{--bg:#f3e9d2;--card:#fbf5e6;--ink:#2b1c14;--mut:#6b5644;--line:#dccdb0;--line2:#e6d9bf;--fld:#eadfc6;--fldb:#cdbb98;--hd1:#f3e9d2;--hd2:#f3e9d2;--sheet:#fbf5e6;--nav:rgba(251,245,230,.97);--bkb:#f1e2c0;--ph:#e4d6b8;--gold:#b03a0a;--gold2:#b03a0a;--gfill:#f26a21;--gl:rgba(176,58,10,.28);--star:#c98200;--dvd:#386a9c;--br:#1b6c88;--warn:#a84e08;--uh:#2f64b8;--fn:#277046;--h1a:#d64a10;--h1b:#d64a10;--h1c:#d64a10;--b1:#f26a21;--b2:#e8571f;--bar1:#e8571f;--bar2:#f2b705;--bsh:rgba(190,70,20,.35);--d1:#e8571f;--d2:#4b8fc6;--d3:#f2b705;--d4:#8a5a3a;color-scheme:light}
+:root[data-theme=hubert] h1,:root[data-theme=hubert] .sh h2{font-family:"Avenir Next","Arial Black","Helvetica Neue",Arial,sans-serif;font-weight:900}
+:root[data-theme=hubert] header h1{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:#d64a10;-webkit-text-fill-color:#d64a10;letter-spacing:-.5px;text-shadow:2px 2px 0 #4b8fc6}
+:root[data-theme=hubert] .sh h2{color:#d64a10;letter-spacing:-.3px}
+:root[data-theme=hubert] header{border-bottom:4px solid transparent;border-image:linear-gradient(90deg,#e8571f 0 34%,#f2b705 34% 67%,#4b8fc6 67% 100%) 1}
+:root[data-theme=hubert] #tb{border-top:4px solid transparent;border-image:linear-gradient(90deg,#4b8fc6 0 33%,#f2b705 33% 66%,#e8571f 66% 100%) 1}
+:root[data-theme=hubert] .it,:root[data-theme=hubert] .dc,:root[data-theme=hubert] .dz,:root[data-theme=hubert] .dl,:root[data-theme=hubert] .da,:root[data-theme=hubert] .dp{border-radius:16px;box-shadow:0 2px 0 rgba(120,70,30,.18)}
+:root[data-theme=hubert] .sh{border-radius:20px 20px 0 0;border-top:4px solid #f26a21}
+:root[data-theme=hubert] #tb #add,:root[data-theme=hubert] #hm{background:radial-gradient(circle at 50% 42%,#f58a3b 0,#f26a21 55%,#e8571f 100%);color:#fff7e6;box-shadow:0 0 0 5px var(--bg),0 0 0 8px #f2b705,0 8px 20px var(--bsh)}
+:root[data-theme=hubert] #tb #add{box-shadow:0 0 0 6px var(--bg),0 0 0 9px #f2b705,0 8px 22px var(--bsh)}
+:root[data-theme=hubert] .pri,:root[data-theme=hubert] #ts{border-bottom:3px solid #b8400f;color:#fff7e6}
+:root[data-theme=hubert] #add svg,:root[data-theme=hubert] #hm svg{stroke:#fff7e6}
+:root[data-theme=hubert] header h1 small{text-shadow:none;color:var(--mut);font-weight:700}

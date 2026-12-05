@@ -341,9 +341,10 @@ function qOpen(o,focus){$("q").hidden=!o;if($("qm")){$("qm").hidden=!o;if(o)rend
 $("sb2").onclick=()=>{if($("q").hidden)qOpen(true,true);else{$("q").value="";qOpen(false);draw()}};
 $("q").onkeydown=e=>{if(e.key==="Escape")$("sb2").click()};
 /* ---------- thèmes ---------- */
-const THM={"dark": ["Pop Sombre", "#0d1226", "#ff5fa8"], "light": ["Pop Clair", "#f7f5ff", "#d42a78"], "classiclight": ["Classique clair", "#f1ede4", "#d9ae63"], "classicdark": ["Classique sombre", "#1b1e24", "#d9b46a"], "mario": ["Italian Plumber", "#0f2a7a", "#ffd400"], "metalgear": ["Serpent Solide", "#040a05", "#7dff6a"], "office": ["Le Bureau", "#d3e3f5", "#1f5fa8"], "batman": ["Bruce", "#07080c", "#ffd400"]};
+const THM={"dark": ["Pop Sombre", "#0d1226", "#ff5fa8"], "light": ["Pop Clair", "#f7f5ff", "#d42a78"], "classiclight": ["Classique clair", "#f1ede4", "#d9ae63"], "classicdark": ["Classique sombre", "#1b1e24", "#d9b46a"], "hubert": ["Hubert", "#f3e9d2", "#e8571f"], "mario": ["Italian Plumber", "#0f2a7a", "#ffd400"], "metalgear": ["Serpent Solide", "#040a05", "#7dff6a"], "office": ["Le Bureau", "#d3e3f5", "#1f5fa8"], "batman": ["Bruce", "#07080c", "#ffd400"]};
 function setTheme(t,save){if(!THM[t])t="dark";const R=document.documentElement;if(t==="dark")delete R.dataset.theme;else R.dataset.theme=t;
- document.querySelectorAll("#thg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===t));
+ document.querySelectorAll("#thg button").forEach(b=>{const on=b.dataset.t===t;b.setAttribute("aria-pressed",on);b.setAttribute("aria-selected",on)});
+ {const n=$("thn"),sw=document.querySelectorAll("#thb .sw i");if(n)n.textContent=THM[t][0];if(sw.length){sw[0].style.background=THM[t][1];sw[1].style.background=THM[t][2]}}
  const m=document.querySelector("meta[name=theme-color]");if(m)m.content="#000000";
  if(save)try{localStorage.setItem("mt_theme",t)}catch(e){}
  paintTitle(t)}
@@ -354,8 +355,12 @@ function fitTitle(){const h1=document.querySelector("header h1"),s=$("ht");if(!h
 function paintTitle(t){const s=$("ht");if(!s)return;const tx="My Mediatheque";
  if(t==="mario")s.innerHTML=[...tx].map(ch=>ch===" "?" ":"<i>"+ch+"</i>").join("");else s.textContent=tx;fitTitle()}
 window.addEventListener("resize",fitTitle);window.addEventListener("orientationchange",fitTitle);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitTitle);
-$("thg").innerHTML=Object.keys(THM).map(k=>'<button type="button" data-t="'+k+'" aria-pressed="false"><i style="background:'+THM[k][1]+'"></i><i style="background:'+THM[k][2]+'"></i>'+THM[k][0]+'</button>').join("");
-$("thg").onclick=e=>{const b=e.target.closest("button");if(b)setTheme(b.dataset.t,true)};
+$("thg").innerHTML=Object.keys(THM).map(k=>'<button type="button" role="option" data-t="'+k+'" aria-pressed="false" aria-selected="false"><i style="background:'+THM[k][1]+'"></i><i style="background:'+THM[k][2]+'"></i>'+THM[k][0]+'</button>').join("");
+function thList(o){$("thg").hidden=!o;$("thb").setAttribute("aria-expanded",o);if(o){const a=$("thg").querySelector("[aria-pressed=true]");if(a)a.scrollIntoView({block:"nearest"})}}
+$("thb").onclick=()=>thList($("thg").hidden);
+$("thg").onclick=e=>{const b=e.target.closest("button");if(b){setTheme(b.dataset.t,true);thList(false)}};
+document.addEventListener("click",e=>{if(!$("thg").hidden&&!e.target.closest(".thd"))thList(false)});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("thg").hidden){thList(false);$("thb").focus()}});
 setTheme(document.documentElement.dataset.theme||"dark",false);
 /* ---------- Apparence : densité d'affichage + pincement ---------- */
 const pinchOn=()=>{try{return localStorage.getItem("mt_pinch")!=="0"}catch(e){return true}};
