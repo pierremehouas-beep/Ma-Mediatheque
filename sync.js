@@ -11,6 +11,9 @@ const ls = {
   del: k => { try { localStorage.removeItem(k) } catch (e) {} }
 };
 const g = i => document.getElementById(i), sleep = ms => new Promise(r => setTimeout(r, ms));
+/* propriétaire de la collection locale = UID du compte avec lequel elle est synchronisée ; il survit à la déconnexion (c'est ce qui permet de détecter un changement de compte) */
+const own = () => ls.get("mt_sync_owner"), SYNCKEYS = ["mt_sync_meta", "mt_sync_pull", "mt_sync_wipe", "mt_sync_snap"], clearSync = () => SYNCKEYS.forEach(k => ls.del(k));
+if (!own() && ls.get("mt_sync_rt") && ls.get("mt_sync_uid")) ls.set("mt_sync_owner", ls.get("mt_sync_uid"));   /* appareil déjà synchronisé avant cette version : son compte actuel devient le propriétaire */
 let idTok = "", idExp = 0, lastU = 0, skew = 0;
 /* u = horloge corrigée sur celle du serveur (µs) ; les 3 derniers chiffres identifient l'appareil : deux appareils ne produisent jamais le même u */
 const SLOT = (() => { let v = +ls.get("mt_sync_slot"); if (!(v >= 0 && v < 1000)) { v = Math.floor(Math.random() * 1000); ls.set("mt_sync_slot", String(v)) } return v })();
@@ -52,14 +55,34 @@ async function post(url, body, headers, form) {
 function keep(t, rt, uid, exp) { idTok = t; idExp = Date.now() + (+exp || 3600) * 1000 - 60000; ls.set("mt_sync_rt", rt); ls.set("mt_sync_uid", uid) }
 async function login(mail, pw, create) {
   const j = await post(AUTH + (create ? "signUp" : "signInWithPassword") + "?key=" + KEY, { email: mail, password: pw, returnSecureToken: true });
-  ls.del("mt_sync_meta"); ls.del("mt_sync_pull"); ls.del("mt_sync_wipe"); keep(j.idToken, j.refreshToken, j.localId, j.expiresIn); ls.set("mt_sync_mail", mail) }
+  const uid = j.localId, owner = own();
+  keep(j.idToken, j.refreshToken, uid, j.expiresIn);                      /* provisoire : retiré si la connexion est annulée */
+  try {
+    if (owner && owner !== uid) await switchAccount(uid);                 /* autre compte que celui de la collection locale */
+    else if (!owner) { clearSync(); ls.set("mt_sync_owner", uid) }        /* origine de la collection inconnue : première synchro protégée (étape 1) */
+    else ls.del("mt_sync_pull");                                          /* même compte : on garde la mémoire des fiches, on relit seulement le cloud depuis le début */
+  } catch (e) { logout(true); throw e }
+  ls.set("mt_sync_mail", mail) }
+/* changement de compte : jamais de mélange ni de suppression sans ta confirmation et sans copie de secours complète */
+async function switchAccount(uid) {
+  if (!db) throw new Error("Stockage local indisponible : connexion annulée, rien n'a été modifié.");
+  const rows = await readAll(), n = rows.length;
+  if (!n) { clearSync(); ls.set("mt_sync_owner", uid); return }          /* rien à protéger sur cet appareil */
+  let cl; try { cl = (await pull(uid, 0)).filter(x => !x.d).length } catch (e) { throw new Error("Connexion annulée : impossible de lire le cloud du nouveau compte (" + msg(e) + "). Rien n'a été modifié.") }
+  const s = n + " fiche" + (n > 1 ? "s" : ""), c = cl + " fiche" + (cl > 1 ? "s" : "");
+  const safe = async () => { if (!(await snap("avant changement de compte", rows))) throw new Error("Copie de secours impossible : connexion annulée pour protéger tes fiches.") };
+  if (confirm("Ce compte n'est pas celui de la collection présente sur cet appareil (" + s + ").\nLe cloud du nouveau compte contient " + c + ".\n\nOK = ASSOCIER les " + s + " de cet appareil au nouveau compte (elles seront envoyées dans son cloud).\nAnnuler = voir les autres options")) {
+    await safe(); clearSync(); ls.set("mt_sync_snap", "1"); ls.set("mt_sync_owner", uid); return }
+  if (confirm("Repartir de la collection du nouveau compte ?\n\nLes " + s + " de cet appareil seront remplacées par les " + c + " du cloud. Une copie de secours est créée d'abord (Réglages, copies de secours).\n\nOK = repartir du cloud\nAnnuler = annuler la connexion (rien ne change)")) {
+    await safe(); await idb("readwrite", st => { st.clear() }); D.length = 0; lists(); draw(); clearSync(); ls.set("mt_sync_owner", uid); return }
+  throw new Error("Connexion annulée : rien n'a été modifié sur cet appareil.") }
 async function token() {
   if (idTok && Date.now() < idExp) return idTok;
   const rt = ls.get("mt_sync_rt"); if (!rt) throw new Error("NOLOGIN");
   try { const j = await post(TOK, "grant_type=refresh_token&refresh_token=" + encodeURIComponent(rt), null, true); keep(j.id_token, j.refresh_token, j.user_id, j.expires_in); return idTok }
   catch (e) { if (e.code === 400) { logout(true); throw new Error("NOLOGIN") } throw e } }
 const fs = async (url, body) => post(url, body, { Authorization: "Bearer " + await token() });
-function logout(keepMail) { ["mt_sync_rt", "mt_sync_uid", "mt_sync_meta", "mt_sync_pull", "mt_sync_snap", "mt_sync_wipe"].forEach(ls.del); if (!keepMail) ls.del("mt_sync_mail"); idTok = ""; ui() }
+function logout(keepMail) { ["mt_sync_rt", "mt_sync_uid"].forEach(k => ls.del(k)); if (!keepMail) ls.del("mt_sync_mail"); idTok = ""; ui() }   /* le propriétaire et la mémoire des fiches restent : se reconnecter au même compte reprend là où on s'était arrêté */
 
 async function pull(uid, last) {
   const out = [];
@@ -89,6 +112,7 @@ async function applyRemote(puts, dels) {
   return skipped }
 async function core() {
   const uid = ls.get("mt_sync_uid"); if (!uid) throw new Error("NOLOGIN");
+  const owner = own(); if (!owner) ls.set("mt_sync_owner", uid); else if (owner !== uid) throw new Error("Cette collection appartient à un autre compte : reconnecte-toi avec le bon compte. Rien n'a été envoyé.");
   if (!db) throw new Error("Stockage local indisponible");
   let meta = JSON.parse(ls.get("mt_sync_meta") || "null"); const first = !meta; meta = meta || {};
   const wipe = ls.get("mt_sync_wipe") === "1";
