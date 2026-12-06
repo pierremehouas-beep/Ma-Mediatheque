@@ -12,7 +12,7 @@ const ls = {
 };
 const g = i => document.getElementById(i), sleep = ms => new Promise(r => setTimeout(r, ms));
 /* propriétaire de la collection locale = UID du compte avec lequel elle est synchronisée ; il survit à la déconnexion (c'est ce qui permet de détecter un changement de compte) */
-const own = () => ls.get("mt_sync_owner"), SYNCKEYS = ["mt_sync_meta", "mt_sync_pull", "mt_sync_wipe", "mt_sync_snap"], clearSync = () => SYNCKEYS.forEach(k => ls.del(k));
+const own = () => ls.get("mt_sync_owner"), SYNCKEYS = ["mt_sync_meta", "mt_sync_pull", "mt_sync_wipe", "mt_sync_snap", "mt_sync_big"], clearSync = () => SYNCKEYS.forEach(k => ls.del(k));
 if (!own() && ls.get("mt_sync_rt") && ls.get("mt_sync_uid")) ls.set("mt_sync_owner", ls.get("mt_sync_uid"));   /* appareil déjà synchronisé avant cette version : son compte actuel devient le propriétaire */
 let idTok = "", idExp = 0, lastU = 0, skew = 0;
 /* u = horloge corrigée sur celle du serveur (µs) ; les 3 derniers chiffres identifient l'appareil : deux appareils ne produisent jamais le même u */
@@ -86,18 +86,21 @@ const fs = async (url, body) => post(url, body, { Authorization: "Bearer " + awa
 function logout(keepMail) { ["mt_sync_rt", "mt_sync_uid"].forEach(k => ls.del(k)); if (!keepMail) ls.del("mt_sync_mail"); idTok = ""; ui() }   /* le propriétaire et la mémoire des fiches restent : se reconnecter au même compte reprend là où on s'était arrêté */
 
 async function pull(uid, last) {
-  const out = [];
+  const out = []; let edge = null;                                        /* edge = fiches déjà reçues qui portent exactement le numéro « last » (frontière du paquet précédent) */
   for (;;) {
     const j = await fs(FS + "/users/" + uid + ":runQuery", { structuredQuery: { from: [{ collectionId: "items" }],
-      where: { fieldFilter: { field: { fieldPath: "u" }, op: "GREATER_THAN", value: { integerValue: String(last) } } },
+      where: { fieldFilter: { field: { fieldPath: "u" }, op: edge ? "GREATER_THAN_OR_EQUAL" : "GREATER_THAN", value: { integerValue: String(last) } } },   /* paquets suivants : « plus grand OU ÉGAL », pour ne sauter aucune fiche qui partage le numéro de la frontière */
       orderBy: [{ field: { fieldPath: "u" }, direction: "ASCENDING" }], limit: 300 } });
     if (!Array.isArray(j)) throw new Error("Réponse du serveur illisible : réessaie dans un moment.");
     const rt = j.length && j[0].readTime ? Date.parse(j[0].readTime) : NaN; if (isFinite(rt)) skew = rt - Date.now();
     const docs = j.filter(x => x.document).map(x => x.document.fields || {});
-    docs.forEach(f => out.push({ i: f.i && f.i.stringValue, u: +((f.u && f.u.integerValue) || 0), d: !!(f.d && f.d.booleanValue), j: f.j && f.j.stringValue }));
-    if (docs.length < 300) return out;
-    const nl = out[out.length - 1].u; if (!(nl > last)) throw new Error("Lecture bloquée (horodatage inattendu) : réessaie plus tard.");
-    last = nl } }
+    const page = docs.map(f => ({ i: f.i && f.i.stringValue, u: +((f.u && f.u.integerValue) || 0), d: !!(f.d && f.d.booleanValue), j: f.j && f.j.stringValue }));
+    const fresh = page.filter(p => !(edge && p.u === last && edge.has(p.i)));   /* écarte ce qui a déjà été reçu au paquet précédent : aucun doublon */
+    out.push(...fresh);
+    if (page.length < 300) return out;
+    const nl = page[page.length - 1].u;
+    if (!fresh.length || nl < last) throw new Error("Lecture bloquée (horodatage inattendu) : réessaie plus tard.");   /* paquet plein sans aucune fiche nouvelle : on ne tourne pas en boucle */
+    edge = new Set(page.filter(p => p.u === nl).map(p => p.i).concat(nl === last && edge ? [...edge] : [])); last = nl } }
 
 /* ---------- synchronisation ---------- */
 const readAll = async () => (await idb("readonly", s => s.getAll())) || [];
@@ -164,7 +167,13 @@ async function core() {
   if (!wipe && dels.length > Math.max(10, 0.2 * Object.keys(meta).length) && !confirm("Tu as supprimé " + dels.length + " fiches sur cet appareil. Les supprimer aussi sur tes autres appareils ?\n\nAnnuler = on les récupère depuis le cloud.")) {
     dels.forEach(id => { delete meta[id] }); dels.length = 0; saveMeta(meta); ls.set("mt_sync_pull", "0"); setTimeout(run, 500) }
   const ops = [...ups.map(([id, h, f]) => ({ id, h, d: false, j: JSON.stringify(f) })), ...dels.map(id => ({ id, h: "x", d: true, j: "{}" }))];
-  let big = 0; for (let i = ops.length - 1; i >= 0; i--) if (!ops[i].d && ops[i].j.length > 950000) { ops.splice(i, 1); big++ }   /* limite Firestore : 1 Mo par document */
+  /* limite Firestore : 1 Mo PAR DOCUMENT, en octets (un accent = 2 octets, un emoji = 4) ; on ne mesure en octets que les fiches déjà grosses. Une fiche trop lourde n'est jamais supprimée ni raccourcie : elle reste intacte ici, on la signale. */
+  const LAB = { pi: "image", c: "commentaire", ov: "pistes", t: "titre" }, big = [];
+  for (let i = ops.length - 1; i >= 0; i--) if (!ops[i].d) {
+    const sz = ops[i].j.length < 400000 ? ops[i].j.length : new TextEncoder().encode(ops[i].j).length; if (sz <= 950000) continue;
+    const f = loc.get(ops[i].id) || {}; let champ = "", mx = -1; for (const k in f) { const n = JSON.stringify(f[k]).length; if (n > mx) { mx = n; champ = LAB[k] || "champ « " + k + " »" } }
+    big.unshift({ id: ops[i].id, t: String(f.t || "(sans titre)"), sz, champ }); ops.splice(i, 1) }
+  if (big.length) ls.set("mt_sync_big", JSON.stringify(big)); else ls.del("mt_sync_big");
   const chunks = []; let cc = [], sz = 0;                                 /* lots de 200 fiches max, et 1,5 Mo max (images perso) */
   for (const o of ops) { const w = o.j.length + 300; if (cc.length && (cc.length >= 200 || sz + w > 1.5e6)) { chunks.push(cc); cc = []; sz = 0 } cc.push(o); sz += w }
   if (cc.length) chunks.push(cc);
@@ -174,7 +183,7 @@ async function core() {
       fields: { i: { stringValue: o.id }, u: { integerValue: String(o.u) }, d: { booleanValue: o.d }, j: { stringValue: o.j } } } })) });
     ch.forEach(o => { meta[o.id] = [o.h, o.u] }); saveMeta(meta) }
   if (wipe) ls.del("mt_sync_wipe");
-  stat = { up: ops.length, down: puts.length + dels0.length, bad, big, kept: kept.length } }
+  stat = { up: ops.length, down: puts.length + dels0.length, bad, big: big.length, bigList: big, kept: kept.length } }
 
 /* ---------- déclencheurs et affichage ---------- */
 const FR = { EMAIL_EXISTS: "Ce compte existe déjà : utilise « Se connecter ».", INVALID_LOGIN_CREDENTIALS: "Email ou mot de passe incorrect.", INVALID_PASSWORD: "Mot de passe incorrect.",
@@ -198,7 +207,7 @@ async function run(manual) {
   if (busy) { again = true; return }
   if (navigator.onLine === false) { say("Hors ligne : la synchro reprendra toute seule."); return }
   busy = true; say("Synchronisation…");
-  try { await exclusive(core); const t = new Date(); say("Synchronisé à " + t.getHours() + "h" + String(t.getMinutes()).padStart(2, "0") + " (" + stat.up + " envoyée" + (stat.up > 1 ? "s" : "") + ", " + stat.down + " reçue" + (stat.down > 1 ? "s" : "") + ")" + (stat.bad ? " — " + stat.bad + " fiche(s) distante(s) illisible(s) ignorée(s)" : "") + (stat.big ? " — " + stat.big + " fiche(s) trop volumineuse(s) (image perso ?) non envoyée(s)" : "") + (stat.kept ? " — " + stat.kept + " fiche(s) différente(s) dans le cloud : la version de cet appareil est gardée, l'ancienne version du cloud est dans les copies de secours (Réglages)" : "")) }
+  try { await exclusive(core); const t = new Date(); say((stat.big ? "⚠ Synchronisé avec réserve à " : "Synchronisé à ") + t.getHours() + "h" + String(t.getMinutes()).padStart(2, "0") + " (" + stat.up + " envoyée" + (stat.up > 1 ? "s" : "") + ", " + stat.down + " reçue" + (stat.down > 1 ? "s" : "") + ")" + (stat.bad ? " — " + stat.bad + " fiche(s) distante(s) illisible(s) ignorée(s)" : "") + (stat.big ? " — " + stat.big + " fiche" + (stat.big > 1 ? "s" : "") + " trop volumineuse" + (stat.big > 1 ? "s" : "") + " NON synchronisée" + (stat.big > 1 ? "s" : "") + " (intacte" + (stat.big > 1 ? "s" : "") + " sur cet appareil) : " + stat.bigList.slice(0, 3).map(b => "« " + b.t + " » (" + (b.sz / 1e6).toFixed(1).replace(".", ",") + " Mo, surtout " + b.champ + ")").join(", ") + (stat.big > 3 ? " et " + (stat.big - 3) + " autre" + (stat.big > 4 ? "s" : "") : "") + ". Ouvre la fiche, retire l'image perso ou raccourcis le texte : elle partira à la synchro suivante. Les autres appareils gardent en attendant l'ancienne version du cloud." : "") + (stat.kept ? " — " + stat.kept + " fiche(s) différente(s) dans le cloud : la version de cet appareil est gardée, l'ancienne version du cloud est dans les copies de secours (Réglages)" : "")) }
   catch (e) { if (e.message === "BUSY") { say("Une autre fenêtre synchronise déjà : nouvel essai dans un instant."); later(4000) } else if (e.message === "NOLOGIN") say("Session expirée : reconnecte-toi."); else say("Synchro impossible : " + msg(e)) }
   finally { busy = false; if (again) { again = false; later(1500) } } }
 const later = ms => { clearTimeout(tm); tm = setTimeout(run, ms) };
