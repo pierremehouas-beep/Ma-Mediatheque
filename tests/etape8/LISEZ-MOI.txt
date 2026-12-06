@@ -1,0 +1,16 @@
+TESTS AUTOMATIQUES — Ma Médiathèque (étape 8)
+
+Ce que ça fait : vérifie en quelques secondes que les corrections importantes
+fonctionnent toujours (synchro Firestore à plus de 300 fiches, taille des fiches,
+rappel de sauvegarde, restauration de fiches abîmées).
+
+Comment les lancer (sur un ordinateur avec Node.js installé) :
+  1. Ouvre un terminal dans le dossier de ton dépôt (celui qui contient app.js).
+  2. Tape :   node tests/etape8/run.js
+  3. Tu dois voir à la fin :  « 34 tests réussis, 0 en échec ».
+     Si tu vois « ECHEC », ne déploie pas et envoie-moi le message.
+
+Ce que ça ne teste PAS : le vrai Firestore, le scanner (caméra), l'affichage dans le navigateur.
+Ceux-là se testent à la main, sur ton appareil.
+
+Ces tests lisent les vrais fichiers app.js et sync.js : rien à configurer, rien à installer.
