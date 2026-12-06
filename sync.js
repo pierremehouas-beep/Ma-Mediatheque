@@ -86,21 +86,22 @@ const fs = async (url, body) => post(url, body, { Authorization: "Bearer " + awa
 function logout(keepMail) { ["mt_sync_rt", "mt_sync_uid"].forEach(k => ls.del(k)); if (!keepMail) ls.del("mt_sync_mail"); idTok = ""; ui() }   /* le propriétaire et la mémoire des fiches restent : se reconnecter au même compte reprend là où on s'était arrêté */
 
 async function pull(uid, last) {
-  const out = []; let edge = null;                                        /* edge = fiches déjà reçues qui portent exactement le numéro « last » (frontière du paquet précédent) */
+  const out = []; let cur = null;                                         /* cur = curseur stable : [u, nom complet] du dernier document reçu */
   for (;;) {
-    const j = await fs(FS + "/users/" + uid + ":runQuery", { structuredQuery: { from: [{ collectionId: "items" }],
-      where: { fieldFilter: { field: { fieldPath: "u" }, op: edge ? "GREATER_THAN_OR_EQUAL" : "GREATER_THAN", value: { integerValue: String(last) } } },   /* paquets suivants : « plus grand OU ÉGAL », pour ne sauter aucune fiche qui partage le numéro de la frontière */
-      orderBy: [{ field: { fieldPath: "u" }, direction: "ASCENDING" }], limit: 300 } });
+    const q = { from: [{ collectionId: "items" }],
+      orderBy: [{ field: { fieldPath: "u" }, direction: "ASCENDING" }, { field: { fieldPath: "__name__" }, direction: "ASCENDING" }], limit: 300 };   /* tri complet (u puis nom du document) : l'ordre est le même à chaque lecture, même si des centaines de fiches partagent le même u */
+    if (cur) q.startAt = { values: [{ integerValue: String(cur.u) }, { referenceValue: cur.name }], before: false };   /* paquets suivants : on repart juste APRÈS le dernier document reçu (ni doublon, ni fiche sautée) */
+    else q.where = { fieldFilter: { field: { fieldPath: "u" }, op: "GREATER_THAN", value: { integerValue: String(last) } } };
+    const j = await fs(FS + "/users/" + uid + ":runQuery", { structuredQuery: q });
     if (!Array.isArray(j)) throw new Error("Réponse du serveur illisible : réessaie dans un moment.");
     const rt = j.length && j[0].readTime ? Date.parse(j[0].readTime) : NaN; if (isFinite(rt)) skew = rt - Date.now();
-    const docs = j.filter(x => x.document).map(x => x.document.fields || {});
-    const page = docs.map(f => ({ i: f.i && f.i.stringValue, u: +((f.u && f.u.integerValue) || 0), d: !!(f.d && f.d.booleanValue), j: f.j && f.j.stringValue }));
-    const fresh = page.filter(p => !(edge && p.u === last && edge.has(p.i)));   /* écarte ce qui a déjà été reçu au paquet précédent : aucun doublon */
-    out.push(...fresh);
+    const dd = j.filter(x => x.document), names = dd.map(x => x.document.name);
+    const page = dd.map(x => x.document.fields || {}).map(f => ({ i: f.i && f.i.stringValue, u: +((f.u && f.u.integerValue) || 0), d: !!(f.d && f.d.booleanValue), j: f.j && f.j.stringValue }));
+    out.push(...page);
     if (page.length < 300) return out;
-    const nl = page[page.length - 1].u;
-    if (!fresh.length || nl < last) throw new Error("Lecture bloquée (horodatage inattendu) : réessaie plus tard.");   /* paquet plein sans aucune fiche nouvelle : on ne tourne pas en boucle */
-    edge = new Set(page.filter(p => p.u === nl).map(p => p.i).concat(nl === last && edge ? [...edge] : [])); last = nl } }
+    const nx = { u: page[page.length - 1].u, name: names[names.length - 1] };
+    if (!nx.name || (cur && nx.name === cur.name)) throw new Error("Lecture bloquée (curseur inattendu) : réessaie plus tard.");   /* sécurité : jamais de boucle infinie */
+    cur = nx } }
 
 /* ---------- synchronisation ---------- */
 const readAll = async () => (await idb("readonly", s => s.getAll())) || [];
@@ -170,7 +171,7 @@ async function core() {
   /* limite Firestore : 1 Mo PAR DOCUMENT, en octets (un accent = 2 octets, un emoji = 4) ; on ne mesure en octets que les fiches déjà grosses. Une fiche trop lourde n'est jamais supprimée ni raccourcie : elle reste intacte ici, on la signale. */
   const LAB = { pi: "image", c: "commentaire", ov: "pistes", t: "titre" }, big = [];
   for (let i = ops.length - 1; i >= 0; i--) if (!ops[i].d) {
-    const sz = ops[i].j.length < 400000 ? ops[i].j.length : new TextEncoder().encode(ops[i].j).length; if (sz <= 950000) continue;
+    const sz = ops[i].j.length < 316000 ? ops[i].j.length : new TextEncoder().encode(ops[i].j).length; if (sz <= 950000) continue;
     const f = loc.get(ops[i].id) || {}; let champ = "", mx = -1; for (const k in f) { const n = JSON.stringify(f[k]).length; if (n > mx) { mx = n; champ = LAB[k] || "champ « " + k + " »" } }
     big.unshift({ id: ops[i].id, t: String(f.t || "(sans titre)"), sz, champ }); ops.splice(i, 1) }
   if (big.length) ls.set("mt_sync_big", JSON.stringify(big)); else ls.del("mt_sync_big");

@@ -295,13 +295,18 @@ function stats(){const C=D.filter(x=>isT(x)&&!x.wl),n=C.length,S=typ==="s";if(!n
 /* ---------- sauvegarde : rappel + versions de secours ---------- */
 const clean=a=>{const bad=[];a.forEach(f=>{if(f.n!==undefined&&!(typeof f.n==="number"&&f.n>=0&&f.n<=5)){delete f.n;bad.push(f)}});return bad};
 const normSeasons=f=>{const nn=v=>typeof v==="number"&&isFinite(v)&&v>=0?v:typeof v==="string"&&/^\d{1,4}$/.test(v.trim())?+v:undefined;for(const k of["ns","ne","sw","ownedSeasons","ownedEpisodes","episodesTotal"])if(k in f){const v=nn(f[k]);if(v===undefined)delete f[k];else f[k]=v}if("seasonsOwned"in f){if(Array.isArray(f.seasonsOwned))f.seasonsOwned=f.seasonsOwned.map(nn).filter(v=>v!==undefined);else delete f.seasonsOwned}if("seasonEpisodes"in f){if(!Array.isArray(f.seasonEpisodes))delete f.seasonEpisodes;else f.seasonEpisodes=f.seasonEpisodes.map(z=>z&&typeof z==="object"&&!Array.isArray(z)?Object.assign({},z,{season:nn(z.season),episodes:nn(z.episodes)}):null).filter(z=>z&&z.season!==undefined&&z.episodes!==undefined)}return f};
+/* restauration : les champs texte restent du texte, sans jamais supprimer un champ inconnu ni rejeter une ancienne fiche (même logique que sane() de sync.js) */
+const normRestore=f=>{for(const k of["r","g","a","p","s","pi","ov","c","vu","isbn"])if(k in f&&typeof f[k]!=="string")f[k]=typeof f[k]==="number"&&isFinite(f[k])?String(f[k]):"";if(typeof f.g!=="string")f.g="";
+ if("mt"in f&&!(typeof f.mt==="number"&&isFinite(f.mt)&&f.mt>0&&f.mt<Date.now()+36e5))delete f.mt;
+ if("k"in f&&!["f","s","m","b"].includes(f.k))delete f.k;
+ if("l"in f){const l=f.l;if(!l||typeof l!=="object"||Array.isArray(l)||typeof l.n!=="string"||!l.n)delete f.l;else f.l={n:l.n,d:typeof l.d==="string"?l.d:""}}return f};
 const daysSince=v=>v?(Date.now()-new Date(v))/864e5:999;
 function devHint(){const u=navigator.userAgent||"",ios=/iPhone|iPad|iPod/.test(u)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);return ios?"iPhone / iPad : le fichier va dans l'app Fichiers. Si on te propose « Remplacer », choisis-le.":/Android/i.test(u)?"Android : le fichier est enregistré dans le dossier Téléchargements du téléphone.":"Ordinateur : le fichier est enregistré dans ton dossier Téléchargements (ou là où ton navigateur te le demande)."}
 function bkCheck(){const chg=+localStorage.getItem("mt_chg")||0,last=localStorage.getItem("mt_bk"),sn=localStorage.getItem("mt_bks");let first=localStorage.getItem("mt_first");
  if(!first){try{localStorage.setItem("mt_first",first=new Date().toISOString())}catch(e){}}
  const on=D.length&&!(sn&&daysSince(sn)<3)&&(chg>=10||(chg>0&&daysSince(last||first)>=14));
  $("bk").hidden=!on;if(on)$("bkt").textContent=chg+" modification"+(chg>1?"s":"")+" non sauvegardée"+(chg>1?"s":"")}
-$("bkg").onclick=()=>{openSettings();$("ex").click()};
+$("bkg").onclick=()=>{openSettings();$("exj").click()};
 $("bkx").onclick=()=>{try{localStorage.setItem("mt_bks",new Date().toISOString())}catch(e){}$("bk").hidden=true};
 const validRestore=R=>Array.isArray(R)&&R.every(f=>f&&typeof f==="object"&&!Array.isArray(f)&&f.id!==undefined&&typeof f.t==="string");
 /* contrôle d'une copie AVANT de toucher à la collection : renvoie "" si elle est saine, sinon la raison du refus */
@@ -317,7 +322,7 @@ async function snapUI(){const a=((await sdb("readonly",x=>x.getAll()))||[]).sort
 $("snl").onclick=async e=>{const b=e.target.closest("[data-r]");if(!b)return;
  try{const x=await sdb("readonly",z=>z.get(+b.dataset.r));if(!x)return;const R=JSON.parse(x.data);const pb=restoreProblem(R,x);if(pb){$("sgs").textContent="Restauration impossible : cette copie est abîmée ("+pb+"). Ta collection actuelle n'a pas été modifiée.";return}
   if(!confirm("Restaurer cette version ?\n\nCette copie contient "+R.length+" fiche"+(R.length>1?"s":"")+" ; ta collection en a "+D.length+".\nL'état actuel sera gardé en secours."))return;
-  if(!(await snap("avant restauration"))&&!confirm("La copie de secours de l'état actuel n'a pas pu être créée. Restaurer quand même ?"))return;clean(R);R.forEach(normSeasons);await idb("readwrite",z=>{z.clear();R.forEach(f=>z.put(f))});D=R;lists();draw();snapUI();$("sgs").textContent="Version restaurée : "+D.length+" lignes."}
+  if(!(await snap("avant restauration"))&&!confirm("La copie de secours de l'état actuel n'a pas pu être créée. Restaurer quand même ?"))return;clean(R);R.forEach(normSeasons);R.forEach(normRestore);await idb("readwrite",z=>{z.clear();R.forEach(f=>z.put(f))});D=R;lists();draw();snapUI();$("sgs").textContent="Version restaurée : "+D.length+" lignes."}
  catch(err){$("sgs").textContent="Restauration impossible : ta collection actuelle n'a pas été modifiée."}};
 /* ---------- réglages : récupération des visuels et résumés ---------- */
 const EN={v:{n:"Films et séries",w:3},b:{n:"Livres",w:2},m:{n:"Musique",w:1}};
@@ -990,7 +995,7 @@ async function out(name,text,type){const js=type==="json";const blob=new Blob([j
  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);return true}
 $("ex").onclick=async()=>{if(!D.length){$("sgs").textContent="Rien à exporter pour l'instant.";return}
  const rows=[...D].sort((a,b)=>key(a.t).localeCompare(key(b.t),"fr")).map(x=>[x.t,x.r,x.d,x.g,x.y,x.a,x.s,x.p,x.n===undefined?"":String(x.n).replace(".",","),x.vu||"",x.l?x.l.n:"",x.l?x.l.d:"",x.c||"",x.wl?"souhait":"",x.pi||"",x.ov||"",x.k==="s"?"série":x.k==="m"?"musique":x.k==="b"?"livre":"",x.ns||"",x.ne||"",x.sw||"",x.seasonsOwned?x.seasonsOwned.join(","):"",x.ownedEpisodes===undefined?"":x.ownedEpisodes,x.seasonEpisodes?JSON.stringify(x.seasonEpisodes):"",x.episodesTotal||"",x.isbn||"",x.ownedSeasons===undefined?"":x.ownedSeasons,new Date(dAdd(x)).toISOString(),x.sg||"",x.cat||"",x.pay||"",x.etat||"",x.pp==null?"":String(x.pp).replace(".",","),x.vl==null?"":String(x.vl).replace(".",","),x.vc>1?x.vc:""].map(cell).join(";"));
- const stamp=new Date().toISOString().replace(/[:.]/g,"-").slice(0,19);if(await out("mediatheque.csv",[COLS.map(cell).join(";"),...rows].join("\r\n"))){try{localStorage.setItem("mt_bk",new Date().toISOString());localStorage.setItem("mt_chg","0")}catch(e){}$("sgs").textContent=D.length+" lignes exportées. "+devHint();bkCheck()}};
+ const stamp=new Date().toISOString().replace(/[:.]/g,"-").slice(0,19);if(await out("mediatheque.csv",[COLS.map(cell).join(";"),...rows].join("\r\n"))){$("sgs").textContent=D.length+" lignes exportées. "+devHint();bkCheck()}};
 /* Sauvegarde complète : toutes les fiches telles quelles (rien n'est perdu comme dans un CSV), avec nombre de fiches et somme de contrôle pour détecter un fichier abîmé ou modifié */
 const fnv=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(16)};
 if($("exj")&&$("imj")&&$("imjf")){   /* garde : un ancien index.html sans ces boutons ne doit pas faire planter tout le script */
@@ -1008,7 +1013,7 @@ $("imjf").onchange=async()=>{const file=$("imjf").files[0];$("imjf").value="";if
   const sy=!!(window.MTSync&&MTSync.active&&MTSync.active());
   if(!confirm("Restaurer cette sauvegarde ?\n\nLe fichier contient "+R.length+" fiche"+(R.length>1?"s":"")+" ; ta collection en a "+D.length+".\nL'état actuel sera gardé en secours."+(sy?"\n\nSi tu synchronises, les fiches absentes de cette sauvegarde seront supprimées sur tes autres appareils (une confirmation te sera redemandée).":"")))return;
   if(!(await snap("avant restauration"))&&!confirm("La copie de secours de l'état actuel n'a pas pu être créée. Restaurer quand même ?"))return;
-  clean(R);R.forEach(normSeasons);await idb("readwrite",z=>{z.clear();R.forEach(f=>z.put(f))});D=R;lists();draw();snapUI();sg.textContent="Sauvegarde restaurée : "+D.length+" fiche"+(D.length>1?"s":"")+"."}
+  clean(R);R.forEach(normSeasons);R.forEach(normRestore);await idb("readwrite",z=>{z.clear();R.forEach(f=>z.put(f))});D=R;lists();draw();snapUI();sg.textContent="Sauvegarde restaurée : "+D.length+" fiche"+(D.length>1?"s":"")+"."}
  catch(e){sg.textContent="Restauration impossible : erreur de stockage. Ta collection actuelle n'a pas été modifiée."}};
 }
 function parseCSV(t){t=t.replace(/^\uFEFF/,"");const first=t.split(/\r?\n/)[0].replace(/"[^"]*"/g,""),dl=(first.match(/;/g)||[]).length>=(first.match(/,/g)||[]).length?";":",";
