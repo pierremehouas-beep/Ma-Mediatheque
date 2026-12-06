@@ -31,6 +31,7 @@ const did = id => "i" + btoa(String.fromCharCode(...new TextEncoder().encode(id)
 /* fiche reçue du cloud = donnée non fiable : on garde la forme attendue, sans jamais supprimer de champ inconnu (compatibilité) */
 function sane(rec) {
   for (const k of ["t", "r", "g", "a", "p", "s", "pi", "ov", "c", "vu", "isbn"]) if (k in rec && typeof rec[k] !== "string") rec[k] = typeof rec[k] === "number" && isFinite(rec[k]) ? String(rec[k]) : "";
+  if ("mt" in rec && !(typeof rec.mt === "number" && isFinite(rec.mt) && rec.mt > 0 && rec.mt < Date.now() + 36e5)) delete rec.mt;   /* heure de modification : un nombre raisonnable (pas dans le futur lointain), sinon ignorée */
   if ("k" in rec && !["f", "s", "m", "b"].includes(rec.k)) delete rec.k;
   if ("n" in rec && !(typeof rec.n === "number" && rec.n >= 0 && rec.n <= 5)) delete rec.n;
   if ("l" in rec) { const l = rec.l; if (!l || typeof l !== "object" || Array.isArray(l) || typeof l.n !== "string" || !l.n) delete rec.l; else rec.l = { n: l.n, d: typeof l.d === "string" ? l.d : "" } }
@@ -123,7 +124,7 @@ async function core() {
     for (let i = 0; i < 30 && D.length !== loc.size; i++) await sleep(200);
     if (!(await snap("avant synchro"))) throw new Error("Copie de secours impossible : synchro suspendue pour protéger tes fiches.");
     ls.set("mt_sync_snap", "1") }
-  let last = +ls.get("mt_sync_pull") || 0, bad = 0; const kept = [];   /* kept = versions du cloud écartées au profit de la version locale (première synchro) */
+  let last = +ls.get("mt_sync_pull") || 0, bad = 0; const kept = [], lost = [];   /* kept = versions du cloud écartées au profit de la version locale ; lost = versions locales écartées au profit d'une version du cloud plus récente */
   const rem = await pull(uid, Math.max(0, last - OVER)), puts = [], dels0 = [];
   for (const r of rem) {
     last = Math.max(last, r.u); lastU = Math.max(lastU, r.u);             /* le curseur avance aussi pour les documents ignorés ; nos prochains envois seront toujours plus récents que tout ce qu'on a vu */
@@ -138,13 +139,18 @@ async function core() {
       let rec; try { rec = JSON.parse(r.j); if (!rec || typeof rec !== "object" || Array.isArray(rec) || typeof rec.t !== "string" || !rec.t) throw 0 } catch (e) { bad++; continue }
       sane(rec); if (typeof rec.g !== "string") rec.g = "";
       rec.id = r.i; const rh = hash(rec);
-      if (l && chg) meta[r.i] = ["?", r.u];                               /* modifiée des deux côtés : la locale gagne */
+      if (l && chg) {                                                     /* modifiée des deux côtés : la plus récente (heure « mt » des deux fiches) gagne ; sans heure fiable des deux côtés, la locale gagne. La version écartée est toujours gardée dans une copie de secours. */
+        const lm = typeof l.mt === "number" ? l.mt : 0, rm = typeof rec.mt === "number" ? rec.mt : 0;
+        if (lh !== rh && lm > 0 && rm > lm) { puts.push({ rec, lh, rh, u: r.u }); lost.push(l) }
+        else { meta[r.i] = ["?", r.u]; if (lh !== rh) kept.push(rec) } }
       else if (l && !m && lh !== rh) { meta[r.i] = ["?", r.u]; kept.push(rec) }   /* présente des deux côtés, différente, aucun historique : la locale gagne (comme pour les suppressions), la version du cloud est mise de côté ci-dessous */
       else if (!l || lh !== rh) puts.push({ rec, lh, rh, u: r.u });
       else meta[r.i] = [rh, r.u] } }
   if (kept.length) {                                                       /* AVANT toute écriture : copie complète de la collection, avec les versions du cloud à la place des versions locales en conflit (restaurable telle quelle) */
     const km = new Map(kept.map(k => [k.id, k]));
-    if (!(await snap("versions du cloud (conflits 1re synchro)", [...loc.values()].map(f => km.get(f.id) || f)))) throw new Error("Copie de secours impossible : synchro suspendue pour protéger tes fiches.") }
+    if (!(await snap("versions du cloud écartées (conflits)", [...loc.values()].map(f => km.get(f.id) || f)))) throw new Error("Copie de secours impossible : synchro suspendue pour protéger tes fiches.") }
+  if (lost.length && !(await snap("versions de cet appareil écartées (conflits)", [...loc.values()])))   /* copie de l'état local AVANT que des versions du cloud plus récentes ne le remplacent */
+    throw new Error("Copie de secours impossible : synchro suspendue pour protéger tes fiches.");
   if (puts.length || dels0.length) {
     let sk; try { sk = await applyRemote(puts, dels0) } catch (e) { throw new Error("Écriture locale impossible : rien n'a été modifié ici.") }
     puts.forEach(p => { meta[p.rec.id] = sk.has(p.rec.id) ? ["?", p.u] : [p.rh, p.u] });   /* modifiée pendant la synchro : la locale gagne */
@@ -178,14 +184,22 @@ const msg = e => { const m = String((e && e.message) || e); for (const k in FR) 
   if (e && e.code === 403) return "Accès refusé : vérifie les règles Firestore."; if (/Failed to fetch|NetworkError|Load failed/.test(m)) return "Pas de connexion."; return m };
 const say = t => { const s = g("sys"); if (s) s.textContent = t };
 function ui() { const on = !!ls.get("mt_sync_rt"); if (g("syl")) { g("syl").hidden = on; g("syo").hidden = !on; if (!on && g("sym") && !g("sym").value) g("sym").value = ls.get("mt_sync_mail") || "" } }
+/* un seul onglet/fenêtre synchronise à la fois : verrou du navigateur (Web Locks) s'il existe, sinon bail dans localStorage (expire seul après 5 min si un onglet plante) */
+const TOKEN = Math.random().toString(36).slice(2);
+async function exclusive(fn) {
+  if (typeof navigator !== "undefined" && navigator.locks && navigator.locks.request) return navigator.locks.request("mt_sync", { ifAvailable: true }, lk => { if (!lk) throw new Error("BUSY"); return fn() });
+  const cur = (ls.get("mt_sync_lock") || "").split("|"); if (cur[0] && cur[0] !== TOKEN && +cur[1] > Date.now()) throw new Error("BUSY");
+  ls.set("mt_sync_lock", TOKEN + "|" + (Date.now() + 300e3)); await sleep(60);
+  if ((ls.get("mt_sync_lock") || "").split("|")[0] !== TOKEN) throw new Error("BUSY");   /* deux onglets ont voulu le bail en même temps : un seul l'a gardé */
+  try { return await fn() } finally { if ((ls.get("mt_sync_lock") || "").split("|")[0] === TOKEN) ls.del("mt_sync_lock") } }
 let busy = false, again = false, tm = 0;
 async function run(manual) {
   if (!ls.get("mt_sync_rt")) return;
   if (busy) { again = true; return }
   if (navigator.onLine === false) { say("Hors ligne : la synchro reprendra toute seule."); return }
   busy = true; say("Synchronisation…");
-  try { await core(); const t = new Date(); say("Synchronisé à " + t.getHours() + "h" + String(t.getMinutes()).padStart(2, "0") + " (" + stat.up + " envoyée" + (stat.up > 1 ? "s" : "") + ", " + stat.down + " reçue" + (stat.down > 1 ? "s" : "") + ")" + (stat.bad ? " — " + stat.bad + " fiche(s) distante(s) illisible(s) ignorée(s)" : "") + (stat.big ? " — " + stat.big + " fiche(s) trop volumineuse(s) (image perso ?) non envoyée(s)" : "") + (stat.kept ? " — " + stat.kept + " fiche(s) différente(s) dans le cloud : la version de cet appareil est gardée, l'ancienne version du cloud est dans les copies de secours (Réglages)" : "")) }
-  catch (e) { if (e.message === "NOLOGIN") say("Session expirée : reconnecte-toi."); else say("Synchro impossible : " + msg(e)) }
+  try { await exclusive(core); const t = new Date(); say("Synchronisé à " + t.getHours() + "h" + String(t.getMinutes()).padStart(2, "0") + " (" + stat.up + " envoyée" + (stat.up > 1 ? "s" : "") + ", " + stat.down + " reçue" + (stat.down > 1 ? "s" : "") + ")" + (stat.bad ? " — " + stat.bad + " fiche(s) distante(s) illisible(s) ignorée(s)" : "") + (stat.big ? " — " + stat.big + " fiche(s) trop volumineuse(s) (image perso ?) non envoyée(s)" : "") + (stat.kept ? " — " + stat.kept + " fiche(s) différente(s) dans le cloud : la version de cet appareil est gardée, l'ancienne version du cloud est dans les copies de secours (Réglages)" : "")) }
+  catch (e) { if (e.message === "BUSY") { say("Une autre fenêtre synchronise déjà : nouvel essai dans un instant."); later(4000) } else if (e.message === "NOLOGIN") say("Session expirée : reconnecte-toi."); else say("Synchro impossible : " + msg(e)) }
   finally { busy = false; if (again) { again = false; later(1500) } } }
 const later = ms => { clearTimeout(tm); tm = setTimeout(run, ms) };
 function wire() {
@@ -206,5 +220,5 @@ setInterval(() => { if (document.visibilityState === "visible") later(0) }, 1200
 later(2500);
 /* « vider la collection » voulu sur cet appareil : les suppressions sont envoyées aux autres appareils (la confirmation a déjà eu lieu côté appli) */
 const wipe = () => { ls.set("mt_sync_wipe", "1"); if (ls.get("mt_sync_wipe") !== "1") { say("Impossible de mémoriser la suppression : elle ne sera pas envoyée aux autres appareils."); return } later(300) };
-window.MTSync = { run, login, logout, wipe, active: () => !!ls.get("mt_sync_rt") };
+window.MTSync = { run, login, logout, wipe, active: () => !!ls.get("mt_sync_rt"), now: () => Date.now() + skew };   /* now : heure corrigée sur celle du serveur, utilisée pour dater les modifications */
 })();

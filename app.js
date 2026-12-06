@@ -10,8 +10,9 @@ const openDB=()=>new Promise((res,rej)=>{const q=indexedDB.open("mediatheque",2)
 let wErrT=0;const storageWriteError=()=>{const n=$("n");if(n)n.textContent="Erreur de sauvegarde — vérifie tes réglages";if(Date.now()-wErrT>8000){wErrT=Date.now();try{alert("Erreur de sauvegarde : la dernière modification n'a PAS été enregistrée. Libère de l'espace ou exporte une sauvegarde (Réglages).")}catch(e){}}};
 /* écriture échouée : on remet l'écran dans l'état réel de la base, pour ne jamais afficher une modification non enregistrée */
 const resyncD=async()=>{try{const a=await idb("readonly",s=>s.getAll());if(Array.isArray(a)){D=a;lists();draw()}}catch(e){}};
-const put=f=>idb("readwrite",s=>{s.put(f)}).then(()=>true,()=>{storageWriteError();resyncD();return false});
-const putMany=(a,nb)=>idb("readwrite",s=>{a.forEach(f=>s.put(f))},nb).then(()=>true,()=>{storageWriteError();resyncD();return false});
+const stamp=f=>{f.mt=(window.MTSync&&MTSync.now?MTSync.now():Date.now())};   /* heure de modification : sert à départager deux appareils qui ont modifié la même fiche */
+const put=f=>{if(!quiet)stamp(f);return idb("readwrite",s=>{s.put(f)}).then(()=>true,()=>{storageWriteError();resyncD();return false})};
+const putMany=(a,nb)=>{if(!quiet&&!nb)a.forEach(stamp);return idb("readwrite",s=>{a.forEach(f=>s.put(f))},nb).then(()=>true,()=>{storageWriteError();resyncD();return false})};
 /* ---------- utilitaires ---------- */
 const key=s=>String(s||"").toLowerCase().replace(/^(le |la |les |l['’]|un |une |the )/,"").normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 const sk=s=>key(s).replace(/[^a-z0-9]+/g," ").trim();
@@ -303,7 +304,7 @@ function bkCheck(){const chg=+localStorage.getItem("mt_chg")||0,last=localStorag
 $("bkg").onclick=()=>{openSettings();$("ex").click()};
 $("bkx").onclick=()=>{try{localStorage.setItem("mt_bks",new Date().toISOString())}catch(e){}$("bk").hidden=true};
 const validRestore=R=>Array.isArray(R)&&R.every(f=>f&&typeof f==="object"&&!Array.isArray(f)&&f.id!==undefined&&typeof f.t==="string");
-const gS=z=>/^avant (synchro|changement de compte)/.test(z.why||"")?1:/^versions du cloud/.test(z.why||"")?2:0;   /* les copies de première synchro ont leur propre quota (3) : elles ne sont plus chassées par les copies automatiques */
+const gS=z=>/^avant (synchro|changement de compte)/.test(z.why||"")?1:/^versions (du cloud|de cet appareil)/.test(z.why||"")?2:0;   /* les copies de première synchro ont leur propre quota (3) : elles ne sont plus chassées par les copies automatiques */
 const snapOld=all=>{const s=[...all].sort((p,q)=>p.id-q.id),r=[];[0,1,2].forEach(g=>{const l=s.filter(z=>gS(z)===g);r.push(...l.slice(0,Math.max(0,l.length-(g?3:4))))});return r};
 const sdb=(m,fn)=>db?new Promise((res,rej)=>{const tx=db.transaction("snap",m),r=fn(tx.objectStore("snap"));tx.oncomplete=()=>res(r&&r.result);tx.onerror=tx.onabort=()=>rej(tx.error)}):Promise.reject(new Error("Base de données indisponible"));
 async function snap(why,rows){const R=rows||D;if(!R.length)return true;try{const all=(await sdb("readonly",x=>x.getAll()))||[];
