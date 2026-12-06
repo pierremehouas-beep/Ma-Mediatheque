@@ -304,15 +304,19 @@ function bkCheck(){const chg=+localStorage.getItem("mt_chg")||0,last=localStorag
 $("bkg").onclick=()=>{openSettings();$("ex").click()};
 $("bkx").onclick=()=>{try{localStorage.setItem("mt_bks",new Date().toISOString())}catch(e){}$("bk").hidden=true};
 const validRestore=R=>Array.isArray(R)&&R.every(f=>f&&typeof f==="object"&&!Array.isArray(f)&&f.id!==undefined&&typeof f.t==="string");
-const gS=z=>/^avant (synchro|changement de compte)/.test(z.why||"")?1:/^versions (du cloud|de cet appareil)/.test(z.why||"")?2:0;   /* les copies de première synchro ont leur propre quota (3) : elles ne sont plus chassées par les copies automatiques */
-const snapOld=all=>{const s=[...all].sort((p,q)=>p.id-q.id),r=[];[0,1,2].forEach(g=>{const l=s.filter(z=>gS(z)===g);r.push(...l.slice(0,Math.max(0,l.length-(g?3:4))))});return r};
+/* contrôle d'une copie AVANT de toucher à la collection : renvoie "" si elle est saine, sinon la raison du refus */
+const restoreProblem=(R,x)=>{if(!validRestore(R))return"format inattendu";if(!R.length)return"copie vide";if(x&&x.n!==undefined&&x.n!==R.length)return"nombre de fiches incohérent : "+x.n+" annoncées, "+R.length+" trouvées";const ids=new Set();for(const f of R){if(typeof f.id!=="string"&&typeof f.id!=="number")return"identifiant invalide";const k=String(f.id);if(!k||ids.has(k))return"identifiant vide ou en double";ids.add(k);if(!f.t.trim())return"fiche sans titre"}return""};
+const gS=z=>/^avant (synchro|changement de compte)/.test(z.why||"")?1:/^avant (import|restauration)/.test(z.why||"")?3:/^versions (du cloud|de cet appareil)/.test(z.why||"")?2:0;   /* les copies de première synchro ont leur propre quota (3) : elles ne sont plus chassées par les copies automatiques */
+const snapOld=all=>{const s=[...all].sort((p,q)=>p.id-q.id),r=[];[0,1,2,3].forEach(g=>{const l=s.filter(z=>gS(z)===g);r.push(...l.slice(0,Math.max(0,l.length-(g?3:4))))});return r};
 const sdb=(m,fn)=>db?new Promise((res,rej)=>{const tx=db.transaction("snap",m),r=fn(tx.objectStore("snap"));tx.oncomplete=()=>res(r&&r.result);tx.onerror=tx.onabort=()=>rej(tx.error)}):Promise.reject(new Error("Base de données indisponible"));
-async function snap(why,rows){const R=rows||D;if(!R.length)return true;try{const all=(await sdb("readonly",x=>x.getAll()))||[];
- await sdb("readwrite",x=>{x.put({id:Date.now(),why,n:R.length,data:JSON.stringify(R)});snapOld(all).forEach(z=>x.delete(z.id))});return true}catch(e){const s=$("sgs");if(s)s.textContent="Sauvegarde de secours impossible ("+why+") : espace insuffisant ou stockage indisponible.";return false}}
+async function snap(why,rows){const R=rows||D;if(!R.length)return true;const id=Math.max(Date.now(),(snap.last||0)+1);snap.last=id;   /* deux copies créées dans la même milliseconde ne s'écrasent plus */
+ try{const all=(await sdb("readonly",x=>x.getAll()))||[];
+ await sdb("readwrite",x=>{x.put({id:id,why,n:R.length,data:JSON.stringify(R)});snapOld(all).forEach(z=>x.delete(z.id))});return true}catch(e){const s=$("sgs");if(s)s.textContent="Sauvegarde de secours impossible ("+why+") : espace insuffisant ou stockage indisponible.";return false}}
 async function snapUI(){const a=((await sdb("readonly",x=>x.getAll()))||[]).sort((p,q)=>q.id-p.id);
  $("snl").innerHTML=a.length?a.map(x=>`<div class="row"><span style="flex:1;align-self:center;font-size:13.5px">${esc(new Date(x.id).toLocaleString("fr-FR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}))} · ${esc(x.n)} lignes · ${esc(x.why)}</span><button data-r="${esc(x.id)}">Restaurer</button></div>`).join(""):'<span class="hint">Aucune pour l\'instant.</span>'}
-$("snl").onclick=async e=>{const b=e.target.closest("[data-r]");if(!b)return;if(!confirm("Restaurer cette version ? L'état actuel sera gardé en secours."))return;
- try{const x=await sdb("readonly",z=>z.get(+b.dataset.r));if(!x)return;const R=JSON.parse(x.data);if(!validRestore(R))throw new Error("format");
+$("snl").onclick=async e=>{const b=e.target.closest("[data-r]");if(!b)return;
+ try{const x=await sdb("readonly",z=>z.get(+b.dataset.r));if(!x)return;const R=JSON.parse(x.data);const pb=restoreProblem(R,x);if(pb){$("sgs").textContent="Restauration impossible : cette copie est abîmée ("+pb+"). Ta collection actuelle n'a pas été modifiée.";return}
+  if(!confirm("Restaurer cette version ?\n\nCette copie contient "+R.length+" fiche"+(R.length>1?"s":"")+" ; ta collection en a "+D.length+".\nL'état actuel sera gardé en secours."))return;
   if(!(await snap("avant restauration"))&&!confirm("La copie de secours de l'état actuel n'a pas pu être créée. Restaurer quand même ?"))return;clean(R);R.forEach(normSeasons);await idb("readwrite",z=>{z.clear();R.forEach(f=>z.put(f))});D=R;lists();draw();snapUI();$("sgs").textContent="Version restaurée : "+D.length+" lignes."}
  catch(err){$("sgs").textContent="Restauration impossible : ta collection actuelle n'a pas été modifiée."}};
 /* ---------- réglages : récupération des visuels et résumés ---------- */
@@ -981,36 +985,65 @@ $("sh").onclick=async()=>{const base=/^https?:$/.test(location.protocol)?locatio
  try{await navigator.clipboard.writeText(full);$("sgs").textContent="Lien copié : colle-le dans un message."}catch(e){$("sgs").textContent="Lien à envoyer : "+base}};
 const COLS=["Titre","Réalisateur","Durée (min)","Genre","Année de sortie","Acteurs principaux","Support","Maison de production","Note","Vu le","Prêté à","Prêté le","Commentaire","Liste","Affiche","Synopsis","Type","Saisons","Épisodes","Saisons vues","Saisons possédées","Épisodes possédés","Détail épisodes par saison","Total épisodes","ISBN","Nb saisons possédées","Ajouté le","Saga","Catalogue","Pays de pressage","État du disque","Prix payé","Valeur estimée","Visionnages"];
 const cell=v=>{v=String(v===undefined||v===null?"":v);if(/^[=+\-@\t\r]/.test(v))v="'"+v;return /[;"\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
-async function out(name,text){const blob=new Blob(["\uFEFF"+text],{type:"text/csv;charset=utf-8"});const file=new File([blob],name,{type:"text/csv"});
+async function out(name,text,type){const js=type==="json";const blob=new Blob([js?text:"\uFEFF"+text],{type:js?"application/json":"text/csv;charset=utf-8"});const file=new File([blob],name,{type:js?"application/json":"text/csv"});
  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});return true}}catch(e){if(e&&e.name==="AbortError")return false}
  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);return true}
 $("ex").onclick=async()=>{if(!D.length){$("sgs").textContent="Rien à exporter pour l'instant.";return}
  const rows=[...D].sort((a,b)=>key(a.t).localeCompare(key(b.t),"fr")).map(x=>[x.t,x.r,x.d,x.g,x.y,x.a,x.s,x.p,x.n===undefined?"":String(x.n).replace(".",","),x.vu||"",x.l?x.l.n:"",x.l?x.l.d:"",x.c||"",x.wl?"souhait":"",x.pi||"",x.ov||"",x.k==="s"?"série":x.k==="m"?"musique":x.k==="b"?"livre":"",x.ns||"",x.ne||"",x.sw||"",x.seasonsOwned?x.seasonsOwned.join(","):"",x.ownedEpisodes===undefined?"":x.ownedEpisodes,x.seasonEpisodes?JSON.stringify(x.seasonEpisodes):"",x.episodesTotal||"",x.isbn||"",x.ownedSeasons===undefined?"":x.ownedSeasons,new Date(dAdd(x)).toISOString(),x.sg||"",x.cat||"",x.pay||"",x.etat||"",x.pp==null?"":String(x.pp).replace(".",","),x.vl==null?"":String(x.vl).replace(".",","),x.vc>1?x.vc:""].map(cell).join(";"));
  const stamp=new Date().toISOString().replace(/[:.]/g,"-").slice(0,19);if(await out("mediatheque.csv",[COLS.map(cell).join(";"),...rows].join("\r\n"))){try{localStorage.setItem("mt_bk",new Date().toISOString());localStorage.setItem("mt_chg","0")}catch(e){}$("sgs").textContent=D.length+" lignes exportées. "+devHint();bkCheck()}};
-function parseCSV(t){t=t.replace(/^\uFEFF/,"");const first=t.split(/\r?\n/)[0],dl=(first.match(/;/g)||[]).length>=(first.match(/,/g)||[]).length?";":",";
- const rows=[];let r=[],c="",q=false;
+/* Sauvegarde complète : toutes les fiches telles quelles (rien n'est perdu comme dans un CSV), avec nombre de fiches et somme de contrôle pour détecter un fichier abîmé ou modifié */
+const fnv=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(16)};
+if($("exj")&&$("imj")&&$("imjf")){   /* garde : un ancien index.html sans ces boutons ne doit pas faire planter tout le script */
+$("exj").onclick=async()=>{if(!D.length){$("sgs").textContent="Rien à sauvegarder pour l'instant.";return}
+ const items=JSON.stringify(JSON.parse(JSON.stringify(D))),env='{"app":"ma-mediatheque","version":1,"exportedAt":'+JSON.stringify(new Date().toISOString())+',"count":'+D.length+',"checksum":"'+fnv(items)+'","items":'+items+'}';
+ if(await out("mediatheque-"+new Date().toISOString().slice(0,10)+".json",env,"json")){try{localStorage.setItem("mt_bk",new Date().toISOString());localStorage.setItem("mt_chg","0")}catch(e){}$("sgs").textContent=D.length+" fiches sauvegardées (fichier complet). "+devHint();bkCheck()}};
+$("imj").onclick=()=>$("imjf").click();
+$("imjf").onchange=async()=>{const file=$("imjf").files[0];$("imjf").value="";if(!file)return;const sg=$("sgs"),stop=m=>{sg.textContent="Restauration impossible : "+m+" Ta collection actuelle n'a pas été modifiée."};
+ try{if(file.size>200e6)return stop("fichier trop gros.");
+  let env;try{env=JSON.parse(await file.text())}catch(e){return stop("fichier illisible ou incomplet.")}
+  if(!env||env.app!=="ma-mediatheque"||env.version!==1||!Array.isArray(env.items))return stop("ce fichier n'est pas une sauvegarde complète de Ma Médiathèque (ou vient d'une version inconnue).");
+  const R=env.items;if(env.count!==R.length)return stop("nombre de fiches incohérent ("+env.count+" annoncées, "+R.length+" trouvées).");
+  if(env.checksum!==fnv(JSON.stringify(R)))return stop("le contenu a été modifié ou abîmé (somme de contrôle différente).");
+  const pb=restoreProblem(R,{n:env.count});if(pb)return stop("fichier abîmé ("+pb+").");
+  const sy=!!(window.MTSync&&MTSync.active&&MTSync.active());
+  if(!confirm("Restaurer cette sauvegarde ?\n\nLe fichier contient "+R.length+" fiche"+(R.length>1?"s":"")+" ; ta collection en a "+D.length+".\nL'état actuel sera gardé en secours."+(sy?"\n\nSi tu synchronises, les fiches absentes de cette sauvegarde seront supprimées sur tes autres appareils (une confirmation te sera redemandée).":"")))return;
+  if(!(await snap("avant restauration"))&&!confirm("La copie de secours de l'état actuel n'a pas pu être créée. Restaurer quand même ?"))return;
+  clean(R);R.forEach(normSeasons);await idb("readwrite",z=>{z.clear();R.forEach(f=>z.put(f))});D=R;lists();draw();snapUI();sg.textContent="Sauvegarde restaurée : "+D.length+" fiche"+(D.length>1?"s":"")+"."}
+ catch(e){sg.textContent="Restauration impossible : erreur de stockage. Ta collection actuelle n'a pas été modifiée."}};
+}
+function parseCSV(t){t=t.replace(/^\uFEFF/,"");const first=t.split(/\r?\n/)[0].replace(/"[^"]*"/g,""),dl=(first.match(/;/g)||[]).length>=(first.match(/,/g)||[]).length?";":",";
+ const rows=[];let r=[],c="",q=false,fs=true,qrow=0;   /* fs = on est au début d'un champ : seul endroit où un guillemet ouvre une citation (ailleurs, c'est du texte : 12" Single) */
  for(let i=0;i<t.length;i++){const ch=t[i];
   if(q){if(ch==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}
-  else if(ch==='"')q=true;else if(ch===dl){r.push(c);c=""}
-  else if(ch==="\n"||ch==="\r"){if(ch==="\r"&&t[i+1]==="\n")i++;r.push(c);c="";rows.push(r);r=[]}else c+=ch}
- if(c!==""||r.length){r.push(c);rows.push(r)}return rows.filter(x=>x.some(v=>v.trim()))}
+  else if(ch==='"'&&fs){q=true;fs=false;qrow=rows.length+1}
+  else if(ch===dl){r.push(c);c="";fs=true}
+  else if(ch==="\n"||ch==="\r"){if(ch==="\r"&&t[i+1]==="\n")i++;r.push(c);c="";rows.push(r);r=[];fs=true}else{c+=ch;fs=false}}
+ if(c!==""||r.length||q){r.push(c);rows.push(r)}const out=rows.filter(x=>x.some(v=>v.trim()));out.unclosed=q;out.unclosedRow=qrow;return out}
 const hk=s=>key(s).replace(/[^a-z0-9]/g,"");
 const pn=v=>{v=String(v||"").trim().replace("½",".5").replace("★","").replace(",",".").trim();if(!v)return undefined;const n=parseFloat(v);return isNaN(n)?undefined:Math.max(0,Math.min(5,Math.round(n*2)/2))};
 const pi=v=>{const k=parseInt(v,10);return k>0?k:""};
 const cl=v=>{v=String(v||"").trim();return v==="—"||v==="-"?"":v};
 $("im").onclick=()=>$("imf").click();
 $("imf").onchange=async()=>{const file=$("imf").files[0];$("imf").value="";if(!file)return;
- try{const rows=parseCSV(await file.text());if(rows.length<2)throw 0;if(!(await snap("avant import"))&&!confirm("La copie de secours n'a pas pu être créée. Importer quand même ?"))return;
+ try{if(file.size>20e6){$("sgs").textContent="Fichier trop gros (plus de 20 Mo) : import annulé, rien n'a été modifié.";return}
+  const rows=parseCSV(await file.text());if(rows.length<2)throw 0;
+  if(rows.unclosed){$("sgs").textContent="Import annulé : un guillemet n'est jamais refermé (vers la rangée "+rows.unclosedRow+"). Rien n'a été modifié. Corrige ce passage du fichier puis réessaie.";return}
   const H=rows[0].map(hk),ix=p=>H.findIndex(h=>p.some(q=>h===q||h.startsWith(q)));
   const I={t:ix(["titre"]),r:ix(["realisateur"]),d:ix(["duree"]),g:ix(["genre"]),y:ix(["annee"]),a:ix(["acteurs"]),s:ix(["support"]),p:ix(["maisondeproduction","production"]),n:ix(["note"]),vu:ix(["vule"]),lo:ix(["pretea"]),ld:ix(["pretele"]),c:ix(["commentaire"]),wl:ix(["liste"]),po:ix(["affiche"]),ov:ix(["synopsis"]),k:ix(["type"]),ns:ix(["saisons"]),ne:ix(["episodes"]),sw:ix(["saisonsvues"]),owned:ix(["saisonspossedees"]),oe:ix(["episodespossedes"]),se:ix(["detailepisodesparsaison"]),et:ix(["totalepisodes"]),isbn:ix(["isbn"]),nbo:ix(["nbsaisonspossedees"]),da:ix(["ajoutele"]),sg:ix(["saga"]),mc:ix(["catalogue"]),mp:ix(["paysdepressage"]),me:ix(["etatdudisque"]),mx:ix(["prixpaye"]),mv:ix(["valeurestimee"]),vc:ix(["visionnages"])};
   if(I.t<0)throw 0;
-  const g=(r,k)=>I[k]<0?"":String(r[I[k]]||"").replace(/^'(?=[=+\-@\t\r])/,"");const byId=new Map(D.map(x=>[x.id,x]));const canonical=x=>[(x.k||"f"),sk(x.t),x.k==="m"||x.k==="b"?key(x.r):"",x.y||""].join("|");const byCanonical=new Map(D.map(x=>[canonical(x),x]));let add=0,upd=0;const batch=[];
-  rows.slice(1).forEach(r=>{const t=cl(g(r,"t"));if(!t)return;const y=pi(g(r,"y"));const ks=/s[ée]rie/i.test(g(r,"k")),km=/musique/i.test(g(r,"k")),kb=/livre/i.test(g(r,"k"));let id=mkid(km||kb?t+" · "+cl(g(r,"r")):t,y)+(ks?"|s":km?"|m":kb?"|b":"");
+  const g=(r,k)=>I[k]<0?"":String(r[I[k]]||"").replace(/^'(?=[=+\-@\t\r])/,"");const build=()=>{const work=D.map(x=>({...x}));const byId=new Map(work.map(x=>[x.id,x]));const canonical=x=>[(x.k||"f"),sk(x.t),x.k==="m"||x.k==="b"?key(x.r):"",x.y||""].join("|");const byCanonical=new Map(work.map(x=>[canonical(x),x]));let add=0,upd=0;const batch=[],skipT=[],skipW=[];
+  rows.slice(1).forEach((r,ri)=>{if(r.length>H.length&&r.slice(H.length).some(v=>String(v).trim())){skipW.push(ri+2);return}const t=cl(g(r,"t"));if(!t){skipT.push(ri+2);return}const y=pi(g(r,"y"));const ks=/s[ée]rie/i.test(g(r,"k")),km=/musique/i.test(g(r,"k")),kb=/livre/i.test(g(r,"k"));let id=mkid(km||kb?t+" · "+cl(g(r,"r")):t,y)+(ks?"|s":km?"|m":kb?"|b":"");
    const f={id,t,r:cl(g(r,"r")),d:pi(g(r,"d")),g:cl(g(r,"g")),y,a:cl(g(r,"a")),s:supOf(g(r,"s")),p:cl(g(r,"p"))};{const vu=cl(g(r,"vu")),lo=cl(g(r,"lo")),ld=cl(g(r,"ld")),cm=g(r,"c").trim(),po=cl(g(r,"po")),ov=g(r,"ov").trim();if(vu)f.vu=vu;if(lo)f.l={n:lo,d:ld||today()};if(cm)f.c=cm;if(/souhait/i.test(g(r,"wl")))f.wl=1;if(po)f.pi=po;{const ib=cl(g(r,"isbn"));if(ib)f.isbn=ib}{const sg=cl(g(r,"sg"));if(sg)f.sg=sg}{const mc=cl(g(r,"mc")),mp=cl(g(r,"mp")),me=cl(g(r,"me")),mx=nuM(g(r,"mx")),mv=nuM(g(r,"mv"));if(mc)f.cat=mc;if(mp)f.pay=mp;if(me)f.etat=me;if(mx!==undefined)f.pp=mx;if(mv!==undefined)f.vl=mv}{const vc=parseInt(cl(g(r,"vc")),10);if(vc>1)f.vc=vc}if(ov)f.ov=ov;{const dd=Date.parse(cl(g(r,"da")));if(dd)f.da=dd}if(ks){f.k="s";const a=pi(g(r,"ns")),b=pi(g(r,"ne")),c=pi(g(r,"sw"));if(a)f.ns=a;if(b)f.ne=b;if(c)f.sw=c;const owned=cl(g(r,"owned")),oe=pi(g(r,"oe")),se=cl(g(r,"se"));if(owned)f.seasonsOwned=owned.split(",").map(Number).filter(Number.isFinite);{const nb=g(r,"nbo").trim();if(nb!==""&&!f.seasonsOwned&&/^\d+$/.test(nb))f.ownedSeasons=+nb}if(oe)f.ownedEpisodes=oe;if(se){try{f.seasonEpisodes=JSON.parse(se)}catch(e){}}const et=pi(g(r,"et"));if(et)f.episodesTotal=et;}if(km)f.k="m";if(kb)f.k="b";normSeasons(f)}
    const n=pn(g(r,"n")),old=byId.get(id)||byCanonical.get(canonical(f));if(old)f.id=old.id;
    if(old){if(n===undefined&&old.n!==undefined)f.n=old.n;if(old.v)f.v=old.v;const imported=Object.fromEntries(Object.entries(f).filter(([k,v])=>k==="id"||(v!==""&&v!==undefined&&v!==null)));Object.assign(old,imported);if(n!==undefined)old.n=n;batch.push(old);upd++}
-   else{if(n!==undefined)f.n=n;D.push(f);byId.set(f.id,f);byCanonical.set(canonical(f),f);batch.push(f);add++}});
-  const okW=await putMany(batch);if(!okW){await resyncD();$("sgs").textContent="Import NON enregistré (erreur de stockage) : ta collection est restée telle qu'avant. Libère de l'espace puis réessaie."}else{lists();draw();$("sgs").textContent="Import terminé : "+add+" ajouté"+(add>1?"s":"")+", "+upd+" mis à jour."}}
+   else{if(n!==undefined)f.n=n;work.push(f);byId.set(f.id,f);byCanonical.set(canonical(f),f);batch.push(f);add++}});return{batch,add,upd,skipT,skipW}};
+  const pv=build();if(!pv.add&&!pv.upd){$("sgs").textContent="Rien à importer : aucune ligne exploitable. Rien n'a été modifié.";return}
+  const rg=a=>a.slice(0,5).join(", ")+(a.length>5?"…":""),pl=a=>a.length>1?"s":"",pb=[];if(pv.skipT.length)pb.push(pv.skipT.length+" sans titre (rangée"+pl(pv.skipT)+" "+rg(pv.skipT)+")");if(pv.skipW.length)pb.push(pv.skipW.length+" avec trop de colonnes, donc décalée"+pl(pv.skipW)+" (rangée"+pl(pv.skipW)+" "+rg(pv.skipW)+")");
+  if(!confirm("Import du fichier : "+(rows.length-1)+" ligne"+(rows.length>2?"s":"")+" lue"+(rows.length>2?"s":"")+".\n\n• "+pv.add+" à ajouter\n• "+pv.upd+" à mettre à jour"+(pb.length?"\n• IGNORÉES : "+pb.join(" ; "):"")+"\n\nUne copie de secours est faite avant. Continuer ?")){$("sgs").textContent="Import annulé : rien n'a été modifié.";return}
+  if(!(await snap("avant import"))&&!confirm("La copie de secours n'a pas pu être créée. Importer quand même ?"))return;
+  const R=build(),okW=await putMany(R.batch),ign=R.skipT.length+R.skipW.length;
+  if(!okW){await resyncD();$("sgs").textContent="Import NON enregistré (erreur de stockage) : ta collection est restée telle qu'avant. Libère de l'espace puis réessaie."}
+  else{await resyncD();$("sgs").textContent="Import terminé : "+R.add+" ajouté"+(R.add>1?"s":"")+", "+R.upd+" mis à jour"+(ign?", "+ign+" ignorée"+(ign>1?"s":"")+" (détail annoncé avant l'import)":"")+"."}}
  catch(e){$("sgs").textContent="Fichier illisible : il faut un CSV avec au moins une colonne « Titre »."}};
 $("clr").onclick=async()=>{if(!D.length)return;const sy=!!(window.MTSync&&MTSync.active&&MTSync.active());
  if(!confirm(sy?"Vider toute la collection ? Elle sera AUSSI supprimée sur tes autres appareils synchronisés. Une version de secours est gardée sur cet appareil.":"Vider toute la collection de cet appareil ? Une version de secours sera gardée."))return;

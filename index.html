@@ -54,10 +54,11 @@
 <div id="syo" hidden><div class="row"><button id="syn" class="pri" style="flex:1">Synchroniser maintenant</button><button id="syx" style="flex:1">Se déconnecter</button></div></div>
 <div id="sys" class="hint"></div></div></details>
 <details class="acc" id="acS"><summary>💾 Sauvegarder</summary><div class="accb">
-<p class="hint">Ta collection vit dans la mémoire de ce navigateur : exporte un CSV de temps en temps.</p><p class="hint" id="bkh"></p>
-<div class="row"><button id="ex" style="flex:1">Exporter en CSV</button><button id="im" style="flex:1">Importer un CSV</button></div><input id="imf" type="file" accept=".csv,text/csv,text/plain,.txt" hidden></div></details>
+<p class="hint">Ta collection vit dans la mémoire de ce navigateur : exporte une sauvegarde de temps en temps. La « Sauvegarde complète (JSON) » ne perd rien et se restaure telle quelle ; le CSV sert surtout pour un tableur.</p><p class="hint" id="bkh"></p>
+<div class="row"><button id="ex" style="flex:1">Exporter en CSV</button><button id="im" style="flex:1">Importer un CSV</button></div><input id="imf" type="file" accept=".csv,text/csv,text/plain,.txt" hidden>
+<div class="row"><button id="exj" style="flex:1">Sauvegarde complète (JSON)</button><button id="imj" style="flex:1">Restaurer une sauvegarde</button></div><input id="imjf" type="file" accept=".json,application/json,text/plain" hidden></div></details>
 <details class="acc" id="acV"><summary>🕘 Versions de secours</summary><div class="accb">
-<p class="hint">Copies automatiques gardées sur cet appareil (5 max) : une par jour, et avant chaque import, vidage ou restauration.</p><div id="snl"></div></div></details>
+<p class="hint">Copies automatiques gardées sur cet appareil (les plus récentes seulement) : une par jour, et avant chaque import, vidage, restauration ou changement de compte.</p><div id="snl"></div></div></details>
 <details class="acc" id="acA"><summary>🖼️ Récupération des visuels et résumés</summary><div class="accb">
 <p class="hint">Complète les fiches de ta collection et de tes souhaits avec ce qui manque, sans jamais écraser ce que tu as saisi ou corrigé :<br>🎬 Films et séries : affiche, synopsis, genre, acteurs… (TMDB, clé requise)<br>📚 Livres : couverture, résumé, auteur, éditeur, pages (Google Livres, Open Library)<br>🎵 Musique : pochette, liste des titres, style (MusicBrainz, Cover Art Archive)<br>Un titre ambigu peut tomber sur la mauvaise fiche : relis après coup. Tu peux arrêter à tout moment, ce qui est déjà récupéré est gardé.</p>
 <div class="row"><button id="enb" class="pri" style="flex:1">Tout récupérer</button></div>
