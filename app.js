@@ -322,7 +322,7 @@ async function snapUI(){const a=((await sdb("readonly",x=>x.getAll()))||[]).sort
 $("snl").onclick=async e=>{const b=e.target.closest("[data-r]");if(!b)return;
  try{const x=await sdb("readonly",z=>z.get(+b.dataset.r));if(!x)return;const R=JSON.parse(x.data);const pb=restoreProblem(R,x);if(pb){$("sgs").textContent="Restauration impossible : cette copie est abîmée ("+pb+"). Ta collection actuelle n'a pas été modifiée.";return}
   if(!confirm("Restaurer cette version ?\n\nCette copie contient "+R.length+" fiche"+(R.length>1?"s":"")+" ; ta collection en a "+D.length+".\nL'état actuel sera gardé en secours."))return;
-  if(!(await snap("avant restauration"))&&!confirm("La copie de secours de l'état actuel n'a pas pu être créée. Restaurer quand même ?"))return;clean(R);R.forEach(normSeasons);R.forEach(normRestore);await idb("readwrite",z=>{z.clear();R.forEach(f=>z.put(f))});D=R;lists();draw();snapUI();$("sgs").textContent="Version restaurée : "+D.length+" lignes."}
+  if(!(await snap("avant restauration"))&&!confirm("ATTENTION : la copie de secours de l'état actuel n'a pas pu être créée.\n\nSi tu continues, tu ne pourras PAS revenir en arrière.\n\nRestaurer quand même ?"))return;clean(R);R.forEach(normSeasons);R.forEach(normRestore);await idb("readwrite",z=>{z.clear();R.forEach(f=>z.put(f))});D=R;lists();draw();snapUI();$("sgs").textContent="Version restaurée : "+D.length+" lignes."}
  catch(err){$("sgs").textContent="Restauration impossible : ta collection actuelle n'a pas été modifiée."}};
 /* ---------- réglages : récupération des visuels et résumés ---------- */
 const EN={v:{n:"Films et séries",w:3},b:{n:"Livres",w:2},m:{n:"Musique",w:1}};
@@ -1012,7 +1012,7 @@ $("imjf").onchange=async()=>{const file=$("imjf").files[0];$("imjf").value="";if
   const pb=restoreProblem(R,{n:env.count});if(pb)return stop("fichier abîmé ("+pb+").");
   const sy=!!(window.MTSync&&MTSync.active&&MTSync.active());
   if(!confirm("Restaurer cette sauvegarde ?\n\nLe fichier contient "+R.length+" fiche"+(R.length>1?"s":"")+" ; ta collection en a "+D.length+".\nL'état actuel sera gardé en secours."+(sy?"\n\nSi tu synchronises, les fiches absentes de cette sauvegarde seront supprimées sur tes autres appareils (une confirmation te sera redemandée).":"")))return;
-  if(!(await snap("avant restauration"))&&!confirm("La copie de secours de l'état actuel n'a pas pu être créée. Restaurer quand même ?"))return;
+  if(!(await snap("avant restauration"))&&!confirm("ATTENTION : la copie de secours de l'état actuel n'a pas pu être créée.\n\nSi tu continues, tu ne pourras PAS revenir en arrière.\n\nRestaurer quand même ?"))return;
   clean(R);R.forEach(normSeasons);R.forEach(normRestore);await idb("readwrite",z=>{z.clear();R.forEach(f=>z.put(f))});D=R;lists();draw();snapUI();sg.textContent="Sauvegarde restaurée : "+D.length+" fiche"+(D.length>1?"s":"")+"."}
  catch(e){sg.textContent="Restauration impossible : erreur de stockage. Ta collection actuelle n'a pas été modifiée."}};
 }
@@ -1045,7 +1045,7 @@ $("imf").onchange=async()=>{const file=$("imf").files[0];$("imf").value="";if(!f
   const pv=build();if(!pv.add&&!pv.upd){$("sgs").textContent="Rien à importer : aucune ligne exploitable. Rien n'a été modifié.";return}
   const rg=a=>a.slice(0,5).join(", ")+(a.length>5?"…":""),pl=a=>a.length>1?"s":"",pb=[];if(pv.skipT.length)pb.push(pv.skipT.length+" sans titre (rangée"+pl(pv.skipT)+" "+rg(pv.skipT)+")");if(pv.skipW.length)pb.push(pv.skipW.length+" avec trop de colonnes, donc décalée"+pl(pv.skipW)+" (rangée"+pl(pv.skipW)+" "+rg(pv.skipW)+")");
   if(!confirm("Import du fichier : "+(rows.length-1)+" ligne"+(rows.length>2?"s":"")+" lue"+(rows.length>2?"s":"")+".\n\n• "+pv.add+" à ajouter\n• "+pv.upd+" à mettre à jour"+(pb.length?"\n• IGNORÉES : "+pb.join(" ; "):"")+"\n\nUne copie de secours est faite avant. Continuer ?")){$("sgs").textContent="Import annulé : rien n'a été modifié.";return}
-  if(!(await snap("avant import"))&&!confirm("La copie de secours n'a pas pu être créée. Importer quand même ?"))return;
+  if(!(await snap("avant import"))&&!confirm("ATTENTION : la copie de secours n'a pas pu être créée.\n\nSi tu continues, tu ne pourras PAS revenir en arrière.\n\nImporter quand même ?"))return;
   const R=build(),okW=await putMany(R.batch),ign=R.skipT.length+R.skipW.length;
   if(!okW){await resyncD();$("sgs").textContent="Import NON enregistré (erreur de stockage) : ta collection est restée telle qu'avant. Libère de l'espace puis réessaie."}
   else{await resyncD();$("sgs").textContent="Import terminé : "+R.add+" ajouté"+(R.add>1?"s":"")+", "+R.upd+" mis à jour"+(ign?", "+ign+" ignorée"+(ign>1?"s":"")+" (détail annoncé avant l'import)":"")+"."}}
@@ -1071,6 +1071,8 @@ window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();ipr=e;const
 window.addEventListener("appinstalled",()=>{ipr=null;const b=$("instr");if(b)b.hidden=true});
 {const b=$("inst");if(b)b.onclick=async()=>{if(!ipr)return;try{ipr.prompt();await ipr.userChoice}catch(e){}ipr=null;$("instr").hidden=true}}
 if("serviceWorker"in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+const APP_VER="v70";   /* même numéro que le cache de sw.js (my-mediatheque-v70) : affiché en bas des Réglages pour savoir quelle version tourne */
+{const c=document.querySelector("p.cr");if(c)c.textContent+=" · version "+APP_VER}
 
 /* ---------- valeur de la collection (musique) ---------- */
 function valueHTML(C){if(typ!=="m")return"";const P=C.filter(x=>x.pp!=null),V=C.filter(x=>x.vl!=null);if(!P.length&&!V.length)return"";
