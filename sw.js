@@ -1,7 +1,7 @@
 /* My Mediatheque — cache limité à cette application */
-const CACHE = "my-mediatheque-v70";  // à incrémenter à chaque déploiement : les anciennes versions sont supprimées à l'activation
-// app.js et sync.js sont installés ensemble : jamais deux versions différentes mélangées hors ligne.
-const APP_SHELL = ["./", "./index.html", "./style.css", "./app.js", "./sync.js"];
+const CACHE = "my-mediatheque-v71";  // à incrémenter à chaque déploiement : les anciennes versions sont supprimées à l'activation
+// app.js, exchange.js, app-suite.js et sync.js sont installés ensemble : jamais deux versions différentes mélangées hors ligne.
+const APP_SHELL = ["./", "./index.html", "./style.css", "./app.js", "./exchange.js", "./app-suite.js", "./sync.js"];
 const OPTIONAL = ["./manifest.json", "./icon-192.png", "./icon-512.png"];
 const IMG_MAX = 250;       // nombre maximal d'affiches gardées pour le hors-ligne
 const NET_TIMEOUT = 4000;  // réseau trop lent : on sert la copie en cache
