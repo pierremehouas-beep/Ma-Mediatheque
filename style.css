@@ -735,6 +735,8 @@ input[type=search]::-webkit-search-cancel-button,input[type=search]::-webkit-sea
 :root[data-theme=hubert] header::after{content:"Comment est votre blanquette ?";position:absolute;left:0;right:0;bottom:0;height:22px;background:#2b1c14;color:#f3e9d2;text-align:center;font:400 12px/22px "American Typewriter","Courier New",Courier,monospace;letter-spacing:.08em;white-space:nowrap;overflow:hidden}
 :root[data-theme=hubert] header button:not(#hm){background:rgba(255,243,220,.2);border-color:rgba(255,243,220,.55);color:#fff3dc}
 :root[data-theme=hubert] header button.on:not(#hm),:root[data-theme=hubert] header button[aria-pressed=true]:not(#hm){background:#fbf5e6;border-color:#fbf5e6;color:#2b1c14}
+:root[data-theme=hubert] header .ddl button:not(#hm){background:transparent;border:0;color:var(--ink)}   /* menus déroulants (tri, filtres) : texte foncé sur le fond crème, comme dans les autres thèmes */
+:root[data-theme=hubert] header .ddl button[aria-pressed=true]:not(#hm){background:var(--fld);color:#d64a10;font-weight:700}
 :root[data-theme=hubert] #tb{background:#e4561c;border-top:2px solid #2b1c14;-webkit-backdrop-filter:none;backdrop-filter:none}
 :root[data-theme=hubert] #tb button:not(#add){color:#2b1c14}
 :root[data-theme=hubert] #tb button.on:not(#add){color:#fffaf0;font-weight:800}
