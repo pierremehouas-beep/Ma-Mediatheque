@@ -1,3 +1,5 @@
+/* image de fiche qui ne charge pas : on la retire (remplace l'ancien onerror="this.remove()" en ligne, incompatible avec une CSP stricte) */
+document.addEventListener("error",e=>{const t=e.target;if(t&&t.tagName==="IMG"&&t.hasAttribute("data-rm"))t.remove()},true);
 /* ---------- démarrage ---------- */
 (async()=>{
  try{db=await openDB()}catch(e){db=null;$("n").textContent="Stockage indisponible";const s=$("sgs");if(s)s.textContent="Attention : le navigateur ne permet pas d’ouvrir le stockage. Les modifications ne pourront pas être sauvegardées. Essaie un navigateur récent en HTTPS."}
@@ -14,7 +16,7 @@ window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();ipr=e;const
 window.addEventListener("appinstalled",()=>{ipr=null;const b=$("instr");if(b)b.hidden=true});
 {const b=$("inst");if(b)b.onclick=async()=>{if(!ipr)return;try{ipr.prompt();await ipr.userChoice}catch(e){}ipr=null;$("instr").hidden=true}}
 if("serviceWorker"in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
-const APP_VER="v74";   /* même numéro que le cache de sw.js (my-mediatheque-v74) : affiché en bas des Réglages pour savoir quelle version tourne */
+const APP_VER="v75";   /* même numéro que le cache de sw.js (my-mediatheque-v75) : affiché en bas des Réglages pour savoir quelle version tourne */
 {const c=document.querySelector("p.cr");if(c)c.textContent+=" · version "+APP_VER}
 
 /* ---------- valeur de la collection (musique) ---------- */
