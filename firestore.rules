@@ -1,4 +1,4 @@
-// PROPOSITION — NON DÉPLOYÉE. À coller dans Firebase Console > Firestore > Règles, après relecture.
+// À coller dans Firebase Console > Firestore > Règles, après relecture.
 // Modèle de données utilisé par sync.js : /users/{uid}/items/{id} avec les champs i (id fiche), u (horodatage), d (supprimée ?), j (fiche en JSON).
 // L'appli ne supprime jamais un document (elle écrit une « pierre tombale » d:true) : la suppression physique est donc refusée.
 rules_version = '2';
