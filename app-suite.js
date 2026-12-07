@@ -14,7 +14,7 @@ window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();ipr=e;const
 window.addEventListener("appinstalled",()=>{ipr=null;const b=$("instr");if(b)b.hidden=true});
 {const b=$("inst");if(b)b.onclick=async()=>{if(!ipr)return;try{ipr.prompt();await ipr.userChoice}catch(e){}ipr=null;$("instr").hidden=true}}
 if("serviceWorker"in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
-const APP_VER="v72";   /* même numéro que le cache de sw.js (my-mediatheque-v72) : affiché en bas des Réglages pour savoir quelle version tourne */
+const APP_VER="v73";   /* même numéro que le cache de sw.js (my-mediatheque-v73) : affiché en bas des Réglages pour savoir quelle version tourne */
 {const c=document.querySelector("p.cr");if(c)c.textContent+=" · version "+APP_VER}
 
 /* ---------- valeur de la collection (musique) ---------- */
@@ -63,11 +63,6 @@ dubRefresh();dcbRefresh();
   const b=e.target.closest&&e.target.closest(".inf[data-ip]");
   if(b){const t=document.getElementById(b.dataset.ip);if(!t)return;e.preventDefault();from=b;
    ipt.textContent=t.dataset.t||"Informations";ipb.innerHTML="";ipb.append(t.content.cloneNode(true));ip.hidden=false;ipb.scrollTop=0;return}
-  const c=e.target.closest&&e.target.closest("[data-copy]");
-  if(c){const pre=document.getElementById("ip-cfcode")||ipb.querySelector("pre");if(!pre)return;const txt=pre.textContent;
-   const ok=()=>{c.textContent="Code copié ✓";setTimeout(()=>{c.textContent="Copier le code du relais"},2000)};
-   const sel=()=>{try{const r=document.createRange();r.selectNodeContents(pre);const s=getSelection();s.removeAllRanges();s.addRange(r);c.textContent="Code sélectionné : fais « Copier »"}catch(x){}};
-   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(ok,sel);else sel();return}
   if(e.target===ip||e.target.id==="ipx")close()});
  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!ip.hidden){close();e.stopPropagation()}},true)}}
 

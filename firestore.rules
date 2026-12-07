@@ -1,4 +1,5 @@
-// À coller dans Firebase Console > Firestore > Règles, après relecture.
+// Règles de sécurité Firestore de Ma Médiathèque : ce sont celles qui sont déployées (Firebase Console > Firestore > Règles).
+// Ce fichier n'est qu'une copie : toute modification doit aussi être publiée à la main dans la console Firebase.
 // Modèle de données utilisé par sync.js : /users/{uid}/items/{id} avec les champs i (id fiche), u (horodatage), d (supprimée ?), j (fiche en JSON).
 // L'appli ne supprime jamais un document (elle écrit une « pierre tombale » d:true) : la suppression physique est donc refusée.
 rules_version = '2';

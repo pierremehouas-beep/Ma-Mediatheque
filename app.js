@@ -505,7 +505,7 @@ async function tmdb(q,y){const res=(await tget("/search/movie",{query:q,language
   try{const d=await tget("/movie/"+m.id,{language:"fr-FR",append_to_response:"credits"}),cr=d.credits||{};
    return{titre:d.title||m.title,titreOriginal:d.original_title||"",realisateur:(cr.crew||[]).filter(x=>x.job==="Director").map(x=>x.name).join(", "),duree:d.runtime||"",genre:(d.genres||[]).slice(0,3).map(x=>x.name).join(" / "),annee:(d.release_date||"").slice(0,4),acteurs:(cr.cast||[]).slice(0,5).map(x=>x.name).join(", "),production:(d.production_companies||[]).slice(0,3).map(x=>x.name).join(", ")||"—",affiche:d.poster_path||"",synopsis:d.overview||""}}
   catch(e){return{titre:m.title,titreOriginal:m.original_title||"",realisateur:"",duree:"",genre:"",annee:(m.release_date||"").slice(0,4),acteurs:"",production:"—",affiche:m.poster_path||"",synopsis:m.overview||""}}}))}
-/* Wikidata (sans clé, relais) : titres français ET originaux, films et séries */
+/* Wikidata (sans clé) : titres français ET originaux, films et séries */
 async function wget(p){const u=new URL("https://www.wikidata.org/w/api.php");Object.entries(Object.assign({format:"json",origin:"*"},p)).forEach(([a,b])=>u.searchParams.set(a,b));
  return fj(u)}
 async function wiki(q,y,kind){const S=kind==="s",
@@ -744,15 +744,6 @@ async function scanCode(){if(bopen)return;bopen=true;
  }catch(e){if(!live())return;bsClose();msg(camErr(e))}}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function mbget(u,t=2){return fj(u,undefined,12000,t)}
-/* films / séries : code-barres -> titre du produit (UPCitemdb, gratuit sans compte, quota journalier) -> recherche normale */
-const cleanVT=v=>{let s=String(v).replace(/^\s*(movie|film|dvd|blu[ -]?ray|4k|uhd|ultra hd|video|vidéo)\s*[-–:|]\s*/i,"");
- s=s.replace(/[\[(][^\])]*[\])]/g," ").replace(/\b(blu[ -]?ray|dvd|4k|uhd|ultra hd|hd|steelbook|coffret|edition|édition|collector|widescreen|import|combo|disc|disque|digital copy|region\s*\d|vostfr|multilangues?)\b/gi," ").replace(/\b(19|20)\d{2}\b\s*$/,"").replace(/[-–:+|]+\s*$/,"").replace(/\s+/g," ").trim();
- return nice(s)};
-/* « Au Bout De La Nuit » / « AU BOUT DE LA NUIT » -> « Au bout de la nuit » (prudent : on ne touche pas aux titres qui ont déjà une casse normale) */
-const nice=s=>{s=String(s||"").trim();if(!s)return s;const w=s.split(" "),cap=x=>/^[A-ZÀ-ÖØ-Þ][a-zà-öø-ÿ'’]+$/.test(x);
- if(w.length>1&&s===s.toUpperCase()&&/[A-ZÀ-Þ]/.test(s))s=s.toLowerCase();
- else if(w.length>1&&w.every(x=>cap(x)||/^[a-zà-öø-ÿ'’]+$/.test(x)||/^\d+$/.test(x))&&w.filter(cap).length>=Math.ceil(w.length/2))s=w.map((x,k)=>k&&cap(x)?x.toLowerCase():x).join(" ");
- return s.charAt(0).toUpperCase()+s.slice(1)};
 async function lookupBC(c){if(typ==="b")return await lookupISBN(c);if(typ==="f"||typ==="s")return false;c=String(c).replace(/\D/g,"");$("sq").value=c;$("sc").innerHTML="";msg("Code "+c+" : recherche…");
  /* UPC (12) et EAN (13 avec 0 devant) sont le même code : on essaie les deux écritures */
  const vars=bcVars(c);

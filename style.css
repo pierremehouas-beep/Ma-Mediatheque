@@ -257,7 +257,6 @@ body[data-view=s] #az,body[data-view=t] #az,body[data-view=r] #az{display:none}
 .inf::after{content:"";position:absolute;inset:-12px}
 .inr{display:flex;align-items:center;flex-wrap:wrap;gap:2px 0}
 .ipb{font-size:15px;line-height:1.45}.ipb p{margin:8px 0}.ipb ol{margin:8px 0;padding-left:22px}.ipb li{margin:7px 0}
-.ipb pre.code{margin:10px 0;padding:10px;border-radius:10px;background:var(--fld);border:1px solid var(--fldb);font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;white-space:pre;overflow:auto;max-height:200px;user-select:text;-webkit-user-select:text}
 
 /* fiche : gros boutons du haut + détails repliables + saga */
 .b3{display:flex;gap:8px;margin:10px 0 6px}
