@@ -1,7 +1,7 @@
 /* My Mediatheque — cache limité à cette application */
-const CACHE = "my-mediatheque-v79";  // à incrémenter à chaque déploiement : les anciennes versions sont supprimées à l'activation
-// app.js, search.js, exchange.js, app-suite.js et sync.js sont installés ensemble : jamais deux versions différentes mélangées hors ligne.
-const APP_SHELL = ["./", "./index.html", "./style.css", "./app.js", "./search.js", "./exchange.js", "./app-suite.js", "./sync.js"];
+const CACHE = "my-mediatheque-v80";  // à incrémenter à chaque déploiement : les anciennes versions sont supprimées à l'activation
+// app.js, search.js, exchange.js, app-suite.js, doublons.js et sync.js sont installés ensemble : jamais deux versions différentes mélangées hors ligne.
+const APP_SHELL = ["./", "./index.html", "./style.css", "./app.js", "./search.js", "./exchange.js", "./app-suite.js", "./doublons.js", "./sync.js"];
 const OPTIONAL = ["./manifest.json", "./icon-192.png", "./icon-512.png"];
 const IMG_MAX = 400;       // nombre maximal d'images (affiches, pochettes, couvertures) gardées sur l'appareil
 // Hôtes d'images mis en cache : une pochette déjà vue s'affiche tout de suite. (Google Books n'en fait pas partie : il n'autorise pas la lecture croisée, on ne le touche pas.)

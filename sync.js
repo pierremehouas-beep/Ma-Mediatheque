@@ -40,6 +40,7 @@ function sane(rec) {
   for (const k of ["ns", "ne", "sw", "ownedSeasons", "ownedEpisodes", "episodesTotal"]) if (k in rec) { const v = nn(rec[k]); if (v === undefined) delete rec[k]; else rec[k] = v }
   if ("seasonsOwned" in rec) { if (Array.isArray(rec.seasonsOwned)) rec.seasonsOwned = rec.seasonsOwned.map(nn).filter(v => v !== undefined); else delete rec.seasonsOwned }
   if ("seasonEpisodes" in rec) { if (!Array.isArray(rec.seasonEpisodes)) delete rec.seasonEpisodes; else rec.seasonEpisodes = rec.seasonEpisodes.map(z => z && typeof z === "object" && !Array.isArray(z) ? Object.assign({}, z, { season: nn(z.season), episodes: nn(z.episodes) }) : null).filter(z => z && z.season !== undefined && z.episodes !== undefined) }
+  if ("eps" in rec) { const e = rec.eps; if (!e || typeof e !== "object" || Array.isArray(e)) delete rec.eps; else { const o = {}; for (const k of Object.keys(e)) { if (!/^\d{1,3}$/.test(k) || !Array.isArray(e[k])) continue; const a = [...new Set(e[k].filter(v => Number.isInteger(v) && v >= 1 && v <= 2000))].sort((p, q) => p - q); if (a.length) o[k] = a } if (Object.keys(o).length) rec.eps = o; else delete rec.eps } }   /* épisodes vus : {saison:[n° d'épisodes]}, jamais autre chose */
   return rec }
 
 /* ---------- réseau : connexion + Firestore ---------- */
@@ -83,7 +84,7 @@ async function token() {
   try { const j = await post(TOK, "grant_type=refresh_token&refresh_token=" + encodeURIComponent(rt), null, true); keep(j.id_token, j.refresh_token, j.user_id, j.expires_in); return idTok }
   catch (e) { if (e.code === 400) { logout(true); throw new Error("NOLOGIN") } throw e } }
 const fs = async (url, body) => post(url, body, { Authorization: "Bearer " + await token() });
-function logout(keepMail) { ["mt_sync_rt", "mt_sync_uid"].forEach(k => ls.del(k)); if (!keepMail) ls.del("mt_sync_mail"); idTok = ""; ui() }   /* le propriétaire et la mémoire des fiches restent : se reconnecter au même compte reprend là où on s'était arrêté */
+function logout(keepMail) { ["mt_sync_rt", "mt_sync_uid"].forEach(k => ls.del(k)); if (!keepMail) ls.del("mt_sync_mail"); idTok = ""; adminSeq++; adminOK = false; if (typeof applyAdmin === "function") applyAdmin(); ui() }   /* le propriétaire et la mémoire des fiches restent : se reconnecter au même compte reprend là où on s'était arrêté */
 
 async function pull(uid, last) {
   const out = []; let cur = null;                                         /* cur = curseur stable : [u, nom complet] du dernier document reçu */
@@ -102,6 +103,33 @@ async function pull(uid, last) {
     const nx = { u: page[page.length - 1].u, name: names[names.length - 1] };
     if (!nx.name || (cur && nx.name === cur.name)) throw new Error("Lecture bloquée (curseur inattendu) : réessaie plus tard.");   /* sécurité : jamais de boucle infinie */
     cur = nx } }
+
+
+/* ---------- administrateur (bouton « Partager ») ----------
+   Le statut est vérifié auprès du serveur à chaque lancement et n'est JAMAIS mémorisé sur l'appareil ni modifiable depuis l'interface :
+   1) l'identifiant du compte (UID) est relu par Firebase à partir du jeton de connexion (accounts:lookup), pas depuis le stockage local ;
+   2) le compte doit avoir sa fiche « admins/<UID> » dans Firestore, que les règles rendent lisible par son seul propriétaire et NON inscriptible depuis l'appli.
+   Pas connecté, hors ligne, fiche absente ou refusée : le bouton n'existe pas dans la page. */
+let adminOK = false;
+const isAdmin = () => adminOK === true;
+function applyAdmin() {
+  const box = g("acPb");
+  if (box) {
+    if (adminOK && !g("shw")) box.insertAdjacentHTML("afterbegin", '<div id="shw"><p class="hint">Envoie l\'appli à tes potes : ils l\'ouvrent, l\'ajoutent à l\'écran d\'accueil (sur Android ou PC : menu du navigateur → « Installer l\'application »), et c\'est parti.</p><div class="row"><button id="sh" class="pri" style="flex:1">Partager l\'appli</button></div></div>');
+    if (!adminOK && g("shw")) g("shw").remove() }
+  if (window.acpSync) window.acpSync() }
+let adminSeq = 0;
+async function checkAdmin() {
+  const my = ++adminSeq; let ok = false;
+  try {
+    if (ls.get("mt_sync_rt")) {
+      const t = await token(), lk = await post(AUTH + "lookup?key=" + KEY, { idToken: t }), uid = lk && lk.users && lk.users[0] && lk.users[0].localId;
+      if (typeof uid === "string" && /^[A-Za-z0-9]{10,64}$/.test(uid)) {
+        const r = await fetch(FS + "/admins/" + uid, { headers: { Authorization: "Bearer " + t } });
+        if (r.status === 200) { const j = await r.json(); ok = !!(j && typeof j.name === "string" && j.name.endsWith("/admins/" + uid) && j.fields && j.fields.role && j.fields.role.stringValue === "owner") } } }
+  } catch (e) { ok = false }
+  if (my !== adminSeq) return;                                              /* une vérification plus récente (ou une déconnexion) a pris le relais */
+  adminOK = ok && !!ls.get("mt_sync_rt"); applyAdmin() }
 
 /* ---------- synchronisation ---------- */
 const readAll = async () => (await idb("readonly", s => s.getAll())) || [];
@@ -215,20 +243,21 @@ const later = ms => { clearTimeout(tm); tm = setTimeout(run, ms) };
 function wire() {
   ui(); if (!g("syi")) return;
   const go = create => async () => { const m = g("sym").value.trim(), p = g("syp").value; if (!m || !p) { say("Entre ton email et ton mot de passe."); return }
-    say("Connexion…"); try { await login(m, p, create); g("syp").value = ""; ui(); run() } catch (e) { say(msg(e)) } };
+    say("Connexion…"); try { await login(m, p, create); g("syp").value = ""; ui(); run(); checkAdmin() } catch (e) { say(msg(e)) } };
   g("syi").onclick = go(false); g("syc").onclick = go(true);
   g("syf").onclick = async () => { const m = g("sym").value.trim(); if (!m) { say("Entre ton email dans le champ ci-dessus, puis touche « Mot de passe oublié »."); return }
     say("Envoi…"); try { await post(AUTH + "sendOobCode?key=" + KEY, { requestType: "PASSWORD_RESET", email: m }); say("Si ce compte existe, un mail de réinitialisation vient d'être envoyé (regarde aussi dans les spams).") } catch (e) { say(msg(e)) } };
   g("syn").onclick = () => run(true); g("syx").onclick = () => { logout(); say("Déconnecté. Ta collection reste sur cet appareil.") };
   if (ls.get("mt_sync_rt")) { const t = ls.get("mt_sync_mail"); say(t ? "Connecté : " + t : "Connecté.") } }
 wire();
+checkAdmin();
 let seen = ls.get("mt_chg");
 setInterval(() => { const c = ls.get("mt_chg"); if (c !== seen) { seen = c; later(4000) } }, 2500);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") later(800) });
-window.addEventListener("online", () => later(800));
+window.addEventListener("online", () => { later(800); if (!adminOK) checkAdmin() });
 setInterval(() => { if (document.visibilityState === "visible") later(0) }, 120000);
 later(2500);
 /* « vider la collection » voulu sur cet appareil : les suppressions sont envoyées aux autres appareils (la confirmation a déjà eu lieu côté appli) */
 const wipe = () => { ls.set("mt_sync_wipe", "1"); if (ls.get("mt_sync_wipe") !== "1") { say("Impossible de mémoriser la suppression : elle ne sera pas envoyée aux autres appareils."); return } later(300) };
-window.MTSync = { run, login, logout, wipe, active: () => !!ls.get("mt_sync_rt"), now: () => Date.now() + skew };   /* now : heure corrigée sur celle du serveur, utilisée pour dater les modifications */
+window.MTSync = { run, login, logout, wipe, admin: isAdmin, active: () => !!ls.get("mt_sync_rt"), now: () => Date.now() + skew };   /* now : heure corrigée sur celle du serveur, utilisée pour dater les modifications */
 })();

@@ -25,10 +25,12 @@ $("tks").onclick=()=>{const k=$("tk").value.trim();
 $("gbks").onclick=()=>{const k=$("gbk").value.trim();
  try{k?localStorage.setItem(GBK,k):localStorage.removeItem(GBK)}catch(e){$("sgs").textContent="Impossible d'enregistrer sur cet appareil.";return}
  $("sgs").textContent=k?"Clé Google Livres enregistrée.":"Clé Google Livres retirée.";$("gbk2").textContent=k?"Clé Google Livres enregistrée sur cet appareil.":"Pas de clé : l'appli utilise le quota partagé de Google (parfois saturé).";};
-$("sh").onclick=async()=>{const base=/^https?:$/.test(location.protocol)?location.origin+location.pathname.replace(/index\.html$/,""):"https://pierremehouas-beep.github.io/Ma-Mediatheque/",
+const shareApp=async()=>{if(!(window.MTSync&&MTSync.admin&&MTSync.admin()))return;   /* réservé à l'administrateur vérifié par le serveur */
+const base=/^https?:$/.test(location.protocol)?location.origin+location.pathname.replace(/index\.html$/,""):"https://pierremehouas-beep.github.io/Ma-Mediatheque/",
  full="My Mediatheque : catalogue tes films, séries, albums et livres, gratuit et sans compte. Ouvre ce lien sur ton smartphone ou ton PC, puis ajoute l'appli à ton écran d'accueil (iPhone : Partager → « Sur l'écran d'accueil » ; Android et PC : menu du navigateur → « Installer l'application ») :\n"+base;
  try{if(navigator.share){await navigator.share({title:"My Mediatheque",text:full});return}}catch(e){if(e&&e.name==="AbortError")return}
  try{await navigator.clipboard.writeText(full);$("sgs").textContent="Lien copié : colle-le dans un message."}catch(e){$("sgs").textContent="Lien à envoyer : "+base}};
+document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#sh"))shareApp()});
 const COLS=["Titre","Réalisateur","Durée (min)","Genre","Année de sortie","Acteurs principaux","Support","Maison de production","Note","Vu le","Prêté à","Prêté le","Commentaire","Liste","Affiche","Synopsis","Type","Saisons","Épisodes","Saisons vues","Saisons possédées","Épisodes possédés","Détail épisodes par saison","Total épisodes","ISBN","Nb saisons possédées","Ajouté le","Saga","Catalogue","Pays de pressage","État du disque","Prix payé","Valeur estimée","Visionnages"];
 const cell=v=>{v=String(v===undefined||v===null?"":v);if(/^[=+\-@\t\r]/.test(v))v="'"+v;return /[;"\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
 async function out(name,text,type){const js=type==="json";const blob=new Blob([js?text:"\uFEFF"+text],{type:js?"application/json":"text/csv;charset=utf-8"});const file=new File([blob],name,{type:js?"application/json":"text/csv"});

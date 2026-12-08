@@ -13,11 +13,13 @@ document.addEventListener("error",e=>{const t=e.target;if(t&&t.tagName==="IMG"&&
 
 /* ---------- installation (Android / PC) : le bouton n'apparaît que si le navigateur la propose ---------- */
 let ipr=null;
-window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();ipr=e;const b=$("instr");if(b)b.hidden=false});
-window.addEventListener("appinstalled",()=>{ipr=null;const b=$("instr");if(b)b.hidden=true});
-{const b=$("inst");if(b)b.onclick=async()=>{if(!ipr)return;try{ipr.prompt();await ipr.userChoice}catch(e){}ipr=null;$("instr").hidden=true}}
+/* accordéon « Installer / Partager » : visible seulement s'il a quelque chose à montrer (installation possible, ou bouton Partager de l'administrateur) */
+window.acpSync=()=>{const p=$("acP"),i=$("instr");if(!p)return;const sh=!!$("shw");p.hidden=!(sh||(i&&!i.hidden));const m=p.querySelector("summary");if(m)m.textContent=sh?"📤 Partager":"📲 Installer l'appli"};
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();ipr=e;const b=$("instr");if(b)b.hidden=false;acpSync()});
+window.addEventListener("appinstalled",()=>{ipr=null;const b=$("instr");if(b)b.hidden=true;acpSync()});
+{const b=$("inst");if(b)b.onclick=async()=>{if(!ipr)return;try{ipr.prompt();await ipr.userChoice}catch(e){}ipr=null;$("instr").hidden=true;acpSync()}}
 if("serviceWorker"in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
-const APP_VER="v79";   /* même numéro que le cache de sw.js (my-mediatheque-v79) : affiché en bas des Réglages pour savoir quelle version tourne */
+const APP_VER="v80";   /* même numéro que le cache de sw.js (my-mediatheque-v80) : affiché en bas des Réglages pour savoir quelle version tourne */
 {const c=document.querySelector("p.cr");if(c)c.textContent+=" · version "+APP_VER}
 
 /* ---------- valeur de la collection (musique) ---------- */

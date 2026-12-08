@@ -1,0 +1,13 @@
+A AJOUTER dans tes règles Firestore (onglet Règles), à l'intérieur de
+  match /databases/{database}/documents { ... }
+à côté de ta règle users/{uid}/items existante (ne rien supprimer) :
+
+    match /admins/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow list, create, update, delete: if false;
+    }
+
+Puis, dans Firestore > Données : créer la collection  admins
+  ID du document = TON UID (Authentication > Utilisateurs > colonne « UID utilisateur »)
+  champ  role  (string) = owner
+Sans ça, le bouton Partager reste caché pour tout le monde, toi compris (par sécurité).
