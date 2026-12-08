@@ -384,7 +384,9 @@ $("pcb").onclick=()=>setPinch(!pinchOn(),true);
 {let d="n";try{d=localStorage.getItem("mt_dens")||"n"}catch(e){}setDens(d,false);setPinch(pinchOn(),false)}
 /* ---------- tri / filtres ---------- */
 const lab=()=>$("s").value=="da"?(asc?"Anciens d'abord":"Récents d'abord"):($("s").value=="y"||$("s").value=="l"||$("s").value=="n")?(asc?"Croissant":"Décroissant"):(asc?"A → Z":"Z → A");
-$("q").oninput=draw;$("g").onchange=draw;$("s").onchange=()=>{asc=$("s").value!=="n"&&$("s").value!=="da";$("o").textContent=lab();draw()};
+/* recherche : un seul rendu après 150 ms de pause dans la frappe (la liste complète est lourde à redessiner) */
+const drawSoon=(()=>{let t=0;return()=>{clearTimeout(t);t=setTimeout(draw,150)}})();
+$("q").oninput=drawSoon;$("g").onchange=draw;$("s").onchange=()=>{asc=$("s").value!=="n"&&$("s").value!=="da";$("o").textContent=lab();draw()};
 $("o").onclick=()=>{asc=!asc;$("o").textContent=lab();draw()};
 /* menu « Trier » unique : choisir un critère ; retoucher le critère actif inverse le sens (réutilise le select et le bouton de sens existants) */
 {const tb=$("tri"),tm=$("trm");if(tb&&tm){
@@ -433,7 +435,7 @@ $("o").onclick=()=>{asc=!asc;$("o").textContent=lab();draw()};
  $("s").addEventListener("change",sched);sched()}}
 document.querySelectorAll(".chip[data-k]").forEach(b=>b.onclick=()=>{const k=b.dataset.k;sup.has(k)?sup.delete(k):sup.add(k);b.setAttribute("aria-pressed",sup.has(k));draw()});
 $("fb").onclick=()=>{const o=$("pn").hidden;$("pn").hidden=!o;$("fb").setAttribute("aria-expanded",o)};
-["du","dc","nm","st"].forEach(i=>$(i).onchange=draw);$("su").onchange=()=>{sup.clear();if($("su").value)sup.add($("su").value);draw()};["fr","fa"].forEach(i=>$(i).oninput=draw);
+["du","dc","nm","st"].forEach(i=>$(i).onchange=draw);$("su").onchange=()=>{sup.clear();if($("su").value)sup.add($("su").value);draw()};["fr","fa"].forEach(i=>$(i).oninput=drawSoon);
 $("rz").onclick=()=>{["du","dc","nm","fr","fa","q","g","su","st"].forEach(i=>$(i).value="");sup.clear();nn=false;dus.clear();dubRefresh();decs.clear();dcbRefresh();document.querySelectorAll(".chip[data-k]").forEach(b=>b.setAttribute("aria-pressed","false"));$("v").setAttribute("aria-pressed","false");draw()};
 $("v").onclick=()=>{nn=!nn;$("v").setAttribute("aria-pressed",nn);draw()};
 /* ---------- retrait + annulation ---------- */

@@ -8,7 +8,8 @@ document.addEventListener("error",e=>{const t=e.target;if(t&&t.tagName==="IMG"&&
   bad.forEach(f=>{for(const m of sn){const o=m.get(f.id);if(o&&typeof o.n==="number"&&o.n>=0&&o.n<=5){f.n=o.n;ok++;break}}});
   quiet=1;await putMany(bad);quiet=0;alert("Réparation des notes : "+ok+" notes retrouvées sur "+bad.length+" abîmées."+(ok<bad.length?" Les autres sont à refaire, ou réimporte ton dernier CSV (réglages).":""))}}catch(e){quiet=0}
  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
- lists();draw();try{const a=(await sdb("readonly",z=>z.getAll()))||[];if(D.length&&(!a.length||Date.now()-Math.max(...a.map(z=>z.id))>864e5))snap("auto")}catch(e){}})();
+ lists();draw();try{let ids;try{ids=(await sdb("readonly",z=>z.getAllKeys()))||[]}catch(e){ids=((await sdb("readonly",z=>z.getAll()))||[]).map(z=>z.id)}   /* clés seules : léger. Repli sur l'ancienne lecture si le navigateur ne sait pas */
+  if(D.length&&(!ids.length||Date.now()-Math.max(...ids)>864e5))setTimeout(()=>snap("auto"),6000)}catch(e){}})();   /* copie automatique différée de 6 s : elle ne concurrence plus l'affichage au lancement */
 
 /* ---------- installation (Android / PC) : le bouton n'apparaît que si le navigateur la propose ---------- */
 let ipr=null;
@@ -16,7 +17,7 @@ window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();ipr=e;const
 window.addEventListener("appinstalled",()=>{ipr=null;const b=$("instr");if(b)b.hidden=true});
 {const b=$("inst");if(b)b.onclick=async()=>{if(!ipr)return;try{ipr.prompt();await ipr.userChoice}catch(e){}ipr=null;$("instr").hidden=true}}
 if("serviceWorker"in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
-const APP_VER="v75";   /* même numéro que le cache de sw.js (my-mediatheque-v75) : affiché en bas des Réglages pour savoir quelle version tourne */
+const APP_VER="v77";   /* même numéro que le cache de sw.js (my-mediatheque-v77) : affiché en bas des Réglages pour savoir quelle version tourne */
 {const c=document.querySelector("p.cr");if(c)c.textContent+=" · version "+APP_VER}
 
 /* ---------- valeur de la collection (musique) ---------- */
