@@ -89,5 +89,6 @@ function wire() {
   state() }
 if (typeof document !== "undefined" && document.getElementById) wire();
 
-window.MTDiscogs = { ready, byBarcode, search, release, msgOf, _map: map, _mapAll: mapAll, _tracks: tracks, _price: price, _support: support, _url: url };
+async function identity() { const j = await get("/oauth/identity", {}, 10000, 0), u = clean(j && j.username); if (!u) throw Object.assign(new Error("identité"), { shape: 1 }); return u }
+window.MTDiscogs = { ready, byBarcode, search, release, msgOf, get, identity, _map: map, _mapAll: mapAll, _tracks: tracks, _price: price, _support: support, _url: url };
 })();

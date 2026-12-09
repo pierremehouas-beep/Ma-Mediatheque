@@ -244,7 +244,7 @@ test("index.html : réglages Discogs, fenêtre d'aide, script chargé, sans doub
   const ids = [...HTML.matchAll(/ id="([^"]+)"/g)].map(m => m[1]), dup = ids.filter((v, i) => ids.indexOf(v) !== i); assert.deepEqual(dup, []);
 });
 test("sw.js : discogs.js mis en cache, nouvelle version, tous les fichiers du cache existent", () => {
-  assert.match(SW, /"\.\/discogs\.js"/); assert.match(SW, /my-mediatheque-v81/); assert.match(rd("app-suite.js"), /APP_VER="v81"/);
+  assert.match(SW, /"\.\/discogs\.js"/); assert.match(SW, /my-mediatheque-v82/); assert.match(rd("app-suite.js"), /APP_VER="v82"/);
   const shell = [...SW.matchAll(/"\.\/([^"]+)"/g)].map(m => m[1]).filter(f => f && !f.endsWith("/")); for (const f of shell) assert.ok(fs.existsSync(path.join(ROOT, f)), f + " manquant");
   assert.ok(!/api\.discogs\.com/.test(SW.replace(/\/\/.*$/gm, "")), "le service worker ne met pas Discogs en cache");
 });
