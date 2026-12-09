@@ -90,7 +90,9 @@ async function find(q,y,au){const my=++fseq,ms2=t=>{if(my===fseq)msg(t)},sh2=(a,
  if(typ==="m"&&/^[\d\s-]{8,16}$/.test(q)&&ean(q.replace(/\D/g,""))){await lookupBC(q);return}
  if(typ==="m"&&/^[\d\s-]{8,16}$/.test(q)&&ean(q.replace(/\D/g,""))){lookupBC(q);return}
  ms2("Recherche en cours…");$("sc").innerHTML="";
- if(typ==="m"){let a;try{a=await mbz(q,y,au)}catch(e){ms2("Recherche impossible ("+netMsg(e)+") : remplis la fiche à la main.");return}sh2(a,"MusicBrainz");return}
+ if(typ==="m"){let a=[],er=null;try{a=await mbz(q,y,au)}catch(e){er=e}
+  if(!a.length&&window.MTDiscogs&&MTDiscogs.ready()){try{a=await MTDiscogs.search((au?au+" ":"")+q)}catch(e){er=er||e}}   /* Discogs prend le relais (optionnel, avec jeton) */
+  if(!a.length&&er){ms2("Recherche impossible ("+netMsg(er)+") : remplis la fiche à la main.");return}sh2(a,a.length&&a[0]._dg?"Discogs":"MusicBrainz");return}
  let a=[],src="",te=null;
  if(tkey()){try{a=await(typ==="s"?tmdbTv:tmdb)(q,y);src="TMDB"}catch(e){a=[];te=e}}
  if(!a.length){try{a=await wiki(q,y,typ==="s"?"s":"f");src="Wikidata"}catch(e){ms2("Recherche impossible ("+netMsg(e)+") : remplis la fiche à la main.");return}}

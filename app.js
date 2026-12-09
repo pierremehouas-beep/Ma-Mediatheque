@@ -477,8 +477,9 @@ $("tu").onclick=async()=>{if(!undo)return;const f=undo;if(!(await put(f))){alert
 const msg=t=>{$("sm").textContent=t||""};
 let cur={},editingId=null;
 function editItem(f){editingId=f.id;$("fR").placeholder=typ==="s"?"Créateur":typ==="m"?"Artiste":typ==="b"?"Auteur":"Réalisateur";$("fD").placeholder=typ==="s"?"Durée d'un épisode (min)":typ==="b"?"Nombre de pages":"Durée (min)";cur={pi:f.pi||"",ov:f.ov||"",seasonEpisodes:f.seasonEpisodes||null,isbn:f.isbn||""};$("fO").value=f.ov||"";$("synS").textContent="";$("fT").value=f.t||"";$("fR").value=f.r||"";$("fY").value=f.y||"";$("fD").value=f.d||"";$("fG").value=f.g||"";$("fA").value=f.a||"";$("fP").value=f.p||"";{const sv=(i,v)=>{const e=$(i);if(e)e.value=v==null?"":v};sv("fMc",f.cat);sv("fMp",f.pay);sv("fMe",f.etat);sv("fMx",f.pp);sv("fMv",f.vl)}$("fSg").value=f.sg||"";$("fNs").value=f.ns||"";$("fNe").value=f.ne||"";if(SUP.includes(f.s))$("fS").value=f.s;$("manual").open=true;$("manual").hidden=false;$("ad").hidden=false;$("ad").querySelector("h2").textContent="Modifier la fiche";$("fok").textContent="Enregistrer les modifications";seasonEditor(f);coverUI(true);msg("Modifie les champs puis enregistre.");}
-function fill(c){cur={pi:c.affiche||"",ov:c.synopsis||"",seasonEpisodes:c.seasonEpisodes||null,isbn:c.isbn||""};$("fO").value=c.synopsis||"";$("fT").value=c.titre||"";$("fR").value=c.realisateur||"";$("fY").value=c.annee||"";$("fD").value=c.duree||"";$("fG").value=c.genre||"";$("fA").value=c.acteurs||"";$("fP").value=c.production||"";$("fSg").value=c.saga||"";$("fNs").value=c.saisons||"";$("fNe").value=c.episodes||"";if(SUP.includes(c.support))$("fS").value=c.support;if(typ==="s")seasonEditor({seasonEpisodes:c.seasonEpisodes});coverUI(true);
+function fill(c){cur={pi:c.affiche||"",ov:c.synopsis||"",seasonEpisodes:c.seasonEpisodes||null,isbn:c.isbn||""};$("fO").value=c.synopsis||"";$("fT").value=c.titre||"";$("fR").value=c.realisateur||"";$("fY").value=c.annee||"";$("fD").value=c.duree||"";$("fG").value=c.genre||"";$("fA").value=c.acteurs||"";$("fP").value=c.production||"";{const sv=(i,v)=>{const e=$(i);if(e&&v)e.value=v};sv("fMc",c.cat);sv("fMp",c.pays)}$("fSg").value=c.saga||"";$("fNs").value=c.saisons||"";$("fNe").value=c.episodes||"";if(SUP.includes(c.support))$("fS").value=c.support;if(typ==="s")seasonEditor({seasonEpisodes:c.seasonEpisodes});coverUI(true);
  if(typ==="m"&&!c.synopsis&&(c.affiche||"").startsWith("mb:")){const pi=c.affiche;$("synS").textContent="Récupération des titres…";mbTracks(pi.slice(3)).then(t=>{if(cur.pi!==pi)return;if(t&&!$("fO").value.trim()){$("fO").value=t;cur.ov=t;$("synS").textContent="Titres récupérés sur MusicBrainz."}else $("synS").textContent=""}).catch(()=>{if(cur.pi===pi)$("synS").textContent=""})}
+ if(typ==="m"&&!c.synopsis&&c._dg&&window.MTDiscogs){const me=cur;$("synS").textContent="Récupération des titres…";MTDiscogs.release(c._dg).then(r=>{if(cur!==me)return;if(r.tracks&&!$("fO").value.trim()){$("fO").value=r.tracks;cur.ov=r.tracks}$("synS").textContent=((r.tracks?"Titres récupérés sur Discogs. ":"")+(r.price||"")).trim()}).catch(()=>{if(cur===me)$("synS").textContent=""})}
  if(typ==="b"&&!c.synopsis&&c.titre){const me=cur;$("synS").textContent="Recherche du résumé…";bookSyn(c.titre,c.realisateur||"",isbnNorm(c.isbn||"")).then(r=>{if(cur!==me)return;if(r.length&&!$("fO").value.trim()){$("fO").value=r[0].synopsis;cur.ov=r[0].synopsis;$("synS").textContent="Résumé récupéré ("+r[0].src+") : relis-le avant d'enregistrer."}else $("synS").textContent=r.length?"":"Pas de résumé trouvé : colle-le à la main."}).catch(()=>{if(cur===me)$("synS").textContent=""})}}
 function seasonEditor(f){ownN=(f&&f.id&&f.ownedSeasons!==undefined&&!Array.isArray(f.seasonsOwned))?f.ownedSeasons:null;seasonEditor0(f);ownUI()}
 const seasonChecked=(f,z,seasons)=>{if(Array.isArray(f.seasonsOwned))return f.seasonsOwned.includes(z.season);if(!f.id)return false;
@@ -490,7 +491,8 @@ function show(a,src,hdr){a=dedupC(a||[]);$("sc").innerHTML="";if(!a.length){msg(
  const note="Fiche proposée par "+src+" : relis-la avant d'ajouter.";
  if(a.length===1){pick(a[0],note);return}
  msg(hdr||"Plusieurs possibilités, touche la bonne :");
- a.forEach(c=>{const b=document.createElement("button");b.className="cd";b.textContent=(c.titre||"?")+(c.annee?" ("+c.annee+")":"")+(c.realisateur?" · "+c.realisateur:"")+(c.titreOriginal&&sk(c.titreOriginal)!==sk(c.titre)?" · « "+c.titreOriginal+" »":"")+ownMark(c);b.onclick=()=>pick(c,note);$("sc").append(b)})}
+ a.forEach(c=>{const b=document.createElement("button");b.className="cd";b.textContent=(c.titre||"?")+(c.annee?" ("+c.annee+")":"")+(c.realisateur?" · "+c.realisateur:"")+(c.titreOriginal&&sk(c.titreOriginal)!==sk(c.titre)?" · « "+c.titreOriginal+" »":"")+(c.detail?" · "+c.detail:"")+ownMark(c);b.onclick=()=>pick(c,note);$("sc").append(b)});dgMore(src)}
+function dgMore(src){if(typ!=="m"||String(src).indexOf("Discogs")>=0||!window.MTDiscogs||!MTDiscogs.ready())return;const q=($("sq").value||"").trim();if(!q)return;const b=document.createElement("button");b.className="cd";b.textContent="🔎 Chercher aussi sur Discogs";b.onclick=async()=>{msg("Discogs : recherche…");try{show(await MTDiscogs.search(q),"Discogs")}catch(e){msg("Discogs : "+MTDiscogs.msgOf(e))}};$("sc").append(b)}
 /* ---------- réseau : délai maximal, une relance, erreurs lisibles ---------- */
 let fseq=0;
 async function fj(u,o,ms,tries){tries=tries===undefined?1:tries;
@@ -516,7 +518,7 @@ function tmScore(q,names){const Q=sk(q);if(!Q)return 0;const qt=Q.split(" ");let
 function rank(q,y,names,yr,votes,pop,poster){let s=tmScore(q,names);
  if(y&&yr){const d=Math.abs(+yr-+y);s+=d===0?30:d===1?10:-15}
  return s+Math.min(15,Math.log10(1+(votes||0))*4)+Math.min(8,Math.log10(1+(pop||0))*3)+(poster?4:0)}
-const dedupC=a=>{const s=new Set();return a.filter(x=>{const k=sk(x.titre)+"|"+(x.annee||"")+"|"+sk(x.realisateur||"");if(s.has(k))return false;s.add(k);return true})};
+const dedupC=a=>{const s=new Set();return a.filter(x=>{const k=sk(x.titre)+"|"+(x.annee||"")+"|"+sk(x.realisateur||"")+"|"+sk(x.cat||"")+"|"+sk(x.pays||"");if(s.has(k))return false;s.add(k);return true})};
 function splitYear(q,y){const m=String(q).match(/^(.+?)\s*[(\[]\s*((?:19|20)\d{2})\s*[)\]]\s*$/);return m?[m[1].trim(),y||m[2]]:[q,y]}
 /* TMDB (clé perso dans les réglages) */
 const TK="mt_tmdb_key";
@@ -773,10 +775,12 @@ async function mbget(u,t=2){return fj(u,undefined,12000,t)}
 async function lookupBC(c){if(typ==="b")return await lookupISBN(c);if(typ==="f"||typ==="s")return false;c=String(c).replace(/\D/g,"");$("sq").value=c;$("sc").innerHTML="";msg("Code "+c+" : recherche…");
  /* UPC (12) et EAN (13 avec 0 devant) sont le même code : on essaie les deux écritures */
  const vars=bcVars(c);
+ let dgE="";   /* Discogs (optionnel, seulement avec un jeton) : essayé d'abord, MusicBrainz reste le plan B */
+ if(window.MTDiscogs&&MTDiscogs.ready()){try{const d=await MTDiscogs.byBarcode(vars);if(d.length){show(d,"Discogs (code-barres)");return true}dgE="empty"}catch(e){dgE=MTDiscogs.msgOf(e)}}
  try{let rs=[];
   for(const v of vars){const u=new URL("https://musicbrainz.org/ws/2/release/");u.searchParams.set("query",'barcode:"'+v+'"');u.searchParams.set("fmt","json");u.searchParams.set("limit","8");
    rs=(await mbget(u)).releases||[];if(rs.length)break;await sleep(1100)}
-  if(!rs.length){msg("Code "+c+" absent de MusicBrainz (fréquent sur les éditions rares) : cherche par titre.");return false}
+  if(!rs.length){msg("Code "+c+" absent de MusicBrainz"+(dgE==="empty"?" et de Discogs":dgE?" ("+dgE+")":"")+" (fréquent sur les éditions rares) : cherche par titre.");return false}
   const fm=x=>{const f=((x.media||[])[0]||{}).format||"";return/vinyl|12"|7"|10"/i.test(f)?"Vinyle":/cass/i.test(f)?"K7":/digital/i.test(f)?"MP3":"CD"},seenRG=new Set(),a=[];
   for(const x of rs){const g=x["release-group"]&&x["release-group"].id;if(g&&seenRG.has(g))continue;if(g)seenRG.add(g);
    a.push({titre:x.title,realisateur:(x["artist-credit"]||[]).map(z=>z.name).join(", "),annee:(x.date||"").slice(0,4),affiche:g?"mb:"+g:"",support:fm(x),genre:"",production:((x["label-info"]||[])[0]||{}).label?((x["label-info"]||[])[0].label.name||""):"",duree:"",acteurs:"",synopsis:"",g})}
