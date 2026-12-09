@@ -50,11 +50,18 @@ function tracks(tl) {
   if (groups.length < 2 || rows.some(r => !grp(r.p))) return rows.map(r => r.t).join("\n");
   return groups.map(g => "## " + g + "\n" + rows.filter(r => grp(r.p) === g).map(r => r.t).join("\n")).join("\n") }
 
-function price(st) {
-  const lp = st && st.lowest_price, v = lp && typeof lp === "object" ? Number(lp.value) : Number(lp), n = Number(st && st.num_for_sale) || 0;
-  if (!isFinite(v) || v <= 0 || !n) return "";
-  const c = lp && lp.currency && lp.currency !== "EUR" ? " " + lp.currency : " €";
-  return "Prix le plus bas en vente sur Discogs : " + v.toFixed(2).replace(".", ",") + c + " (" + n + " offre" + (n > 1 ? "s" : "") + "), à titre indicatif." }
+const eur = (v, cur) => v.toFixed(2).replace(".", ",") + (cur && cur !== "EUR" ? " " + cur : " €");
+/* fourchette selon l'état du disque : Discogs ne publie le prix de vente le plus HAUT nulle part ; la suggestion par état (Poor → Mint) est la meilleure estimation disponible.
+   Elle n'existe que pour les comptes dont les réglages vendeur sont remplis : sinon rien n'est affiché. */
+function range(sg) {
+  if (!sg || typeof sg !== "object") return null; const v = []; let cur = "";
+  for (const k of Object.keys(sg)) { const e = sg[k], x = e && typeof e === "object" ? Number(e.value) : NaN; if (isFinite(x) && x > 0) { v.push(x); cur = cur || (e.currency || "") } }
+  return v.length >= 2 ? { min: Math.min(...v), max: Math.max(...v), currency: cur || "EUR" } : null }
+function price(st, sg) {
+  const lp = st && st.lowest_price, v = lp && typeof lp === "object" ? Number(lp.value) : Number(lp), n = Number(st && st.num_for_sale) || 0, r = range(sg), o = [];
+  if (isFinite(v) && v > 0 && n) o.push("Prix le plus bas en vente sur Discogs : " + eur(v, lp && lp.currency) + " (" + n + " offre" + (n > 1 ? "s" : "") + ").");
+  if (r && r.max > r.min) o.push("Estimation selon l'état : de " + eur(r.min, r.currency) + " à " + eur(r.max, r.currency) + ".");
+  return o.length ? o.join(" ") + " À titre indicatif." : "" }
 
 /* ---------- appels réseau ---------- */
 async function byBarcode(codes) {
@@ -68,7 +75,8 @@ async function search(q) {
 async function release(id) {
   id = Number(id); if (!ready() || !Number.isInteger(id) || id <= 0) return { tracks: "", price: "" };
   const d = await get("/releases/" + id, {}, 12000, 1);
-  let p = ""; try { p = price(await get("/marketplace/stats/" + id, { curr_abbr: "EUR" }, 8000, 0)) } catch (e) { /* facultatif */ }
+  const [st, sg] = await Promise.all([get("/marketplace/stats/" + id, { curr_abbr: "EUR" }, 8000, 0).catch(() => null), get("/marketplace/price_suggestions/" + id, {}, 8000, 0).catch(() => null)]);   /* facultatifs */
+  let p = ""; try { p = price(st, sg) } catch (e) { p = "" }
   return { tracks: tracks(d && d.tracklist), price: p } }
 
 /* ---------- Réglages : jeton personnel ---------- */
@@ -90,5 +98,5 @@ function wire() {
 if (typeof document !== "undefined" && document.getElementById) wire();
 
 async function identity() { const j = await get("/oauth/identity", {}, 10000, 0), u = clean(j && j.username); if (!u) throw Object.assign(new Error("identité"), { shape: 1 }); return u }
-window.MTDiscogs = { ready, byBarcode, search, release, msgOf, get, identity, _map: map, _mapAll: mapAll, _tracks: tracks, _price: price, _support: support, _url: url };
+window.MTDiscogs = { ready, byBarcode, search, release, msgOf, get, identity, _map: map, _mapAll: mapAll, _tracks: tracks, _price: price, _range: range, _support: support, _url: url };
 })();

@@ -71,8 +71,13 @@ test("liste des titres : par face, par disque, simple, vide", () => {
 });
 test("prix : indicatif, jamais inventé", () => {
   const p = env({ token: TOKEN, net: () => ({}) }).ctx.MTDiscogs._price;
-  assert.match(p({ lowest_price: { value: 24.5, currency: "EUR" }, num_for_sale: 3 }), /24,50 € \(3 offres\), à titre indicatif/);
+  assert.match(p({ lowest_price: { value: 24.5, currency: "EUR" }, num_for_sale: 3 }), /24,50 € \(3 offres\)\. À titre indicatif/);
   assert.match(p({ lowest_price: { value: 9, currency: "USD" }, num_for_sale: 1 }), /9,00 USD \(1 offre\)/);
+  const SG = { "Mint (M)": { currency: "EUR", value: 58 }, "Near Mint (NM or M-)": { currency: "EUR", value: 41.2 }, "Very Good Plus (VG+)": { currency: "EUR", value: 30 }, "Good (G)": { currency: "EUR", value: 12.5 }, "Poor (P)": { currency: "EUR", value: 6 } };
+  assert.equal(p({ lowest_price: { value: 24.5, currency: "EUR" }, num_for_sale: 3 }, SG), "Prix le plus bas en vente sur Discogs : 24,50 € (3 offres). Estimation selon l'état : de 6,00 € à 58,00 €. À titre indicatif.");
+  assert.equal(p(null, SG), "Estimation selon l'état : de 6,00 € à 58,00 €. À titre indicatif.");
+  assert.equal(p({ lowest_price: { value: 9, currency: "USD" }, num_for_sale: 1 }, { a: { currency: "USD", value: 3 }, b: { currency: "USD", value: 20 } }), "Prix le plus bas en vente sur Discogs : 9,00 USD (1 offre). Estimation selon l'état : de 3,00 USD à 20,00 USD. À titre indicatif.");
+  for (const bad of [null, {}, "x", { a: { value: 5 } }, { a: { value: 5 }, b: { value: 5 } }, { a: { value: "abc" }, b: { value: -1 } }, { a: null, b: 7 }]) assert.equal(p(null, bad), "", "fourchette invalide ignorée");
   for (const x of [null, {}, { lowest_price: null, num_for_sale: 0 }, { lowest_price: { value: 0 }, num_for_sale: 2 }, { lowest_price: { value: "abc" }, num_for_sale: 2 }, { lowest_price: { value: 5 }, num_for_sale: 0 }]) assert.equal(p(x), "");
 });
 test("code-barres : variantes essayées dans l'ordre, arrêt au premier résultat, jeton dans l'URL", async () => {
@@ -93,6 +98,17 @@ test("fiche détaillée : titres + prix ; le prix en échec n'empêche pas les t
   r = await e.ctx.MTDiscogs.release(1234567); assert.match(r.tracks, /Da Funk/); assert.equal(r.price, "");
   for (const bad of [0, -3, 1.5, "abc", NaN, null]) assert.deepEqual(J(await e.ctx.MTDiscogs.release(bad)), { tracks: "", price: "" });
   e = env({ token: TOKEN, net: () => { throw err(404) } }); await assert.rejects(() => e.ctx.MTDiscogs.release(9), { status: 404 });
+});
+test("fiche détaillée : prix le plus bas + fourchette selon l'état ; sans réglages vendeur, tout le reste marche", async () => {
+  const SG = { "Mint (M)": { currency: "EUR", value: 58 }, "Good (G)": { currency: "EUR", value: 12.5 }, "Poor (P)": { currency: "EUR", value: 6 } }, ST = { lowest_price: { value: 30, currency: "EUR" }, num_for_sale: 2 };
+  let e = env({ token: TOKEN, net: u => u.includes("/marketplace/stats/") ? ST : u.includes("/price_suggestions/") ? SG : REL });
+  let r = await e.ctx.MTDiscogs.release(1234567); assert.equal(r.price, "Prix le plus bas en vente sur Discogs : 30,00 € (2 offres). Estimation selon l'état : de 6,00 € à 58,00 €. À titre indicatif."); assert.match(r.tracks, /^## Face A/);
+  assert.ok(e.calls.some(c => /\/marketplace\/price_suggestions\/1234567\?token=/.test(c.u)));
+  e = env({ token: TOKEN, net: u => { if (u.includes("/price_suggestions/")) throw err(403); return u.includes("/marketplace/stats/") ? ST : REL } });
+  r = await e.ctx.MTDiscogs.release(1234567); assert.equal(r.price, "Prix le plus bas en vente sur Discogs : 30,00 € (2 offres). À titre indicatif."); assert.match(r.tracks, /Da Funk/);
+  e = env({ token: TOKEN, net: u => { if (u.includes("/marketplace/")) throw err(403); return REL } });
+  r = await e.ctx.MTDiscogs.release(1234567); assert.equal(r.price, ""); assert.match(r.tracks, /Da Funk/);
+  e = env({ token: TOKEN, net: u => u.includes("/price_suggestions/") ? SG : REL }); r = await e.ctx.MTDiscogs.release(1234567); assert.match(r.price, /^Estimation selon l'état : de 6,00 € à 58,00 €/);
 });
 test("messages d'erreur lisibles, sans jamais citer le jeton", () => {
   const M = env({ token: TOKEN, net: () => ({}) }).ctx.MTDiscogs, m = s => M.msgOf(err(s));
@@ -244,7 +260,7 @@ test("index.html : réglages Discogs, fenêtre d'aide, script chargé, sans doub
   const ids = [...HTML.matchAll(/ id="([^"]+)"/g)].map(m => m[1]), dup = ids.filter((v, i) => ids.indexOf(v) !== i); assert.deepEqual(dup, []);
 });
 test("sw.js : discogs.js mis en cache, nouvelle version, tous les fichiers du cache existent", () => {
-  assert.match(SW, /"\.\/discogs\.js"/); assert.match(SW, /my-mediatheque-v82/); assert.match(rd("app-suite.js"), /APP_VER="v82"/);
+  assert.match(SW, /"\.\/discogs\.js"/); assert.match(SW, /my-mediatheque-v83/); assert.match(rd("app-suite.js"), /APP_VER="v83"/);
   const shell = [...SW.matchAll(/"\.\/([^"]+)"/g)].map(m => m[1]).filter(f => f && !f.endsWith("/")); for (const f of shell) assert.ok(fs.existsSync(path.join(ROOT, f)), f + " manquant");
   assert.ok(!/api\.discogs\.com/.test(SW.replace(/\/\/.*$/gm, "")), "le service worker ne met pas Discogs en cache");
 });

@@ -19,7 +19,7 @@ window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();ipr=e;const
 window.addEventListener("appinstalled",()=>{ipr=null;const b=$("instr");if(b)b.hidden=true;acpSync()});
 {const b=$("inst");if(b)b.onclick=async()=>{if(!ipr)return;try{ipr.prompt();await ipr.userChoice}catch(e){}ipr=null;$("instr").hidden=true;acpSync()}}
 if("serviceWorker"in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
-const APP_VER="v82";   /* même numéro que le cache de sw.js (my-mediatheque-v82) : affiché en bas des Réglages pour savoir quelle version tourne */
+const APP_VER="v83";   /* même numéro que le cache de sw.js (my-mediatheque-v83) : affiché en bas des Réglages pour savoir quelle version tourne */
 {const c=document.querySelector("p.cr");if(c)c.textContent+=" · version "+APP_VER}
 
 /* ---------- valeur de la collection (musique) ---------- */

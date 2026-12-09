@@ -144,7 +144,7 @@ test("fenêtre : Discogs en erreur => message, rien modifié", async () => {
 });
 test("fichiers : import chargé, mis en cache, bouton présent, CSS de la fenêtre, jamais d'accès direct à la base", () => {
   const HTML = rd("index.html"), SW = rd("sw.js"), IM = rd("discogs-import.js");
-  assert.match(HTML, /<script src="\.\/discogs-import\.js" defer><\/script>/); assert.equal(HTML.split('id="dgi"').length - 1, 1); assert.match(SW, /"\.\/discogs-import\.js"/); assert.match(SW, /my-mediatheque-v82/);
-  assert.match(rd("style.css"), /#dpv,#dgv\{position:fixed/); assert.ok(!/indexedDB|idb\(|\.delete\(|D\.push|D\s*=/.test(IM.replace(/\/\*[\s\S]*?\*\//g, "")), "écriture uniquement via putMany");
+  assert.match(HTML, /<script src="\.\/discogs-import\.js" defer><\/script>/); assert.equal(HTML.split('id="dgi"').length - 1, 1); assert.match(SW, /"\.\/discogs-import\.js"/); assert.match(SW, /my-mediatheque-v83/);
+  assert.match(rd("style.css"), /#dpv,#dgv,#dnv\{position:fixed/); assert.ok(!/indexedDB|idb\(|\.delete\(|D\.push|D\s*=/.test(IM.replace(/\/\*[\s\S]*?\*\//g, "")), "écriture uniquement via putMany");
   const ids = [...HTML.matchAll(/ id="([^"]+)"/g)].map(m => m[1]); assert.deepEqual(ids.filter((v, i) => ids.indexOf(v) !== i), []);
 });
