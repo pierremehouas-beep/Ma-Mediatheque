@@ -268,10 +268,10 @@ function actList(){const el=$("rv"),A=actSet(rMonth).find(t=>t.id===rMode);if(!A
   +(n?'<ul class="rl">'+A.it.map(x=>{const k=x.k||"f";return'<li><button type="button" class="rr" data-y="'+k+'"'+(A.id==="add"?' data-rc="1"':"")+' aria-label="'+esc(x.t)+'"><span class="rth">'+(x.pi?'<img alt="" loading="lazy" data-rm="1" src="'+esc(pimg(x.pi,"w154"))+'">':'<span class="rtx">'+TI[k]+'</span>')+'</span><span class="ri"><b>'+esc(x.t)+'</b><em>'+esc(TI[k]+" "+[x.y,String(x.r||"").split(/[,;/]/)[0].trim()].filter(Boolean).join(" · "))+'</em><small>'+A.vb(x)+" "+fdm(A.dt(x))+'</small></span></button></li>'}).join("")+'</ul>':'<p class="rn">'+(cur?"Rien ce mois-ci pour l’instant.":"Rien ce mois-là.")+'</p>')+'</section>'}
 /* historique de « Mon activité » : un bloc par mois, les 6 compteurs, chacun ouvre sa liste */
 function actHist(){const el=$("rv"),oc=D.filter(x=>!x.wl),cur=today().slice(0,7),mk=ms=>{const d=new Date(ms);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")};
- let lo=cur;oc.forEach(x=>{const m=mk(dAdd(x));if(m<lo)lo=m;if(typeof x.vu==="string"&&/^\d{4}-\d{2}/.test(x.vu)){const v=x.vu.slice(0,7);if(v<lo)lo=v}});
- const ms=[];let y=+lo.slice(0,4),m=+lo.slice(5);while((y+"-"+String(m).padStart(2,"0"))<=cur&&ms.length<60){ms.push(y+"-"+String(m).padStart(2,"0"));if(++m>12){m=1;y++}}
+ const mset=new Set([cur]);oc.forEach(x=>{mset.add(mk(dAdd(x)));if(typeof x.vu==="string"&&/^\d{4}-\d{2}/.test(x.vu))mset.add(x.vu.slice(0,7))});
+ const ms=[...mset].filter(k=>k<=cur).sort().reverse();
  const SL={add:"Ajouts",f:"Films",s:"Séries",m:"Albums",b:"Livres"},mn=k=>new Date(+k.slice(0,4),+k.slice(5)-1,1).toLocaleDateString("fr-FR",{month:"long",year:"numeric"});
- const blocks=ms.reverse().map(k=>{const S=actSet(k);if(k!==cur&&!S.some(t=>t.it.length))return"";
+ const blocks=ms.map(k=>{const S=actSet(k);if(k!==cur&&!S.some(t=>t.it.length))return"";
   return'<section class="dl rs"><div class="dlh"><h2>'+esc(mn(k))+'</h2></div><div class="hmg">'+S.map(t=>'<button type="button" class="hmc" data-hm="'+k+'" data-act="'+t.id+'"'+(t.it.length?"":" disabled")+' aria-label="'+esc(t.lb+" "+mn(k)+" : "+t.it.length)+'"><b>'+t.it.length+'</b><span>'+SL[t.id]+'</span></button>').join("")+'</div></section>'}).join("");
  el.innerHTML='<div class="rh"><button type="button" class="dzb" data-go="h">‹ Accueil</button><h2>Mon activité</h2></div>'+blocks}
 function recents(){const el=$("rv");if(!el)return;if(rMode==="hist"){actHist();return}if(rMode){actList();return}

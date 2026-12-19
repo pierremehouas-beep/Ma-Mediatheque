@@ -763,3 +763,59 @@ input[type=search]::-webkit-search-cancel-button,input[type=search]::-webkit-sea
 .dgl{display:block;border:1px solid var(--line2);border-radius:10px;padding:8px;margin:6px 0}
 .dgo{width:100%;text-align:left;margin:2px 0}
 #xpt{flex:1;min-width:0}
+/* ---------- Soirée vote (onglet Ce soir) : couleurs et formes pilotées par le thème ---------- */
+:root{--vtr:10px;--vtc:50%;--vti:"🗳️";--vtred:#d63a30}
+.vtic::before{content:var(--vti)}
+.vtbtn{width:100%;margin-top:8px;min-height:48px;padding:0 14px;border-radius:var(--vtr);border:1px solid var(--gold);background:transparent;color:var(--gold);font:600 16px/1.2 -apple-system,system-ui,sans-serif}
+body[data-t="s"] #vtb,body[data-t="m"] #vtb,body[data-t="b"] #vtb{display:none}
+#vt{position:fixed;inset:0;z-index:22;background:rgba(0,0,0,.45);display:flex;align-items:flex-end}#vt[hidden]{display:none}
+#vt .sh{display:flex;flex-direction:column;height:92%;max-height:92%;overflow:hidden}
+.vtbd{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;padding-bottom:6px}
+.vtft{flex:none;padding-top:10px}.vtft .row{margin-top:6px}.vtft .row:first-child{margin-top:0}
+.vtp{margin:0 0 10px;color:var(--mut);font-size:14px;line-height:1.4}.vtp b{color:var(--ink)}
+.vts{margin:12px 0 6px;font:700 13px/1 -apple-system,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+.vtn{display:flex;gap:6px;margin-bottom:6px}.vtn input{flex:1;min-width:0}.vtn button{flex:none;min-height:0;width:44px}
+.vtlb{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut)}.vtlb input,.vtlb select{width:100%}
+.vtck{display:flex;align-items:flex-start;gap:10px;margin:14px 0 6px;font-size:14px;line-height:1.35;color:var(--ink)}.vtck input{flex:none;width:20px;height:20px;margin:1px 0 0;accent-color:var(--gold)}
+.vtsr{position:sticky;top:0;z-index:2;background:var(--sheet,var(--bg));padding-bottom:8px}.vtsr .row{margin-top:0;flex-wrap:nowrap}
+.vtl{list-style:none;margin:0;padding:0}
+.vtr{display:flex;align-items:center;gap:12px;width:100%;min-height:0;padding:8px 8px 8px 10px;border:0;border-bottom:1px solid var(--line2,var(--line));border-radius:var(--vtr);background:transparent;color:var(--ink);text-align:left}
+.vtr .ri small{color:var(--gold)}
+.vtm{flex:none;display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:var(--vtc);border:2px solid var(--mut);font-size:15px;line-height:1;color:transparent}
+.vtr[aria-pressed="true"]{background:var(--fld)}
+.vtr[aria-pressed="true"] .ri em,.vtr[aria-pressed="true"] .ri small{color:var(--ink)}
+.vtl.pk .vtr[aria-pressed="true"]{box-shadow:inset 4px 0 0 var(--gold)}
+.vtl.el .vtr[aria-pressed="true"]{box-shadow:inset 4px 0 0 var(--vtred)}
+.vtl.pk .vtr[aria-pressed="true"] .vtm{background:var(--gold);border-color:var(--gold);color:var(--bg)}
+.vtl.el .vtr[aria-pressed="true"] .vtm{background:var(--vtred);border-color:var(--vtred);color:#fff}
+.vtl.el .vtr[aria-pressed="true"] .ri b{text-decoration:line-through;opacity:.6}
+.vtw{text-align:center;padding-top:4px}
+.vtpo{display:block;width:150px;aspect-ratio:2/3;object-fit:cover;margin:0 auto 12px;border-radius:var(--vtr);border:1px solid var(--line);background:var(--ph)}
+.sh h2.vtt{margin:0 0 4px;font-size:24px;line-height:1.15;overflow-wrap:anywhere}.vtov{text-align:left}
+.vtdt{margin-top:8px;font-size:14px;color:var(--mut)}.vtdt summary{cursor:pointer;padding:6px 0}.vtpath{margin:6px 0 0;padding-left:18px;line-height:1.5}.vtpath b{color:var(--ink)}
+/* --- adaptation à chaque thème (Pop sombre = réglages ci-dessus ; Pop clair et Hubert reprennent leurs variables) --- */
+:root[data-theme=light]{--vtred:#c9302c}
+:root[data-theme=hubert]{--vtr:14px;--vtred:#b8321a}
+:root[data-theme=hubert] .vtbtn{border-width:2px}
+:root[data-theme=classiclight]{--vtr:10px;--vtred:#b5382c}
+:root[data-theme=classicdark]{--vtr:10px;--vtred:#cf4636}
+:root[data-theme=classiclight] .vtbtn,:root[data-theme=classicdark] .vtbtn{background:var(--card);border-color:var(--line);color:var(--gold)}
+:root[data-theme=mario]{--vtr:12px;--vti:"🍄";--vtred:#e0301f}
+:root[data-theme=mario] .vtbtn{background:#ffd400;color:#000;border:2px solid #000;box-shadow:0 3px 0 #000}
+:root[data-theme=mario] .vtm{border:2px solid #000;background:#fff;box-shadow:0 2px 0 #000}
+:root[data-theme=mario] .vtl.pk .vtr[aria-pressed="true"] .vtm{background:#ffd400;color:#000}
+:root[data-theme=mario] .vtl.el .vtr[aria-pressed="true"] .vtm{background:#e0301f;color:#fff}
+:root[data-theme=mario] .vtpo{border:2px solid #000;box-shadow:0 3px 0 #000}
+:root[data-theme=mario] .vtr{border-bottom:2px solid var(--line)}
+:root[data-theme=office]{--vtr:3px;--vtc:3px;--vti:"📎";--vtred:#c0392b}
+:root[data-theme=office] .vtbtn{background:#1f5fa8;color:#fff;border:0;border-bottom:3px solid #164a85}
+:root[data-theme=office] .vtl.pk .vtr[aria-pressed="true"] .vtm{color:#fff}
+:root[data-theme=office] .vtpo{box-shadow:0 2px 0 rgba(15,39,66,.14),0 1px 3px rgba(15,39,66,.18)}
+:root[data-theme=metalgear]{--vtr:8px;--vtc:6px;--vti:"📦";--vtred:#d23d2b}
+:root[data-theme=metalgear] .vtbtn{background:rgba(77,255,136,.08);border-color:#4dff88;color:#4dff88}
+:root[data-theme=metalgear] .vtl.pk .vtr[aria-pressed="true"] .vtm{color:#052412}
+:root[data-theme=metalgear] .vtl.pk .vtr[aria-pressed="true"]{box-shadow:inset 4px 0 0 #4dff88,0 0 0 1px rgba(77,255,136,.35)}
+:root[data-theme=batman]{--vtr:4px;--vtc:3px;--vti:"🦇";--vtred:#d63a30}
+:root[data-theme=batman] .vtbtn{border-bottom:3px solid #a88a00}
+:root[data-theme=batman] .vtl.pk .vtr[aria-pressed="true"] .vtm{color:#0a0a0b}
+:root[data-theme=batman] .vtpo{box-shadow:0 3px 0 #000,0 0 0 1px #2d313c}
