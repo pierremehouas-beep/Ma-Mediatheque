@@ -9,11 +9,16 @@
 
 /* ---------- logique pure (testée dans tests/test_vote.js) ---------- */
 const MAXP = 8, MINP = 2, MAXPER = 40;
-/* nombre de films à éliminer pour une liste de n, au taux pct % : au moins 2 par tour (pour ne pas traîner en fin de soirée),
-   et à 3 films ou moins le tour final désigne directement le gagnant ; jamais le dernier film */
-const elimCount = (n, pct) => { n = n | 0; if (n <= 1) return 0; if (n <= 3) return n - 1; const k = Math.max(2, Math.round(n * (+pct || 30) / 100)); return Math.min(k, n - 1) };
-/* nombres éliminés à chaque tour jusqu'au film final : [5, 4, 3, 3, 2, 1, ...] */
-const plan = (n, pct) => { const a = []; n = n | 0; while (n > 1 && a.length < 200) { const k = elimCount(n, pct); a.push(k); n -= k } return a };
+/* UN TOUR = chaque participant élimine, à tour de rôle, le MÊME nombre de films (m). Le participant qui commence change à chaque tour.
+   m est calculé pour que le tour retire environ pct % de la liste, avec au moins 1 film par participant, sans jamais vider la liste.
+   Quand il reste moins de films que de participants, dernier tour : on élimine un film chacun, dans l'ordre, jusqu'à ce qu'il n'en reste qu'un. */
+const roundPlan = (n, pct, N, r) => {
+  n = n | 0; if (n <= 1) return null;
+  const order = Array.from({ length: N }, (_, i) => (i + r) % N);
+  if (n - 1 >= N) return { m: Math.max(1, Math.min(Math.floor((n - 1) / N), Math.round(n * (+pct || 30) / 100 / N))), order, final: false };
+  return { m: 1, order: order.slice(0, n - 1), final: true } };
+/* films retirés à chaque tour, jusqu'au film final : [9, 6, 6, 3, 2] */
+const plan = (n, pct, N) => { const out = []; let r = 0; n = n | 0; while (n > 1 && out.length < 200) { const p = roundPlan(n, pct, N, r++), k = p.m * p.order.length; out.push(k); n -= k } return out };
 /* noms propres : vides → « Joueur N », doublons → « Marc 2 » */
 const cleanNames = list => { const cnt = new Map(), out = [];
   list.forEach((raw, i) => { const n = String(raw == null ? "" : raw).replace(/\s+/g, " ").trim().slice(0, 20) || "Joueur " + (i + 1), b = n.toLowerCase(), c = (cnt.get(b) || 0) + 1; cnt.set(b, c); out.push(c > 1 ? n + " " + c : n) });
@@ -22,20 +27,24 @@ const cleanNames = list => { const cnt = new Map(), out = [];
 const buildPool = picks => { const by = new Map(), pool = [];
   picks.forEach((ids, p) => ids.forEach(id => { if (!by.has(id)) { by.set(id, []); pool.push(id) } const a = by.get(id); if (!a.includes(p)) a.push(p) }));
   return { pool, by } };
-const newState = (names, per, pct, avail) => ({ names, per, pct, avail: avail || [], phase: "pick", p: 0, picks: names.map(() => []), pool: [], by: new Map(), turn: 0, hist: [] });
-const startVote = S => { const b = buildPool(S.picks); S.pool = b.pool.slice(); S.by = b.by; S.turn = 0; S.hist = []; S.phase = S.pool.length > 1 ? "vote" : "win"; return S };
-/* une élimination : exactement k films distincts, tous encore en lice ; sinon refusée sans rien changer */
+const newState = (names, per, pct, avail) => ({ names, per, pct, avail: avail || [], phase: "pick", p: 0, picks: names.map(() => []), pool: [], by: new Map(), round: 0, slot: 0, cur: null, hist: [] });
+const quota = S => S.cur ? S.cur.m : 0;                       /* films que le participant en cours doit éliminer */
+const who = S => S.cur ? S.cur.order[S.slot] : -1;            /* indice du participant en cours */
+const startVote = S => { const b = buildPool(S.picks); S.pool = b.pool.slice(); S.by = b.by; S.round = 0; S.slot = 0; S.hist = [];
+  S.cur = roundPlan(S.pool.length, S.pct, S.names.length, 0); S.phase = S.cur ? "vote" : "win"; return S };
+/* une élimination : exactement m films distincts, tous encore en lice ; sinon refusée sans rien changer */
 const eliminate = (S, ids) => {
-  if (!S || S.phase !== "vote") return false;
-  const k = elimCount(S.pool.length, S.pct), set = new Set(ids);
-  if (ids.length !== k || set.size !== k || ![...set].every(id => S.pool.includes(id))) return false;
-  S.hist.push({ pool: S.pool.slice(), turn: S.turn, ids: [...set], who: S.turn % S.names.length });
-  S.pool = S.pool.filter(id => !set.has(id)); S.turn++;
-  if (S.pool.length <= 1) S.phase = "win";
+  if (!S || S.phase !== "vote" || !S.cur) return false;
+  const m = S.cur.m, set = new Set(ids);
+  if (ids.length !== m || set.size !== m || ![...set].every(id => S.pool.includes(id))) return false;
+  S.hist.push({ pool: S.pool.slice(), round: S.round, slot: S.slot, cur: S.cur, ids: [...set], who: who(S) });
+  S.pool = S.pool.filter(id => !set.has(id)); S.slot++;
+  if (S.pool.length <= 1) { S.phase = "win"; return true }
+  if (S.slot >= S.cur.order.length) { S.round++; S.slot = 0; S.cur = roundPlan(S.pool.length, S.pct, S.names.length, S.round) }
   return true };
-const undoElim = S => { const h = S && S.hist.pop(); if (!h) return false; S.pool = h.pool; S.turn = h.turn; S.phase = "vote"; return true };
+const undoElim = S => { const h = S && S.hist.pop(); if (!h) return false; S.pool = h.pool; S.round = h.round; S.slot = h.slot; S.cur = h.cur; S.phase = "vote"; return true };
 
-if (typeof module !== "undefined" && module.exports) module.exports = { elimCount, plan, cleanNames, buildPool, newState, startVote, eliminate, undoElim, MAXP, MINP, MAXPER };
+if (typeof module !== "undefined" && module.exports) module.exports = { roundPlan, plan, cleanNames, buildPool, newState, quota, who, startVote, eliminate, undoElim, MAXP, MINP, MAXPER };
 if (typeof document === "undefined") return;
 
 /* ---------- interface ---------- */
@@ -53,8 +62,8 @@ const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { c
 
 /* films qui peuvent entrer dans la soirée : jamais les souhaits ni les films prêtés ; en option, les mêmes réglages que « Tire-moi un film » */
 function eligible(useFilters) {
-  const du = +$("sdu").value || 0, g = $("sgn").value, nv = $("sst").value === "nv", dir = key($("sdir").value.trim()), act = key($("sact").value.trim());
-  return D.filter(x => (x.k || "f") === "f" && !x.wl && !x.l && (!useFilters || ((!nv || !seen(x)) && (!du || (x.d && x.d < du)) && (!g || String(x.g || "").split(" / ").includes(g)) && (!dir || key(x.r).includes(dir)) && (!act || key(x.a).includes(act))))) }
+  const du = +$("sdu").value || 0, nv = $("sst").value === "nv", dir = key($("sdir").value.trim()), act = key($("sact").value.trim());
+  return D.filter(x => (x.k || "f") === "f" && !x.wl && !x.l && (!useFilters || ((!nv || !seen(x)) && (!du || (x.d && x.d < du)) && (!sgnSet.size || String(x.g || "").split(" / ").some(t => sgnSet.has(t))) && (!dir || key(x.r).includes(dir)) && (!act || key(x.a).includes(act))))) }
 
 function ensure() {
   if (ov) return;
@@ -72,11 +81,11 @@ function showSetup() {
   S = null; sel = new Set(); q = "";
   const rows = cfg.names.map((n, i) => '<div class="vtn"><input class="vtnm" data-i="' + i + '" maxlength="20" placeholder="Prénom ' + (i + 1) + '" autocomplete="off" value="' + esc(n) + '"><button type="button" data-vt="rm" data-i="' + i + '" aria-label="Retirer ce participant"' + (cfg.names.length <= MINP ? " disabled" : "") + '>×</button></div>').join("");
   screen(IC + "Soirée vote",
-    '<p class="vtp">Chacun choisit ses films dans ta vidéothèque, puis on élimine à tour de rôle jusqu’au dernier.</p>'
+    '<p class="vtp">Chacun choisit ses films dans ta vidéothèque, puis on élimine par tours : à chaque tour, tout le monde élimine le même nombre de films, chacun son tour, jusqu’au dernier.</p>'
     + '<h3 class="vts">Participants</h3>' + rows
     + '<button type="button" data-vt="add"' + (cfg.names.length >= MAXP ? " disabled" : "") + '>+ Ajouter un participant</button>'
     + '<div class="gr"><label class="vtlb">Films par personne<input id="vtper" type="number" inputmode="numeric" min="1" max="' + MAXPER + '" value="' + cfg.per + '"></label>'
-    + '<label class="vtlb">Rythme (éliminés par tour)<select id="vtpct">' + [[20, "posé"], [30, "normal"], [40, "rapide"], [50, "express"]].map(([p, l]) => '<option value="' + p + '"' + (p === cfg.pct ? " selected" : "") + '>' + p + " % · " + l + '</option>').join("") + '</select></label></div>'
+    + '<label class="vtlb">Rythme (liste retirée par tour)<select id="vtpct">' + [[20, "posé"], [30, "normal"], [40, "rapide"], [50, "express"]].map(([p, l]) => '<option value="' + p + '"' + (p === cfg.pct ? " selected" : "") + '>' + p + " % · " + l + '</option>').join("") + '</select></label></div>'
     + '<label class="vtck"><input type="checkbox" id="vtflt"' + (cfg.flt ? " checked" : "") + '><span>Appliquer les réglages de Ce soir (durée, genre, statut, réalisateur, acteur)</span></label>'
     + '<p class="vtp" id="vtinfo"></p>',
     '<button type="button" class="pri" data-vt="go" ' + BIG + '>Commencer les sélections</button>');
@@ -86,7 +95,7 @@ function info() {
   const el = $("vtinfo"); if (!el) return;
   const avail = eligible(cfg.flt).length, per = Math.min(Math.max(1, cfg.per | 0), MAXPER, avail || 1), max = Math.min(per * cfg.names.length, avail);
   el.innerHTML = avail < 2 ? "<b>Seulement " + plural(avail, "film") + " disponible</b> : assouplis les réglages de Ce soir ou décoche la case ci-dessus."
-    : "<b>" + plural(avail, "film") + "</b> disponible" + (avail > 1 ? "s" : "") + " (souhaits et films prêtés exclus). Jusqu’à <b>" + max + "</b> en jeu, environ " + plural(plan(max, cfg.pct).length, "tour") + " d’élimination." }
+    : "<b>" + plural(avail, "film") + "</b> disponible" + (avail > 1 ? "s" : "") + " (souhaits et films prêtés exclus). Jusqu’à <b>" + max + "</b> en jeu, environ " + plural(plan(max, cfg.pct, cfg.names.length).length, "tour") + " d’élimination." }
 
 /* ----- 2. sélections ----- */
 function showPick() {
@@ -106,24 +115,27 @@ function updPick() {
 
 /* ----- 3. éliminations ----- */
 function showVote() {
-  const n = S.pool.length, k = elimCount(n, S.pct), who = S.names[S.turn % S.names.length], last = S.hist[S.hist.length - 1];
-  const recap = last ? '<p class="vtp">Tour précédent : <b>' + esc(S.names[last.who]) + "</b> a éliminé " + last.ids.map(id => "« " + esc((film(id) || {}).t || "?") + " »").join(", ") + ".</p>" : "";
-  screen(IC + "Tour " + (S.turn + 1),
+  const last = S.hist[S.hist.length - 1];
+  const recap = last ? '<p class="vtp">Juste avant : <b>' + esc(S.names[last.who]) + "</b> a éliminé " + last.ids.map(id => "« " + esc((film(id) || {}).t || "?") + " »").join(", ") + ".</p>" : "";
+  screen(IC + "Tour " + (S.round + 1),
     '<div class="vtsr">' + recap + '<p class="vtp" id="vtcnt"></p></div><ul class="vtl el" id="vtl">'
     + sortT(S.pool).map(id => { const f = film(id); if (!f) return ""; const by = (S.by.get(id) || []).map(i => esc(S.names[i])).join(", ");
       return '<li><button type="button" class="vtr" data-vt="tog" data-id="' + esc(id) + '" aria-pressed="' + sel.has(id) + '">' + thumb(f) + '<span class="ri"><b>' + esc(f.t) + '</b><em>' + esc(meta(f)) + '</em><small>Choisi par ' + by + '</small></span><span class="vtm" aria-hidden="true">✕</span></button></li>' }).join("") + "</ul>",
     '<div class="row"><button type="button" data-vt="undo" aria-label="Annuler la dernière élimination"' + (S.hist.length ? "" : " disabled") + ' style="flex:none;min-height:52px">↩︎</button><button type="button" class="pri" data-vt="elim" id="vtok" style="flex:1;min-height:52px;font-size:17px">Éliminer</button></div>');
   updVote() }
 function updVote() {
-  const n = S.pool.length, k = elimCount(n, S.pct), who = S.names[S.turn % S.names.length], c = $("vtcnt"), ok = $("vtok"), left = plan(n, S.pct).length;
-  if (c) c.innerHTML = "<b>" + esc(who) + "</b>, élimine <b>" + plural(k, "film") + "</b> · <b>" + sel.size + "/" + k + "</b> · " + n + " en lice, encore environ " + plural(left, "tour") + "." + (n - k === 1 ? " <b>Dernier tour : il n’en restera qu’un !</b>" : "");
-  if (ok) { ok.disabled = sel.size !== k; ok.textContent = k > 1 ? "Éliminer ces " + k + " films" : "Éliminer ce film" } }
+  const n = S.pool.length, m = quota(S), c = $("vtcnt"), ok = $("vtok"), N = S.cur.order.length, left = plan(n, S.pct, S.names.length).length;
+  const lastOne = S.slot === N - 1 && n - m === 1 || (S.cur.final && S.slot === N - 1);
+  if (c) c.innerHTML = "<b>" + esc(S.names[who(S)]) + "</b>, élimine <b>" + plural(m, "film") + "</b> · <b>" + sel.size + "/" + m + "</b><br>"
+    + (S.cur.final ? "Tour final : un film chacun, jusqu’au dernier." : "Tour " + (S.round + 1) + " : chacun élimine " + plural(m, "film") + " (" + (S.slot + 1) + "/" + N + ")")
+    + " · " + n + " en lice, encore environ " + plural(left, "tour") + "." + (lastOne ? " <b>Dernière élimination : il n’en restera qu’un !</b>" : "");
+  if (ok) { ok.disabled = sel.size !== m; ok.textContent = m > 1 ? "Éliminer ces " + m + " films" : "Éliminer ce film" } }
 
 /* ----- 4. le gagnant ----- */
 function showWin(watched) {
   const f = film(S.pool[0]); if (!f) { showSetup(); return }
   const by = (S.by.get(f.id) || []).map(i => esc(S.names[i])).join(", "), ovw = f.ov ? (f.ov.length > 280 ? f.ov.slice(0, 277) + "…" : f.ov) : "";
-  const path = S.hist.map((h, i) => "<li><b>Tour " + (i + 1) + " · " + esc(S.names[h.who]) + "</b> : " + h.ids.map(id => esc((film(id) || {}).t || "?")).join(", ") + "</li>").join("");
+  const path = S.hist.map(h => "<li><b>Tour " + (h.round + 1) + " · " + esc(S.names[h.who]) + "</b> : " + h.ids.map(id => esc((film(id) || {}).t || "?")).join(", ") + "</li>").join("");
   screen("🏆 On regarde…",
     '<div class="vtw">' + (f.pi ? '<img class="vtpo" alt="" data-rm="1" src="' + esc(pimg(f.pi, "w342")) + '">' : "") + '<h2 class="vtt">' + esc(f.t) + '</h2><p class="vtp">' + esc(meta(f)) + "</p>"
     + (by ? '<p class="vtp">Choisi par <b>' + by + "</b></p>" : "") + (ovw ? '<p class="vtp vtov">' + esc(ovw) + "</p>" : "")
@@ -162,7 +174,7 @@ function onClick(e) {
   else if (a === "rm") { if (cfg.names.length > MINP) { cfg.names.splice(+b.dataset.i, 1); showSetup() } }
   else if (a === "go") start();
   else if (a === "tog") {
-    const id = b.dataset.id, cap = S.phase === "vote" ? elimCount(S.pool.length, S.pct) : S.per;
+    const id = b.dataset.id, cap = S.phase === "vote" ? quota(S) : S.per;
     if (sel.has(id)) sel.delete(id); else if (sel.size < cap) sel.add(id); else { S.phase === "vote" ? updVote() : updPick(); const c = $("vtcnt"); if (c) c.innerHTML += " <b>Complet : décoche un film d’abord.</b>"; return }
     b.setAttribute("aria-pressed", String(sel.has(id))); S.phase === "vote" ? updVote() : updPick() }
   else if (a === "rand") { const free = shuffle(S.avail.filter(id => !sel.has(id))); while (sel.size < S.per && free.length) sel.add(free.pop()); pickList(); updPick() }

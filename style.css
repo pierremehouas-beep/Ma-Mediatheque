@@ -819,3 +819,7 @@ body[data-t="s"] #vtb,body[data-t="m"] #vtb,body[data-t="b"] #vtb{display:none}
 :root[data-theme=batman] .vtbtn{border-bottom:3px solid #a88a00}
 :root[data-theme=batman] .vtl.pk .vtr[aria-pressed="true"] .vtm{color:#0a0a0b}
 :root[data-theme=batman] .vtpo{box-shadow:0 3px 0 #000,0 0 0 1px #2d313c}
+/* ---------- genres à cocher (Collection + Ce soir) ---------- */
+.gr .ddi input{width:20px;height:20px;min-height:0;padding:0;flex:none;accent-color:var(--gold)}
+#pn .ddi input{accent-color:var(--gold)}
+.gnc{margin-left:auto;padding-left:10px;color:var(--mut);font-size:13px}
