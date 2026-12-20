@@ -162,17 +162,30 @@ async function patchBook(f){const t=f.t,au=f.r||"",n=f.isbn?isbnNorm(f.isbn):nul
  if(!hasTxt(f.ov)&&!p.ov){try{const r=await bookSyn(t,au,n);if(r.length)p.ov=r[0].synopsis}catch(e){}}
  return p}
 /* albums : MusicBrainz + Cover Art Archive (sans clé) — pochette, liste des titres, + style, année si vides */
-async function patchMusic(f){let rg=String(f.pi||"").startsWith("mb:")?f.pi.slice(3):"",p={};
- if(!rg||!hasTxt(f.g)||!hasTxt(f.y)){
-  let list=await mbz(f.t,f.y||"",f.r||"");
-  if(!list.length&&f.y){await sleep(1100);list=await mbz(f.t,"",f.r||"")}
-  const x=list.find(z=>tmScore(f.t,[z.titre])>=60&&(!f.r||tmScore(f.r,[z.realisateur])>=50));
-  if(x){const id=String(x.affiche).slice(3);
-   if(!rg)rg=id;
-   if(!f.pi&&await imgOK(pimg(x.affiche,"w154")))p.pi=x.affiche;
-   p.g=x.genre;p.y=+x.annee||""}}
- if(rg&&!hasTxt(f.ov)){try{await sleep(1100);const t=await mbTracks(rg);if(t)p.ov=t}catch(e){}}
+async function patchMusic(f){
+ const p={},have=k=>hasTxt(f[k])||hasTxt(p[k]);let rg=String(f.pi||"").startsWith("mb:")?f.pi.slice(3):"",bc=[],merr=null;
+ /* 1. Discogs (si le jeton est enregistré) : liste des titres, année, style ; le bon pressage quand le disque est dans ta collection Discogs */
+ const DG=window.MTDiscogsFill;
+ if(DG&&DG.ready()&&(!have("ov")||!have("y")||!have("g"))){
+  try{const d=await DG.info(f);if(d){if(!have("ov")&&d.ov)p.ov=d.ov;if(!have("y")&&d.y)p.y=d.y;if(!have("g")&&d.g)p.g=d.g;bc=d.bc||[]}}catch(e){DG.fail(e)}}
+ /* 2. MusicBrainz + Cover Art Archive (sans clé) : pochette, et ce qui manque encore. Un code-barres Discogs, s'il y en a un, donne le bon disque */
+ try{
+  if(!rg||!f.pi||!have("g")||!have("y")){
+   let x=null;
+   for(const c of bc.slice(0,2)){const r=await mbBarcode(c);if(r){x=r;break}}
+   if(!x){const yr=f.y||p.y||"";let list=await mbz(f.t,yr,f.r||"");if(!list.length&&yr)list=await mbz(f.t,"",f.r||"");
+    x=list.find(z=>tmScore(f.t,[z.titre])>=60&&(!f.r||tmScore(f.r,[z.realisateur])>=50))}
+   if(x){if(!rg)rg=String(x.affiche).slice(3);
+    if(!f.pi&&await imgOK(pimg(x.affiche,"w154")))p.pi=x.affiche;
+    if(!have("g")&&x.genre)p.g=x.genre;if(!have("y")&&+x.annee)p.y=+x.annee}}
+ }catch(e){merr=e}
+ if(rg&&!have("ov")){try{const t=await mbTracks(rg);if(t)p.ov=t}catch(e){merr=merr||e}}
+ if(merr&&!Object.keys(p).length)throw merr;   /* rien gagné ET une erreur : on réessaiera, ce n'est pas « introuvable » */
  return p}
+/* MusicBrainz, par code-barres : renvoie le disque (avec son groupe de sorties) ou null */
+async function mbBarcode(code){const u=new URL("https://musicbrainz.org/ws/2/release/");u.searchParams.set("query",'barcode:"'+String(code).replace(/\D/g,"")+'"');u.searchParams.set("fmt","json");u.searchParams.set("limit","5");
+ const r=((await mbget(u)).releases||[]).find(x=>x["release-group"]&&x["release-group"].id);if(!r)return null;
+ return{titre:r.title,realisateur:(r["artist-credit"]||[]).map(a=>a.name).join(", "),annee:String((r["release-group"]["first-release-date"]||r.date||"")).slice(0,4),genre:"",affiche:"mb:"+r["release-group"].id}}
 /* une fiche : renvoie true (complétée), false (rien trouvé), null (erreur réseau, on pourra réessayer) */
 async function enrich(f,bulk){
  if(!bulk&&(f.k==="m"||f.k==="b"))return false;
@@ -361,10 +374,10 @@ async function runEnrich(kinds){
   if(todo.length)jobs.push({k,todo,i:0,done:0,ok:0,miss:0,err:0,run:0,stop:0,why:""});
   else notes.push(EN[k].n+" : rien à compléter"+(retry?"":" (ou déjà essayé : coche « Réessayer »)")+".")});
  if(!jobs.length){S.textContent=notes.join(" ");return}
- enBusy=true;enStop=false;const ids=["enb","enF","enB","enM"];ids.forEach(i=>$(i).disabled=true);$("enX").hidden=false;
+ enBusy=true;enStop=false;if(window.MTDiscogsFill)MTDiscogsFill.reset();const ids=["enb","enF","enB","enM"];ids.forEach(i=>$(i).disabled=true);$("enX").hidden=false;
  const show=()=>{S.textContent=jobs.map(j=>EN[j.k].n+" : "+j.done+" / "+j.todo.length).join(" · ")+"…"};show();
  const work=async j=>{while(!enStop&&!j.stop&&j.i<j.todo.length){const f=j.todo[j.i++],r=await enrich(f,1);j.done++;
-   if(r===null){j.err++;j.run++;const e=enrich.err;if(e&&e.status===401){j.stop=1;j.why="clé TMDB refusée"}else if(j.run>=4){j.stop=1;j.why=netMsg(e)}}
+   if(r===null){j.err++;j.run++;const e=enrich.err;if(e&&e.status===401){j.stop=1;j.why="clé TMDB refusée"}else if(j.run>=(j.k==="m"?8:4)){j.stop=1;j.why=netMsg(e)}else if(j.k==="m")await sleep(6000)}
    else{j.run=0;r?j.ok++:j.miss++}
    show();if(j.k==="m")await sleep(1100)}};
  try{await Promise.all(jobs.map(j=>Promise.all(Array.from({length:EN[j.k].w},()=>work(j)))))}
@@ -771,7 +784,13 @@ async function scanCode(){if(bopen)return;bopen=true;
   await launch(0);
  }catch(e){if(!live())return;bsClose();msg(camErr(e))}}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-async function mbget(u,t=2){return fj(u,undefined,12000,t)}
+/* MusicBrainz accepte environ 1 requête par seconde : toutes passent par UNE file d'attente (≥ 1,15 s d'écart) ; s'il répond « occupé » (503/429) ou ne répond pas, on patiente puis on réessaie (pendant une récupération en masse : jusqu'à 4 fois) */
+let mbLast=0,mbChain=Promise.resolve();
+function mbget(u,t=2){const run=async()=>{const max=enBusy?4:Math.min(1,t);
+  for(let i=0;;i++){const w=mbLast+1150-Date.now();if(w>0)await sleep(w);mbLast=Date.now();
+   try{return await fj(u,undefined,15000,0)}
+   catch(e){if(i<max&&(e&&(e.timeout||!e.status||e.status===429||e.status>=500))){await sleep(2500*(i+1));continue}throw e}}};
+ const p=mbChain.then(run,run);mbChain=p.catch(()=>{});return p}
 async function lookupBC(c){if(typ==="b")return await lookupISBN(c);if(typ==="f"||typ==="s")return false;c=String(c).replace(/\D/g,"");$("sq").value=c;$("sc").innerHTML="";msg("Code "+c+" : recherche…");
  /* UPC (12) et EAN (13 avec 0 devant) sont le même code : on essaie les deux écritures */
  const vars=bcVars(c);
