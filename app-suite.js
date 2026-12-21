@@ -19,7 +19,7 @@ window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();ipr=e;const
 window.addEventListener("appinstalled",()=>{ipr=null;const b=$("instr");if(b)b.hidden=true;acpSync()});
 {const b=$("inst");if(b)b.onclick=async()=>{if(!ipr)return;try{ipr.prompt();await ipr.userChoice}catch(e){}ipr=null;$("instr").hidden=true;acpSync()}}
 if("serviceWorker"in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
-const APP_VER="v87";   /* même numéro que le cache de sw.js (my-mediatheque-v87) : affiché en bas des Réglages pour savoir quelle version tourne */
+const APP_VER="v88";   /* même numéro que le cache de sw.js (my-mediatheque-v88) : affiché en bas des Réglages pour savoir quelle version tourne */
 {const c=document.querySelector("p.cr");if(c)c.textContent+=" · version "+APP_VER}
 
 /* ---------- valeur de la collection (musique) ---------- */
@@ -91,3 +91,30 @@ dubRefresh();dcbRefresh();
  document.addEventListener("pointerdown",e=>{const t=e.target;if(!ok(t)||!t.value)return;const r=t.getBoundingClientRect(),hit=t.tagName==="TEXTAREA"?(e.clientX>r.right-40&&e.clientY<r.top+40):e.clientX>r.right-40;if(!hit)return;
   e.preventDefault();e.stopPropagation();last=Date.now();t.value="";t.dispatchEvent(new Event("input",{bubbles:true}));t.dispatchEvent(new Event("change",{bubbles:true}));t.focus()},true);
  document.addEventListener("click",e=>{if(Date.now()-last<600&&ok(e.target)){e.preventDefault();e.stopPropagation()}},true)})();
+
+/* ---------- vraies durées des albums : ne remplit QUE le champ durée, et seulement s'il est vide ---------- */
+/* minutes d'un disque, ou 0 si une durée manque ou si le nombre de morceaux ne colle pas avec la fiche */
+function minutesAlbum(secs,n){return secs.length&&secs.every(s=>s>0)&&(!n||secs.length===n)?Math.round(secs.reduce((a,b)=>a+b,0)/60):0}
+const secDiscogs=tl=>(tl||[]).filter(x=>x&&x.type_!=="heading"&&x.type_!=="index"||x&&x.sub_tracks).flatMap(x=>x.sub_tracks&&x.sub_tracks.length?x.sub_tracks:[x]).map(x=>String(x.duration||"").split(":").reduce((t,v)=>t*60+(+v||0),0));
+async function dureeDiscogs(f,n){const G=window.MTDiscogs,F=window.MTDiscogsFill;if(!G||!G.ready()||!F)return 0;
+ await sleep(1100);const j=await G.get("/database/search",{release_title:f.t,artist:f.r,type:"release",per_page:10});
+ const e=F._pick(f,G._mapAll(j).map(m=>({id:m._dg,t:m.titre,r:m.realisateur,y:m.annee,s:m.support})));if(!e)return 0;
+ await sleep(1100);return minutesAlbum(secDiscogs((await G.get("/releases/"+Number(e.id),{},12000,1)).tracklist),n)}
+async function dureeMB(f,n){const F=window.MTDiscogsFill,q=v=>'"'+String(v).replace(/["\\]/g," ")+'"',u=new URL("https://musicbrainz.org/ws/2/release/");
+ u.searchParams.set("query","release:"+q(f.t)+" AND artist:"+q(f.r));u.searchParams.set("fmt","json");u.searchParams.set("limit","10");
+ const L=((await mbget(u)).releases||[]).filter(r=>!F||F._sim(f.t,r.title)>=80&&F._sim(f.r,(r["artist-credit"]||[]).map(a=>a.name).join(" "))>=60);
+ for(const r of L.slice(0,2)){const d=await mbget("https://musicbrainz.org/ws/2/release/"+r.id+"?inc=recordings&fmt=json",1);
+  const m=minutesAlbum((d.media||[]).flatMap(x=>x.tracks||[]).map(t=>(t.length||(t.recording||{}).length||0)/1000),n);if(m)return m}
+ return 0}
+{const cr=document.querySelector("p.cr");if(cr){const w=document.createElement("div"),b=document.createElement("button"),s=document.createElement("p");
+ b.type="button";b.textContent="Récupérer les durées des albums";b.style.width="100%";s.className="m";w.append(b,s);cr.before(w);let run=false,stop=false;
+ b.onclick=async()=>{if(run){stop=true;b.textContent="Arrêt…";return}
+  const L=D.filter(x=>x.k==="m"&&!x.wl&&!+x.d&&x.t&&x.r);if(!L.length){s.textContent="Aucun album sans durée (avec titre et artiste).";return}
+  run=true;stop=false;b.textContent="Arrêter";let ok=0,err=0,i=0;
+  for(const f of L){if(stop)break;s.textContent=`${++i} / ${L.length} : ${ok} durée(s) trouvée(s). Garde l'appli ouverte.`;
+   const n=nbPistes(f);let m=0,ko=false;
+   for(const src of[dureeDiscogs,dureeMB]){try{m=await src(f,n)}catch(e){ko=true}if(m)break}
+   const c=D.find(x=>x.id===f.id);
+   if(m&&c&&!+c.d){c.d=m;if(await put(c))ok++;else break}else if(!m&&ko)err++}
+  run=false;b.textContent="Récupérer les durées des albums";
+  s.textContent=`${stop?"Arrêté":"Terminé"} : ${ok} durée(s) ajoutée(s) sur ${L.length}.`+(err?` ${err} en erreur de service, relance plus tard.`:"");draw()}}}
