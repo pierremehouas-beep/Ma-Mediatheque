@@ -318,12 +318,29 @@ $("pick").onclick=e=>{const f=D.find(x=>x.id===lp);if(!f)return;
  if(e.target.closest("#px"))pickSoir();
  else if(e.target.closest("#pw")){if(f.k==="s"){$("pick").innerHTML='<div class="e">Bonne séance ! 🍿<br>Pense à mettre à jour les saisons vues dans la fiche.</div>';return}f.vu=today();put(f);$("pick").innerHTML='<div class="e">'+(f.k==="m"?"Bonne écoute ! 🎧":f.k==="b"?"Bonne lecture ! 📖":"Bonne séance ! 🍿")+'<br>« '+esc(f.t)+' » est marqué comme '+(f.k==="m"?"écouté":f.k==="b"?"lu":"vu")+'.</div>'}
  else if(e.target.closest("#po")){setView("c");qMode="*";renderQm();$("q").value=f.t;draw();const c=card(f.id);if(c){c.classList.add("open");c.scrollIntoView()}}};
+/* ---------- statistiques de durée ---------- */
+const MIN_PISTE=4; /* estimation par morceau quand l'album n'a pas de durée */
+const jhm=m=>{m=Math.round(m);const j=Math.floor(m/1440),h=Math.floor(m%1440/60);return(j?j+" j ":"")+(j||h?h+" h ":"")+m%60+" min"};
+const nbPistes=f=>String(f.ov||"").split("\n").filter(l=>l.trim()&&!l.startsWith("## ")).length;
+function dureeHTML(C){const box=(v,l)=>`<div><b>${v}</b><small>${l}</small></div>`,sum=(a,fn)=>a.reduce((t,x)=>t+fn(x),0),d=x=>+x.d||0;
+ let B="",note="";
+ if(typ==="f"||typ!=="s"&&typ!=="m"&&typ!=="b"){const K=C.filter(d).sort((a,b)=>d(a)-d(b));if(!K.length)return"";const t=sum(K,d),v=sum(K.filter(seen),d);
+  B=box(jhm(t),"au total")+box(jhm(v),"déjà vus")+box(jhm(t-v),"à voir")+box(jhm(t/K.length),"film moyen");
+  note=`Le plus long : ${esc(K[K.length-1].t)} (${jhm(d(K[K.length-1]))}). Le plus court : ${esc(K[0].t)} (${jhm(d(K[0]))}).`+(C.length>K.length?` ${C.length-K.length} sans durée.`:"")}
+ else if(typ==="s"){let n=0,v=0,t=0,tv=0,ko=0;C.forEach(x=>{const T=epTrack(x);if(!T){ko++;return}const e=sum(T,z=>z.episodes),s=sum(T,z=>z.done);n+=e;v+=s;if(d(x)){t+=e*d(x);tv+=s*d(x)}else ko++});
+  B=box(n,"épisodes")+box(v,"épisodes vus")+box(jhm(t),"au total")+box(jhm(tv),"déjà vus")+box(jhm(t-tv),"à voir");
+  if(ko)note=ko+" série(s) incomplète(s) (épisodes ou durée manquants)."}
+ else if(typ==="m"){const np=sum(C,nbPistes),est=C.filter(x=>!d(x)&&nbPistes(x)),sans=C.filter(x=>!d(x)&&!nbPistes(x)).length,t=sum(C,x=>d(x)||nbPistes(x)*MIN_PISTE);
+  B=box(np,"morceaux")+box((est.length?"≈ ":"")+jhm(t),"de musique");
+  note=(est.length?`${est.length} album(s) estimé(s) à ${MIN_PISTE} min par morceau. `:"")+(sans?`${sans} album(s) sans liste de titres, non comptés.`:"")}
+ else{const p=sum(C,d);if(!p)return"";B=box(p,"pages")+box(sum(C.filter(seen),d),"pages lues")}
+ return`<h3>${typ==="b"?"Pages":"Durées"}</h3><div class="sts">${B}</div>`+(note?`<p class="m">${note}</p>`:"")}
 function stats(){const C=D.filter(x=>isT(x)&&!x.wl),n=C.length,S=typ==="s";if(!n){$("tv").innerHTML='<div class="e">Ajoute '+(typ==="m"?"des albums":typ==="b"?"des livres":S?"des séries":"des films")+' pour voir tes stats.</div>';return}
  const cnt=fn=>{const m={};C.forEach(x=>fn(x).forEach(k=>m[k]=(m[k]||0)+1));return Object.entries(m).sort((a,b)=>b[1]-a[1])};
  const bars=(t,a)=>a.length?"<h3>"+t+"</h3>"+a.map(([k,v])=>`<div class="br2"><span>${esc(k)}</span><i style="--w:${v/Math.max(...a.map(z=>z[1]))*100}%"></i><b>${v}</b></div>`).join(""):"";
- const mins=C.reduce((t,x)=>t+(x.d||0),0),vus=C.filter(seen).length,nt=C.filter(x=>x.n!==undefined),pr=C.filter(x=>x.l),av=nt.length?(nt.reduce((t,x)=>t+x.n,0)/nt.length).toFixed(1).replace(".",","):"—";
+ const vus=C.filter(seen).length,nt=C.filter(x=>x.n!==undefined),pr=C.filter(x=>x.l),av=nt.length?(nt.reduce((t,x)=>t+x.n,0)/nt.length).toFixed(1).replace(".",","):"—";
  const box=(v,l)=>`<div><b>${v}</b><small>${l}</small></div>`;
- $("tv").innerHTML='<div class="sts">'+(typ==="b"?box(n,"livres")+box(new Set(C.map(x=>key(x.r))).size,"auteurs")+box(vus+" / "+n,"lus")+box(av+" ★","note moyenne")+box(pr.length,"en prêt")+box(D.filter(x=>isT(x)&&x.wl).length,"souhaits"):typ==="m"?box(n,"albums")+box(new Set(C.map(x=>key(x.r))).size,"artistes")+box(vus+" / "+n,"écoutés")+box(av+" ★","note moyenne")+box(pr.length,"en prêt")+box(D.filter(x=>isT(x)&&x.wl).length,"souhaits"):S?box(n,"séries")+box(C.reduce((t,x)=>t+(x.ns||0),0),"saisons")+box(vus+" / "+n,"terminées")+box(C.filter(prog).length,"en cours")+box(av+" ★","note moyenne")+box(pr.length,"en prêt"):box(n,"films")+box(Math.round(mins/60)+" h","de cinéma")+box(vus+" / "+n,"vus")+box(av+" ★","note moyenne")+box(pr.length,"en prêt")+box(D.filter(x=>isT(x)&&x.wl).length,"souhaits"))+'</div>'
+ $("tv").innerHTML='<div class="sts">'+(typ==="b"?box(n,"livres")+box(new Set(C.map(x=>key(x.r))).size,"auteurs")+box(vus+" / "+n,"lus")+box(av+" ★","note moyenne")+box(pr.length,"en prêt")+box(D.filter(x=>isT(x)&&x.wl).length,"souhaits"):typ==="m"?box(n,"albums")+box(new Set(C.map(x=>key(x.r))).size,"artistes")+box(vus+" / "+n,"écoutés")+box(av+" ★","note moyenne")+box(pr.length,"en prêt")+box(D.filter(x=>isT(x)&&x.wl).length,"souhaits"):S?box(n,"séries")+box(C.reduce((t,x)=>t+(x.ns||0),0),"saisons")+box(vus+" / "+n,"terminées")+box(C.filter(prog).length,"en cours")+box(av+" ★","note moyenne")+box(pr.length,"en prêt"):box(n,"films")+box(vus+" / "+n,"vus")+box(av+" ★","note moyenne")+box(pr.length,"en prêt")+box(D.filter(x=>isT(x)&&x.wl).length,"souhaits"))+'</div>'+dureeHTML(C)
  +bars(typ==="b"?"Types":"Supports",cnt(x=>[x.s]))+bars("Décennies",cnt(x=>x.y?[dec(x.y)+"s"]:[]).sort((a,b)=>a[0].localeCompare(b[0])))
  +bars(typ==="m"?"Styles":"Genres",cnt(x=>x.g.split(" / ").filter(Boolean)).slice(0,8))
  +bars((typ==="b"?"Auteurs":typ==="m"?"Artistes":S?"Créateurs":"Réalisateurs")+" les plus présents",cnt(x=>sp(x.r)).filter(z=>z[1]>1).slice(0,6))+(typ==="m"||typ==="b"?"":bars("Acteurs les plus présents",cnt(x=>sp(x.a)).filter(z=>z[1]>1).slice(0,6)))
