@@ -152,7 +152,7 @@ body[data-t=b] .clear-wrap:has(#sdir),body[data-t=b] .clear-wrap:has(#sact),body
 #sv input,#sv select,.sh input,.sh select,.sh textarea{font-size:16px}
 
 /* Affichage en grille : jaquettes seules, façon catalogue (bouton #gv). Une fiche ouverte reprend sa pleine largeur. */
-#gv[aria-pressed=true]{background:var(--gfill);color:#0a0a0b;border-color:var(--gfill)}
+
 body[data-g="1"] #l{display:grid;grid-template-columns:repeat(var(--gc,3),minmax(0,1fr));gap:8px;align-items:start}
 body[data-g="1"] #l .sort-group,body[data-g="1"] #l .e,body[data-g="1"] #l .it.open{grid-column:1/-1}
 body[data-g="1"] #l .it:not(.open){position:relative;aspect-ratio:2/3;margin:0;padding:0;overflow:hidden;border-left-width:1px;border-radius:8px}
@@ -734,7 +734,7 @@ input[type=search]::-webkit-search-cancel-button,input[type=search]::-webkit-sea
 :root[data-theme=hubert] header h1 small{color:#2b1c14;-webkit-text-fill-color:#2b1c14;text-shadow:none;font-weight:700}
 :root[data-theme=hubert] header::after{content:"Comment est votre blanquette ?";position:absolute;left:0;right:0;bottom:0;height:22px;background:#2b1c14;color:#f3e9d2;text-align:center;font:400 12px/22px "American Typewriter","Courier New",Courier,monospace;letter-spacing:.08em;white-space:nowrap;overflow:hidden}
 :root[data-theme=hubert] header button:not(#hm){background:rgba(255,243,220,.2);border-color:rgba(255,243,220,.55);color:#fff3dc}
-:root[data-theme=hubert] header button.on:not(#hm),:root[data-theme=hubert] header button[aria-pressed=true]:not(#hm){background:#fbf5e6;border-color:#fbf5e6;color:#2b1c14}
+:root[data-theme=hubert] header button.on:not(#hm),:root[data-theme=hubert] header button[aria-pressed=true]:not(#hm):not(#gv){background:#fbf5e6;border-color:#fbf5e6;color:#2b1c14}
 :root[data-theme=hubert] header .ddl button:not(#hm){background:transparent;border:0;color:var(--ink)}   /* menus déroulants (tri, filtres) : texte foncé sur le fond crème, comme dans les autres thèmes */
 :root[data-theme=hubert] header .ddl button[aria-pressed=true]:not(#hm){background:var(--fld);color:#d64a10;font-weight:700}
 :root[data-theme=hubert] #tb{background:#e4561c;border-top:2px solid #2b1c14;-webkit-backdrop-filter:none;backdrop-filter:none}
@@ -852,3 +852,6 @@ dialog{background:var(--sheet);color:var(--ink);border:1px solid var(--line);bor
 /* ---------- v96 : bouton Films de Hubert en crème sur l'accueil, engrenage sans cadre ---------- */
 :root[data-theme=hubert] body[data-view=h] header #nv #ty button.on,:root[data-theme=hubert] body[data-view=r] header #nv #ty button.on{color:#fff3dc;background:rgba(255,243,220,.2);border-color:rgba(255,243,220,.55)}
 :root header #gear,:root[data-theme] header #gear:not(#hm){background:transparent;border:0;box-shadow:none}
+
+/* ---------- v97 : engrenage centré sur la ligne du titre ---------- */
+:root header h1 #gear,:root[data-theme] header h1 #gear:not(#hm){top:0;height:1em;min-height:0;margin:0;padding:0 8px;font-size:inherit;display:flex;align-items:center}

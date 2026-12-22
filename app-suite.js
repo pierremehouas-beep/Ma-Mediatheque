@@ -19,7 +19,7 @@ window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();ipr=e;const
 window.addEventListener("appinstalled",()=>{ipr=null;const b=$("instr");if(b)b.hidden=true;acpSync()});
 {const b=$("inst");if(b)b.onclick=async()=>{if(!ipr)return;try{ipr.prompt();await ipr.userChoice}catch(e){}ipr=null;$("instr").hidden=true;acpSync()}}
 if("serviceWorker"in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
-const APP_VER="v96";   /* même numéro que le cache de sw.js (my-mediatheque-v92) : affiché en bas des Réglages pour savoir quelle version tourne */
+const APP_VER="v97";   /* même numéro que le cache de sw.js (my-mediatheque-v92) : affiché en bas des Réglages pour savoir quelle version tourne */
 {const c=document.querySelector("p.cr");if(c)c.textContent+=" · version "+APP_VER}
 
 /* ---------- valeur de la collection (musique) ---------- */
@@ -183,3 +183,8 @@ function apports(f,n,prio){const o={};for(const k in CHAMPS)if(n[k]&&(!f[k]||pri
  for(const b of document.querySelectorAll("#ty button[data-y]"))poser(b,ICO[b.dataset.y]);
  for(const b of document.querySelectorAll("#tb button[data-t]"))poser(b,N[b.dataset.t]);
  poser(document.getElementById("gear"),svg('<circle cx="12" cy="12" r="3"/><path d="M19.3 9.9L21.9 10.4L21.9 13.6L19.3 14.1L18.6 15.7L20.1 17.9L17.9 20.1L15.7 18.6L14.1 19.3L13.6 21.9L10.4 21.9L9.9 19.3L8.3 18.6L6.1 20.1L3.9 17.9L5.4 15.7L4.7 14.1L2.1 13.6L2.1 10.4L4.7 9.9L5.4 8.3L3.9 6.1L6.1 3.9L8.3 5.4L9.9 4.7L10.4 2.1L13.6 2.1L14.1 4.7L15.7 5.4L17.9 3.9L20.1 6.1L18.6 8.3z"/>'))}
+
+/* ---------- bouton d'affichage : montre le mode vers lequel on bascule (liste en mode grille, et inversement) ---------- */
+{const b=document.getElementById("gv");if(b){const grille=b.innerHTML,liste='<svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>';
+ const maj=()=>{const g=b.getAttribute("aria-pressed")==="true";b.innerHTML=g?liste:grille;b.setAttribute("aria-label",g?"Passer en liste":"Passer en grille de jaquettes")};
+ new MutationObserver(maj).observe(b,{attributes:true,attributeFilter:["aria-pressed"]});maj()}}
