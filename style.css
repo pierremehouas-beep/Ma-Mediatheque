@@ -849,3 +849,6 @@ dialog{background:var(--sheet);color:var(--ink);border:1px solid var(--line);bor
 :root[data-theme=hubert] .dg{gap:14px}
 :root[data-theme=hubert] .dg .dc{padding:14px}
 :root[data-theme=hubert] .da,:root[data-theme=hubert] .dp,:root[data-theme=hubert] .dl{margin-top:22px;padding:18px}
+/* ---------- v96 : bouton Films de Hubert en crème sur l'accueil, engrenage sans cadre ---------- */
+:root[data-theme=hubert] body[data-view=h] header #nv #ty button.on,:root[data-theme=hubert] body[data-view=r] header #nv #ty button.on{color:#fff3dc;background:rgba(255,243,220,.2);border-color:rgba(255,243,220,.55)}
+:root header #gear,:root[data-theme] header #gear:not(#hm){background:transparent;border:0;box-shadow:none}
