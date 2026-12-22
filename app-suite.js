@@ -19,7 +19,7 @@ window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();ipr=e;const
 window.addEventListener("appinstalled",()=>{ipr=null;const b=$("instr");if(b)b.hidden=true;acpSync()});
 {const b=$("inst");if(b)b.onclick=async()=>{if(!ipr)return;try{ipr.prompt();await ipr.userChoice}catch(e){}ipr=null;$("instr").hidden=true;acpSync()}}
 if("serviceWorker"in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
-const APP_VER="v90";   /* même numéro que le cache de sw.js (my-mediatheque-v90) : affiché en bas des Réglages pour savoir quelle version tourne */
+const APP_VER="v91";   /* même numéro que le cache de sw.js (my-mediatheque-v91) : affiché en bas des Réglages pour savoir quelle version tourne */
 {const c=document.querySelector("p.cr");if(c)c.textContent+=" · version "+APP_VER}
 
 /* ---------- valeur de la collection (musique) ---------- */
@@ -163,9 +163,11 @@ function apports(f,n,prio){const o={};for(const k in CHAMPS)if(n[k]&&(!f[k]||pri
 /* ---------- Réglages rangés par thème : on déplace les blocs existants, leurs identifiants ne changent pas ---------- */
 {const cr=document.querySelector("#sg p.cr"),acc=id=>document.getElementById(id);if(cr&&acc("acA")){
  const fin=cr.parentNode.querySelector("#clr").previousElementSibling; /* la mention des sources reste en bas */
- for(const[titre,ids]of[["Ma collection",["acA","acX"]],["Sauvegarde et synchro",["acS","acV","acC"]],["Recherche et scan",["acT","acB","acD","acG"]],["L'appli",["acTh","acP"]]]){
-  const h=document.createElement("h3");h.textContent=titre;h.style.cssText="margin:18px 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut)";fin.before(h);
-  for(const id of ids){const d=acc(id);if(d){d.setAttribute("name","reglages");d.open=false;fin.before(d)}}}
+ for(const[ico,titre,ids]of[["📚","Ma collection",["acA","acX"]],["💾","Sauvegarde et synchro",["acS","acV","acC"]],["🔍","Recherche et scan",["acT","acB","acD","acG"]],["📱","L'appli",["acTh","acP"]]]){
+  const g=document.createElement("details"),t=document.createElement("summary"),i=document.createElement("span"),n=document.createElement("span"),c=document.createElement("div");
+  g.className="acc grp";g.setAttribute("name","groupes");i.textContent=ico;i.setAttribute("aria-hidden","true");i.style.cssText="font-size:30px;width:44px;text-align:center";
+  n.textContent=titre;n.style.cssText="flex:1;margin-left:12px;font-size:18px";t.style.minHeight="76px";t.append(i,n);c.style.cssText="padding:4px 0 8px 10px";g.append(t,c);g.style.marginTop="10px";fin.before(g);
+  for(const id of ids){const d=acc(id);if(d){d.setAttribute("name","reglages");d.open=false;c.append(d);d.addEventListener("toggle",()=>{if(d.open)g.open=true})}}}
  const A=acc("acA"),box=A.querySelector(".accb"),aide=box.querySelector("p.hint");
  A.querySelector("summary").textContent="✨ Compléter mes fiches";
  if(aide){const m=document.createElement("details"),t=document.createElement("summary");m.className="more";t.textContent="Qu'est-ce qui est récupéré ?";m.append(t,aide);box.prepend(m)}
