@@ -841,3 +841,11 @@ dialog{background:var(--sheet);color:var(--ink);border:1px solid var(--line);bor
 .dgr svg{width:100%;height:100%}.dgr span{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .dgr b{font-size:20px;line-height:1.1}.dgr small{font-size:12px;color:var(--mut)}
 .dlr .dlc{flex-basis:30%}
+/* ---------- v94 : icônes, et un peu d'air pour Hubert ---------- */
+#ty svg.ic{width:28px;height:28px;display:block;margin:0 auto}#tb svg.ic{width:26px;height:26px;display:block;margin:0 auto 3px}#gear svg.ic{width:24px;height:24px;display:block;margin:0 auto}
+:root[data-theme=hubert] header{padding-bottom:56px}
+:root[data-theme=hubert] header h1{margin-bottom:10px}
+:root[data-theme=hubert] #nv{row-gap:12px}
+:root[data-theme=hubert] .dg{gap:14px}
+:root[data-theme=hubert] .dg .dc{padding:14px}
+:root[data-theme=hubert] .da,:root[data-theme=hubert] .dp,:root[data-theme=hubert] .dl{margin-top:22px;padding:18px}

@@ -19,7 +19,7 @@ window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();ipr=e;const
 window.addEventListener("appinstalled",()=>{ipr=null;const b=$("instr");if(b)b.hidden=true;acpSync()});
 {const b=$("inst");if(b)b.onclick=async()=>{if(!ipr)return;try{ipr.prompt();await ipr.userChoice}catch(e){}ipr=null;$("instr").hidden=true;acpSync()}}
 if("serviceWorker"in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
-const APP_VER="v93";   /* même numéro que le cache de sw.js (my-mediatheque-v92) : affiché en bas des Réglages pour savoir quelle version tourne */
+const APP_VER="v94";   /* même numéro que le cache de sw.js (my-mediatheque-v92) : affiché en bas des Réglages pour savoir quelle version tourne */
 {const c=document.querySelector("p.cr");if(c)c.textContent+=" · version "+APP_VER}
 
 /* ---------- valeur de la collection (musique) ---------- */
@@ -175,3 +175,11 @@ function apports(f,n,prio){const o={};for(const k in CHAMPS)if(n[k]&&(!f[k]||pri
  for(const id of["gDur","gMix"]){const g=acc(id);if(g){g.style.marginTop="10px";box.append(g)}}
  const dup=acc("dupb");if(dup){const r=dup.parentNode;box.append(r)}
  const S=acc("acS").querySelector(".accb");S.append(acc("clr"))}}
+
+/* ---------- icônes dessinées pour le haut et la barre du bas ---------- */
+{const svg=p=>'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';
+ const N={c:svg('<path d="M3 5h18v14H3zM7 5v14M17 5v14M3 9h4M3 15h4M17 9h4M17 15h4"/>'),s:svg('<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 8.5h.01M12 12h.01M15.5 15.5h.01" stroke-width="3"/>'),w:svg('<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1.1 5.9-5.3-2.9-5.3 2.9 1.1-5.9-4.3-4.1 5.9-.8z"/>'),t:svg('<path d="M5 20v-7M12 20V4M19 20v-11"/>')};
+ const poser=(b,i)=>{if(!b||!i)return;for(const n of[...b.childNodes])if(n.nodeType===3)n.remove();b.insertAdjacentHTML("afterbegin",i)};
+ for(const b of document.querySelectorAll("#ty button[data-y]"))poser(b,ICO[b.dataset.y]);
+ for(const b of document.querySelectorAll("#tb button[data-t]"))poser(b,N[b.dataset.t]);
+ poser(document.getElementById("gear"),svg('<path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/>'))}
