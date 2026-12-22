@@ -829,3 +829,15 @@ body[data-t="s"] #vtb,body[data-t="m"] #vtb,body[data-t="b"] #vtb{display:none}
 .dlr{display:flex;overflow-x:auto;gap:10px;scroll-snap-type:x mandatory}.dlr .dlc{flex:0 0 38%;max-width:160px;scroll-snap-align:start}
 .da .dag{grid-template-columns:repeat(3,1fr);gap:8px}.da .dag .dat{grid-column:auto;grid-row:auto;min-height:56px;padding:8px 10px;gap:2px}.da .dag .dat b{font-size:20px}.da .dag .dac{display:none}
 dialog{background:var(--sheet);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:16px}dialog::backdrop{background:rgba(0,0,0,.65)}dialog button{min-height:44px;margin:8px 8px 0 0}
+
+/* ---------- v93 : anneau au centre des cartes (le contenu reste vers l'extérieur) ---------- */
+.dg{position:relative}.dg .dc{flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:8px;min-height:140px;padding:12px}
+.dg .dc:nth-child(even){align-items:flex-end}.dg .dc:nth-child(n+3){justify-content:flex-end}
+.dg .dcl{flex:0 0 auto;flex-direction:row;gap:6px;border:0;padding:0}.dg .dci{font-size:16px}
+.dg .dcv{flex:0 0 auto;align-items:inherit;gap:6px}.dg .dc .dcn{font-size:34px}.dg .dcr{gap:10px}
+.dcp{display:inline-block;margin:0 6px;padding:2px 6px;border-radius:8px;font:700 12px/1.4 system-ui,sans-serif;font-style:normal;color:#0d1226;vertical-align:middle}
+.dcv>.dcp{margin:0}
+.dgr{position:absolute;left:50%;top:50%;width:112px;height:112px;transform:translate(-50%,-50%);border-radius:50%;background:var(--bg);padding:3px;pointer-events:none}
+.dgr svg{width:100%;height:100%}.dgr span{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.dgr b{font-size:20px;line-height:1.1}.dgr small{font-size:12px;color:var(--mut)}
+.dlr .dlc{flex-basis:30%}
