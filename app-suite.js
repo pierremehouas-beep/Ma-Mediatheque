@@ -19,7 +19,7 @@ window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();ipr=e;const
 window.addEventListener("appinstalled",()=>{ipr=null;const b=$("instr");if(b)b.hidden=true;acpSync()});
 {const b=$("inst");if(b)b.onclick=async()=>{if(!ipr)return;try{ipr.prompt();await ipr.userChoice}catch(e){}ipr=null;$("instr").hidden=true;acpSync()}}
 if("serviceWorker"in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
-const APP_VER="v94";   /* même numéro que le cache de sw.js (my-mediatheque-v92) : affiché en bas des Réglages pour savoir quelle version tourne */
+const APP_VER="v95";   /* même numéro que le cache de sw.js (my-mediatheque-v92) : affiché en bas des Réglages pour savoir quelle version tourne */
 {const c=document.querySelector("p.cr");if(c)c.textContent+=" · version "+APP_VER}
 
 /* ---------- valeur de la collection (musique) ---------- */
@@ -178,8 +178,8 @@ function apports(f,n,prio){const o={};for(const k in CHAMPS)if(n[k]&&(!f[k]||pri
 
 /* ---------- icônes dessinées pour le haut et la barre du bas ---------- */
 {const svg=p=>'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';
- const N={c:svg('<path d="M3 5h18v14H3zM7 5v14M17 5v14M3 9h4M3 15h4M17 9h4M17 15h4"/>'),s:svg('<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 8.5h.01M12 12h.01M15.5 15.5h.01" stroke-width="3"/>'),w:svg('<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1.1 5.9-5.3-2.9-5.3 2.9 1.1-5.9-4.3-4.1 5.9-.8z"/>'),t:svg('<path d="M5 20v-7M12 20V4M19 20v-11"/>')};
+ const N={c:svg('<path d="M4 8h16v12H4zM4 8l2-4 14 4M9 5l3 3M14 6l3 3"/>'),s:svg('<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 8.5h.01M12 12h.01M15.5 15.5h.01" stroke-width="3"/>'),w:svg('<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1.1 5.9-5.3-2.9-5.3 2.9 1.1-5.9-4.3-4.1 5.9-.8z"/>'),t:svg('<path d="M5 20v-7M12 20V4M19 20v-11"/>')};
  const poser=(b,i)=>{if(!b||!i)return;for(const n of[...b.childNodes])if(n.nodeType===3)n.remove();b.insertAdjacentHTML("afterbegin",i)};
  for(const b of document.querySelectorAll("#ty button[data-y]"))poser(b,ICO[b.dataset.y]);
  for(const b of document.querySelectorAll("#tb button[data-t]"))poser(b,N[b.dataset.t]);
- poser(document.getElementById("gear"),svg('<path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/>'))}
+ poser(document.getElementById("gear"),svg('<circle cx="12" cy="12" r="3"/><path d="M19.3 9.9L21.9 10.4L21.9 13.6L19.3 14.1L18.6 15.7L20.1 17.9L17.9 20.1L15.7 18.6L14.1 19.3L13.6 21.9L10.4 21.9L9.9 19.3L8.3 18.6L6.1 20.1L3.9 17.9L5.4 15.7L4.7 14.1L2.1 13.6L2.1 10.4L4.7 9.9L5.4 8.3L3.9 6.1L6.1 3.9L8.3 5.4L9.9 4.7L10.4 2.1L13.6 2.1L14.1 4.7L15.7 5.4L17.9 3.9L20.1 6.1L18.6 8.3z"/>'))}
