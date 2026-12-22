@@ -19,7 +19,7 @@ window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();ipr=e;const
 window.addEventListener("appinstalled",()=>{ipr=null;const b=$("instr");if(b)b.hidden=true;acpSync()});
 {const b=$("inst");if(b)b.onclick=async()=>{if(!ipr)return;try{ipr.prompt();await ipr.userChoice}catch(e){}ipr=null;$("instr").hidden=true;acpSync()}}
 if("serviceWorker"in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
-const APP_VER="v88";   /* même numéro que le cache de sw.js (my-mediatheque-v88) : affiché en bas des Réglages pour savoir quelle version tourne */
+const APP_VER="v90";   /* même numéro que le cache de sw.js (my-mediatheque-v90) : affiché en bas des Réglages pour savoir quelle version tourne */
 {const c=document.querySelector("p.cr");if(c)c.textContent+=" · version "+APP_VER}
 
 /* ---------- valeur de la collection (musique) ---------- */
@@ -107,7 +107,7 @@ async function dureeMB(f,n){const F=window.MTDiscogsFill,q=v=>'"'+String(v).repl
   const m=minutesAlbum((d.media||[]).flatMap(x=>x.tracks||[]).map(t=>(t.length||(t.recording||{}).length||0)/1000),n);if(m)return m}
  return 0}
 {const cr=document.querySelector("p.cr");if(cr){const w=document.createElement("div"),b=document.createElement("button"),s=document.createElement("p");
- b.type="button";b.textContent="Récupérer les durées des albums";b.style.width="100%";s.className="m";w.append(b,s);cr.before(w);let run=false,stop=false;
+ b.type="button";b.textContent="Récupérer les durées des albums";b.style.width="100%";s.className="m";w.id="gDur";w.append(b,s);cr.before(w);let run=false,stop=false;
  b.onclick=async()=>{if(run){stop=true;b.textContent="Arrêt…";return}
   const L=D.filter(x=>x.k==="m"&&!x.wl&&!+x.d&&x.t&&x.r);if(!L.length){s.textContent="Aucun album sans durée (avec titre et artiste).";return}
   run=true;stop=false;b.textContent="Arrêter";let ok=0,err=0,i=0;
@@ -118,3 +118,57 @@ async function dureeMB(f,n){const F=window.MTDiscogsFill,q=v=>'"'+String(v).repl
    if(m&&c&&!+c.d){c.d=m;if(await put(c))ok++;else break}else if(!m&&ko)err++}
   run=false;b.textContent="Récupérer les durées des albums";
   s.textContent=`${stop?"Arrêté":"Terminé"} : ${ok} durée(s) ajoutée(s) sur ${L.length}.`+(err?` ${err} en erreur de service, relance plus tard.`:"");draw()}}}
+
+/* ---------- compléter les fiches existantes avec la collection Discogs (rien n'est écrit sans validation) ---------- */
+const CHAMPS={y:"année",s:"support",g:"style",p:"label",cat:"référence"},PRESSAGE=["y","p","cat"];
+const refN=v=>String(v||"").toLowerCase().replace(/[^a-z0-9]/g,"");
+/* sûr = identifiant Discogs déjà connu, ou même référence + titre et artiste concordants ; sinon "à vérifier" */
+function rapprocher(discs,fiches,sim){const C=[];
+ for(const d of discs)for(const f of fiches){if(!f.wl!==!d.f.wl)continue;if(f.dg&&f.dg!==d.id)continue;
+  const id=f.dg===d.id,ts=sim(f.t,d.f.t),as=f.r?sim(f.r,d.f.r):0,ref=refN(f.cat)&&refN(f.cat)===refN(d.f.cat);
+  if(!id&&(ts<80||as<60||f.s&&d.f.s&&f.s!==d.f.s))continue;
+  C.push({d,f,sur:id||!!ref,score:(id?1000:0)+(ref?500:0)+ts+as/2+(String(f.y)===String(d.f.y)?20:0)})}
+ C.sort((a,b)=>b.score-a.score);const pd=new Set,pf=new Set,out=[];
+ for(const c of C){if(pd.has(c.d.id)||pf.has(c.f.id))continue;
+  if(C.some(o=>o!==c&&o.score===c.score&&(o.f===c.f||o.d===c.d)))c.sur=false; /* égalité : à toi de trancher */
+  pd.add(c.d.id);pf.add(c.f.id);out.push(c)}
+ return out}
+/* champs à changer : les vides ; en plus année/label/référence si Discogs est prioritaire */
+function apports(f,n,prio){const o={};for(const k in CHAMPS)if(n[k]&&(!f[k]||prio&&PRESSAGE.includes(k)&&String(f[k])!==String(n[k])))o[k]=n[k];return o}
+{const cr=document.querySelector("p.cr");if(cr){const b=document.createElement("button"),s=document.createElement("p"),dl=document.createElement("dialog");
+ b.type="button";b.textContent="Compléter mes fiches avec Discogs";b.style.width="100%";s.className="m";const gm=document.createElement("div");gm.id="gMix";gm.append(b,s);cr.before(gm);document.body.append(dl);
+ dl.style.cssText="width:92vw;max-height:85vh;overflow:auto";
+ b.onclick=async()=>{const G=window.MTDiscogs,I=window.MTDiscogsImport,F=window.MTDiscogsFill;
+  if(!G||!G.ready()){s.textContent="Ajoute d'abord ton jeton Discogs dans les Réglages.";return}
+  b.disabled=true;s.textContent="Lecture de ta collection Discogs…";
+  try{const who=await G.identity(),M=new Map;
+   for(const k of["c","w"])for(const e of await I.fetchAll(who,k)){const f=I.mapEntry(e,k==="w"?1:0),id=e.basic_information&&e.basic_information.id;if(f&&id&&!M.has(id))M.set(id,{id,f})}
+   const R=rapprocher([...M.values()],D.filter(x=>x.k==="m"),F._sim).sort((a,b)=>b.sur-a.sur);
+   s.textContent="";montrer(R)}catch(e){s.textContent="Lecture Discogs impossible : "+(G.msgOf?G.msgOf(e):e.message)}
+  b.disabled=false};
+ function montrer(R){let prio=false;
+  const desc=x=>esc([x.y,x.s,x.p,x.cat].filter(Boolean).join(" · ")||"rien");
+  const draw2=()=>{const L=R.filter(c=>!c.f.dg||Object.keys(apports(c.f,c.d.f,prio)).length);
+   dl.innerHTML=`<h3>${L.length} fiche(s) à compléter</h3><label><input type="checkbox" id="mxP"${prio?" checked":""}> Discogs prioritaire pour le pressage (année, label, référence)</label>`
+   +L.map(c=>{const a=apports(c.f,c.d.f,prio);return`<label style="display:block;margin:12px 0"><input type="checkbox" data-i="${R.indexOf(c)}"${c.sur?" checked":""}> <b>${esc(c.f.t)}</b> — ${esc(c.f.r||"")} ${c.sur?"✅ sûr":"❓ à vérifier"}<br><small>Toi : ${desc(c.f)}<br>Discogs : ${desc(c.d.f)}<br>Change : ${Object.keys(a).map(k=>CHAMPS[k]).join(", ")||"rien, juste le lien Discogs"}</small></label>`}).join("")
+   +`<button type="button" id="mxOk">Appliquer les cochées</button> <button type="button" id="mxNo">Annuler</button>`;
+   dl.querySelector("#mxP").onchange=e=>{prio=e.target.checked;draw2()};
+   dl.querySelector("#mxNo").onclick=()=>dl.close();
+   dl.querySelector("#mxOk").onclick=async()=>{const sel=[...dl.querySelectorAll("[data-i]:checked")].map(i=>R[+i.dataset.i]);dl.close();if(!sel.length)return;
+    if(!(await snap("avant mix Discogs"))){s.textContent="Copie de secours impossible : rien n'a été changé.";return}
+    const recs=sel.map(c=>{const f=D.find(x=>x.id===c.f.id);return f&&{...f,...apports(f,c.d.f,prio),dg:c.d.id}}).filter(Boolean);
+    const ok=await putMany(recs);await resyncD();draw();s.textContent=ok?recs.length+" fiche(s) complétée(s).":"Échec de l'enregistrement."}};
+  draw2();dl.showModal()}}}
+
+/* ---------- Réglages rangés par thème : on déplace les blocs existants, leurs identifiants ne changent pas ---------- */
+{const cr=document.querySelector("#sg p.cr"),acc=id=>document.getElementById(id);if(cr&&acc("acA")){
+ const fin=cr.parentNode.querySelector("#clr").previousElementSibling; /* la mention des sources reste en bas */
+ for(const[titre,ids]of[["Ma collection",["acA","acX"]],["Sauvegarde et synchro",["acS","acV","acC"]],["Recherche et scan",["acT","acB","acD","acG"]],["L'appli",["acTh","acP"]]]){
+  const h=document.createElement("h3");h.textContent=titre;h.style.cssText="margin:18px 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut)";fin.before(h);
+  for(const id of ids){const d=acc(id);if(d){d.setAttribute("name","reglages");d.open=false;fin.before(d)}}}
+ const A=acc("acA"),box=A.querySelector(".accb"),aide=box.querySelector("p.hint");
+ A.querySelector("summary").textContent="✨ Compléter mes fiches";
+ if(aide){const m=document.createElement("details"),t=document.createElement("summary");m.className="more";t.textContent="Qu'est-ce qui est récupéré ?";m.append(t,aide);box.prepend(m)}
+ for(const id of["gDur","gMix"]){const g=acc(id);if(g){g.style.marginTop="10px";box.append(g)}}
+ const dup=acc("dupb");if(dup){const r=dup.parentNode;box.append(r)}
+ const S=acc("acS").querySelector(".accb");S.append(acc("clr"))}}
