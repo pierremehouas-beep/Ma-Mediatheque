@@ -19,7 +19,7 @@ window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();ipr=e;const
 window.addEventListener("appinstalled",()=>{ipr=null;const b=$("instr");if(b)b.hidden=true;acpSync()});
 {const b=$("inst");if(b)b.onclick=async()=>{if(!ipr)return;try{ipr.prompt();await ipr.userChoice}catch(e){}ipr=null;$("instr").hidden=true;acpSync()}}
 if("serviceWorker"in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
-const APP_VER="v98";   /* même numéro que le cache de sw.js (my-mediatheque-v92) : affiché en bas des Réglages pour savoir quelle version tourne */
+const APP_VER="v101";   /* même numéro que le cache de sw.js (my-mediatheque-v92) : affiché en bas des Réglages pour savoir quelle version tourne */
 {const c=document.querySelector("p.cr");if(c)c.textContent+=" · version "+APP_VER}
 
 /* ---------- valeur de la collection (musique) ---------- */
@@ -199,3 +199,16 @@ function apports(f,n,prio){const o={};for(const k in CHAMPS)if(n[k]&&(!f[k]||pri
  let vu=false;try{vu=!!localStorage.getItem("mm-bienvenue")}catch(e){}
  if(!vu)d.showModal();
  const box=document.querySelector("#acTh .accb");if(box){const b=document.createElement("button");b.type="button";b.textContent="Revoir la prise en main";b.style.width="100%";b.onclick=()=>d.showModal();box.append(b)}}
+
+/* ---------- cotes Discogs : plus bas prix en vente du pressage lié, écrit seulement si « valeur » est vide ---------- */
+{const g=document.getElementById("gMix");if(g){const b=document.createElement("button"),s=document.createElement("p"),T="Récupérer les prix Discogs (à partir de)";
+ b.type="button";b.textContent=T;b.style.width="100%";s.className="m";g.append(b,s);let run=false,stop=false;
+ b.onclick=async()=>{if(run){stop=true;b.textContent="Arrêt…";return}
+  const G=window.MTDiscogs;if(!G||!G.ready()){s.textContent="Ajoute d'abord ton jeton Discogs.";return}
+  const M=D.filter(x=>x.k==="m"&&!x.wl&&x.vl==null),L=M.filter(x=>x.dg),sans=M.length-L.length,aide=sans?` ${sans} disque(s) sans lien Discogs : passe d'abord par « Compléter mes fiches avec Discogs ».`:"";
+  if(!L.length){s.textContent="Aucun prix à chercher."+aide;return}
+  run=true;stop=false;b.textContent="Arrêter";let ok=0,err=0,i=0;
+  for(const f of L){if(stop)break;s.textContent=`${++i} / ${L.length} : ${ok} prix trouvé(s).`;
+   try{await sleep(1100);const st=await G.get("/marketplace/stats/"+Number(f.dg),{curr_abbr:"EUR"}),lp=st&&st.lowest_price,v=Number(lp&&typeof lp==="object"?lp.value:lp),c=D.find(x=>x.id===f.id);
+    if(v>0&&c&&c.vl==null){c.vl=Math.round(v*100)/100;if(await put(c))ok++;else break}}catch(e){err++}}
+  run=false;b.textContent=T;s.textContent=`${stop?"Arrêté":"Terminé"} : ${ok} prix ajouté(s) sur ${L.length}.`+(err?` ${err} en erreur.`:"")+aide;draw()}}}
