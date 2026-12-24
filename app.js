@@ -441,7 +441,7 @@ $("pcb").onclick=()=>setPinch(!pinchOn(),true);
 const lab=()=>$("s").value=="da"?(asc?"Anciens d'abord":"Récents d'abord"):($("s").value=="y"||$("s").value=="l"||$("s").value=="n")?(asc?"Croissant":"Décroissant"):(asc?"A → Z":"Z → A");
 /* recherche : un seul rendu après 150 ms de pause dans la frappe (la liste complète est lourde à redessiner) */
 const drawSoon=(()=>{let t=0;return()=>{clearTimeout(t);t=setTimeout(draw,150)}})();
-$("q").oninput=drawSoon;$("g").onchange=draw;$("s").onchange=()=>{asc=$("s").value!=="n"&&$("s").value!=="da";$("o").textContent=lab();draw()};
+$("q").oninput=drawSoon;$("g").onchange=draw;$("s").onchange=()=>{asc=$("s").value!=="n"&&$("s").value!=="da"&&$("s").value!=="v";$("o").textContent=lab();draw()};
 $("o").onclick=()=>{asc=!asc;$("o").textContent=lab();draw()};
 /* menu « Trier » unique : choisir un critère ; retoucher le critère actif inverse le sens (réutilise le select et le bouton de sens existants) */
 {const tb=$("tri"),tm=$("trm");if(tb&&tm){

@@ -19,7 +19,7 @@ window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();ipr=e;const
 window.addEventListener("appinstalled",()=>{ipr=null;const b=$("instr");if(b)b.hidden=true;acpSync()});
 {const b=$("inst");if(b)b.onclick=async()=>{if(!ipr)return;try{ipr.prompt();await ipr.userChoice}catch(e){}ipr=null;$("instr").hidden=true;acpSync()}}
 if("serviceWorker"in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
-const APP_VER="v104";   /* même numéro que le cache de sw.js (my-mediatheque-v92) : affiché en bas des Réglages pour savoir quelle version tourne */
+const APP_VER="v105";   /* même numéro que le cache de sw.js (my-mediatheque-v92) : affiché en bas des Réglages pour savoir quelle version tourne */
 {const c=document.querySelector("p.cr");if(c)c.textContent+=" · version "+APP_VER}
 
 /* ---------- valeur de la collection (musique) ---------- */
@@ -221,3 +221,8 @@ function apports(f,n,prio){const o={};for(const k in CHAMPS)if(n[k]&&(!f[k]||pri
     const c=D.find(x=>x.id===f.id);if(libre&&c&&c.vl===f.vl){c.vl=v;c.va=v;c.ve=c.etat||"";if(await put(c))ok++;else stop=true}break}
     catch(e){if(essai===3){err++;dernier=G.msgOf?G.msgOf(e):e.message}else{s.textContent=`Discogs fait une pause : reprise dans 1 min (${i} / ${L.length}).`;await sleep(61000)}}}}
   run=false;b.textContent=T;s.textContent=`${stop?"Arrêté":"Terminé"} : ${ok} prix mis à jour sur ${L.length}.`+(vide?` ${vide} sans estimation.`:"")+(err?` ${err} en erreur (${dernier}).`:"")+aide;draw()}}}
+
+/* ---------- tri « Prix » (valeur estimée), proposé pour la musique ; les disques sans prix restent à la fin ---------- */
+{const S=document.getElementById("s"),tb=document.getElementById("tri");if(S&&tb){cmp.v=x=>x.vl==null?"":+x.vl;
+ const op=new Option("Prix","v"),maj=()=>{if(typ==="m"){if(!op.isConnected)S.add(op)}else if(op.isConnected&&S.value!=="v")op.remove()};
+ tb.addEventListener("click",maj,true);maj()}}
