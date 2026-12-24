@@ -19,7 +19,7 @@ window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();ipr=e;const
 window.addEventListener("appinstalled",()=>{ipr=null;const b=$("instr");if(b)b.hidden=true;acpSync()});
 {const b=$("inst");if(b)b.onclick=async()=>{if(!ipr)return;try{ipr.prompt();await ipr.userChoice}catch(e){}ipr=null;$("instr").hidden=true;acpSync()}}
 if("serviceWorker"in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
-const APP_VER="v103";   /* même numéro que le cache de sw.js (my-mediatheque-v92) : affiché en bas des Réglages pour savoir quelle version tourne */
+const APP_VER="v104";   /* même numéro que le cache de sw.js (my-mediatheque-v92) : affiché en bas des Réglages pour savoir quelle version tourne */
 {const c=document.querySelector("p.cr");if(c)c.textContent+=" · version "+APP_VER}
 
 /* ---------- valeur de la collection (musique) ---------- */
@@ -205,18 +205,19 @@ function apports(f,n,prio){const o={};for(const k in CHAMPS)if(n[k]&&(!f[k]||pri
  b.type="button";b.textContent=T;b.style.width="100%";s.className="m";g.append(b,s);let run=false,stop=false;
  b.onclick=async()=>{if(run){stop=true;b.textContent="Arrêt…";return}
   const G=window.MTDiscogs;if(!G||!G.ready()){s.textContent="Ajoute d'abord ton jeton Discogs.";return}
-  const M=D.filter(x=>x.k==="m"&&!x.wl),L=M.filter(x=>x.dg),sans=M.length-L.length,aide=sans?` ${sans} disque(s) sans lien Discogs : passe d'abord par « Compléter mes fiches avec Discogs ».`:"";
+  const M=D.filter(x=>x.k==="m"&&!x.wl),L=M.filter(x=>x.dg&&!(x.va!=null&&x.vl===x.va&&(x.ve==null||x.ve===(x.etat||"")))),sans=M.length-L.length,aide=sans?` ${sans} disque(s) sans lien Discogs : passe d'abord par « Compléter mes fiches avec Discogs ».`:"";
   if(!L.length){s.textContent="Aucun prix à chercher."+aide;return}
   run=true;stop=false;b.textContent="Arrêter";let ok=0,err=0,i=0,vide=0,dernier="";
   for(const f of L){if(stop)break;s.textContent=`${++i} / ${L.length} : ${ok} prix trouvé(s).`;
-   try{await sleep(1100);const sg=await G.get("/marketplace/price_suggestions/"+Number(f.dg));
+   for(let essai=1;essai<=3&&!stop;essai++){try{await sleep(2200);const sg=await G.get("/marketplace/price_suggestions/"+Number(f.dg));
     const val=k=>Number(sg&&sg[k]&&sg[k].value)||0,rond=x=>Math.round(x*100)/100;
     const P=[val("Very Good (VG)"),val("Very Good Plus (VG+)")].filter(v=>v>0),moy=P.length?rond(P.reduce((t,x)=>t+x,0)/P.length):0;
     const K={"Scellé (neuf)":"Mint (M)","Mint (M)":"Mint (M)","Near Mint (NM)":"Near Mint (NM or M-)","Very Good Plus (VG+)":"Very Good Plus (VG+)","Very Good (VG)":"Very Good (VG)","Good (G)":"Good (G)"}[f.etat];
     const v=K?rond(val(K)):moy; /* état renseigné : sa propre estimation ; sinon moyenne VG / VG+ */
-    if(!v){vide++;continue}
+    if(!v){vide++;break}
     let libre=f.vl==null||f.vl===f.va||f.vl===moy;
     if(!libre){await sleep(1100);const st=await G.get("/marketplace/stats/"+Number(f.dg),{curr_abbr:"EUR"}),lp=st&&st.lowest_price; /* valeur posée par le bouton « plus bas prix » */
      libre=Math.abs(Number(lp&&typeof lp==="object"?lp.value:lp)-f.vl)<0.01}
-    const c=D.find(x=>x.id===f.id);if(libre&&c&&c.vl===f.vl){c.vl=v;c.va=v;if(await put(c))ok++;else break}}catch(e){err++;dernier=G.msgOf?G.msgOf(e):e.message}}
+    const c=D.find(x=>x.id===f.id);if(libre&&c&&c.vl===f.vl){c.vl=v;c.va=v;c.ve=c.etat||"";if(await put(c))ok++;else stop=true}break}
+    catch(e){if(essai===3){err++;dernier=G.msgOf?G.msgOf(e):e.message}else{s.textContent=`Discogs fait une pause : reprise dans 1 min (${i} / ${L.length}).`;await sleep(61000)}}}}
   run=false;b.textContent=T;s.textContent=`${stop?"Arrêté":"Terminé"} : ${ok} prix mis à jour sur ${L.length}.`+(vide?` ${vide} sans estimation.`:"")+(err?` ${err} en erreur (${dernier}).`:"")+aide;draw()}}}

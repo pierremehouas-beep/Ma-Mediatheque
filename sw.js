@@ -1,5 +1,5 @@
 /* My Mediatheque — cache limité à cette application */
-const CACHE = "my-mediatheque-v103";  // à incrémenter à chaque déploiement : les anciennes versions sont supprimées à l'activation
+const CACHE = "my-mediatheque-v104";  // à incrémenter à chaque déploiement : les anciennes versions sont supprimées à l'activation
 // app.js, search.js, exchange.js, app-suite.js, doublons.js et sync.js sont installés ensemble : jamais deux versions différentes mélangées hors ligne.
 const APP_SHELL = ["./", "./index.html", "./style.css", "./app.js", "./search.js", "./exchange.js", "./app-suite.js", "./doublons.js", "./discogs.js", "./discogs-import.js", "./exports.js", "./genres.js", "./discogs-fill.js", "./vote.js", "./diagnostic.js", "./sync.js"];
 const OPTIONAL = ["./manifest.json", "./icon-192.png", "./icon-512.png"];
