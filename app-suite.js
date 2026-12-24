@@ -19,7 +19,7 @@ window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();ipr=e;const
 window.addEventListener("appinstalled",()=>{ipr=null;const b=$("instr");if(b)b.hidden=true;acpSync()});
 {const b=$("inst");if(b)b.onclick=async()=>{if(!ipr)return;try{ipr.prompt();await ipr.userChoice}catch(e){}ipr=null;$("instr").hidden=true;acpSync()}}
 if("serviceWorker"in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
-const APP_VER="v97";   /* même numéro que le cache de sw.js (my-mediatheque-v92) : affiché en bas des Réglages pour savoir quelle version tourne */
+const APP_VER="v98";   /* même numéro que le cache de sw.js (my-mediatheque-v92) : affiché en bas des Réglages pour savoir quelle version tourne */
 {const c=document.querySelector("p.cr");if(c)c.textContent+=" · version "+APP_VER}
 
 /* ---------- valeur de la collection (musique) ---------- */
@@ -188,3 +188,14 @@ function apports(f,n,prio){const o={};for(const k in CHAMPS)if(n[k]&&(!f[k]||pri
 {const b=document.getElementById("gv");if(b){const grille=b.innerHTML,liste='<svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>';
  const maj=()=>{const g=b.getAttribute("aria-pressed")==="true";b.innerHTML=g?liste:grille;b.setAttribute("aria-label",g?"Passer en liste":"Passer en grille de jaquettes")};
  new MutationObserver(maj).observe(b,{attributes:true,attributeFilter:["aria-pressed"]});maj()}}
+
+/* ---------- mot de bienvenue : une seule fois, puis relisible dans Réglages > L'appli ---------- */
+{const d=document.createElement("dialog");d.style.cssText="width:90vw;max-width:420px;max-height:85vh;overflow:auto";
+ const L=[["Ajouter","Le gros <b>+</b> en bas : tape un titre ou scanne le code-barres."],["Ranger","En haut : films, séries, musique ou livres. La maison ramène à l'accueil."],["Retrouver","Loupe, filtres, tri, et le bouton liste / grille."],["En bas","Ta collection, <b>Ce soir</b> pour tirer au sort, tes souhaits et tes stats."],["Réglages","L'engrenage : sauvegardes, synchro, clés des services et thèmes."]];
+ d.innerHTML="<h2>Bienvenue dans ta médiathèque 👋</h2>"+L.map(([t,x])=>"<p><b>"+t+"</b><br>"+x+"</p>").join("")+"<p><b>Le bon réflexe :</b> fais une sauvegarde de temps en temps.</p><button type=\"button\" class=\"pri lg\">C’est parti</button>";
+ document.body.append(d);
+ d.querySelector("button").onclick=()=>d.close();
+ d.addEventListener("close",()=>{try{localStorage.setItem("mm-bienvenue","1")}catch(e){}});
+ let vu=false;try{vu=!!localStorage.getItem("mm-bienvenue")}catch(e){}
+ if(!vu)d.showModal();
+ const box=document.querySelector("#acTh .accb");if(box){const b=document.createElement("button");b.type="button";b.textContent="Revoir la prise en main";b.style.width="100%";b.onclick=()=>d.showModal();box.append(b)}}
